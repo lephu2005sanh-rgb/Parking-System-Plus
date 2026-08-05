@@ -1,0 +1,1060 @@
+/* Theme riêng cho Driver portal — áp cho 6 trang đã thiết kế lại trong
+   Claude Design (Dashboard, Vehicles, Booking, Find Parking, Payments,
+   Session History) và nav chung của cổng Driver.
+   Chỉ override biến CSS trong scope .portal-driver — không đụng :root nên
+   không ảnh hưởng LandingPage/staff/manager/admin. */
+
+/* Sticky-footer: khi noi dung trang ngan hon man hinh, .dashboard-content
+   gian ra chiem het khoang trong (flex:1), day footer xuong dung day that
+   cua trang thay vi footer bi ket giua voi khoang trong con lai o duoi.
+   QUAN TRONG: dat flex tren mot wrapper RIENG (.dash-flex-shell), KHONG
+   chung phan tu voi "zoom" cua .portal-driver — Chromium tinh sai chieu
+   rong flex item (stretch) khi zoom va display:flex cung nam tren 1 element
+   (da kiem chung: gay .dashboard-content con ~728px thay vi 1240px). */
+.dash-flex-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.portal-driver .dashboard-content {
+  flex: 1 0 auto;
+  /* "zoom" tren .portal-driver (ancestor) lam Chromium tinh sai chieu rong
+     stretch mac dinh cua flex item cho MOI phan tu con trong subtree bi
+     zoom, du flex nam o element khac — ep width:100% thang thay vi dua vao
+     thuat toan stretch de tranh duong tinh toan loi nay. */
+  width: 100%;
+}
+.portal-driver .dash-footer {
+  flex-shrink: 0;
+}
+
+.portal-driver {
+  /* landing.css nav vars */
+  --bg: #111010;
+  --bg-elevated: #1a1917;
+  --bg-card: #1a1917;
+  --bg-section: #0a0a0a;
+  --border: #332f28;
+  --border-hover: #f2f0ea;
+  /* Vien nut icon/dropdown trong nav dung mau trong suot nhat (dung mockup:
+     rgba(255,255,255,.14-.18)) — khong phai --border-hover dac mau nhu tren,
+     danh rieng bien nay cho cac vien do trong nav. */
+  --border-translucent: rgba(242, 240, 234, 0.16);
+  --text: #f2f0ea;
+  --text-secondary: #a8a59c;
+  --text-muted: #726f66;
+  --accent: #f2f0ea;
+  --accent-hover: #ffffff;
+  --accent-dim: rgba(242, 240, 234, 0.08);
+  --radius: 0px;
+  --radius-sm: 0px;
+
+  /* figma-ui theme vars (Tailwind utility-driven — cascades vào 6 trang) */
+  --background: #111010;
+  --foreground: #f2f0ea;
+  --card: #1a1917;
+  --card-foreground: #f2f0ea;
+  --popover: #1a1917;
+  --popover-foreground: #f2f0ea;
+  --primary: #f2f0ea;
+  --primary-foreground: #111010;
+  --secondary: #1a1917;
+  --secondary-foreground: #f2f0ea;
+  --muted: #1a1917;
+  --muted-foreground: #a8a59c;
+  /* --accent (figma-ui) dùng chung ten voi --accent (landing.css nav) nhung
+     y nghia khac nhau — khong redeclare --accent/--accent-foreground o day,
+     ghi de thang vao token da derive --color-accent/--color-accent-foreground
+     (theme.css: "@theme inline") de tranh 2 he thong ghi de len nhau. */
+  --color-accent: #1a1917;
+  --color-accent-foreground: #f2f0ea;
+  --border: #332f28;
+  --input: #1a1917;
+  --input-background: #1a1917;
+  --radius: 0px;
+  /* theme.css chi derive --radius-sm/md/lg/xl tu --radius; rounded-2xl/3xl
+     (dung nhieu nhat trong 6 trang cho card/modal) van la token mac dinh
+     cua Tailwind (khong bi anh huong boi --radius o tren) — override rieng
+     de bo goc vuong dung nhu thiet ke, KHONG dung --radius-full (giu tron
+     cho status dot/avatar). */
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+
+  font-family: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Nguoi dung thay 125% browser zoom "dep" hon 100% mac dinh — thay vi bat
+     ho tu zoom tay, scale san ca portal len 1.25x bang "zoom" (Chrome/Edge/
+     Safari ho tro tot, Firefox moi cung da co) de ai mo web cung thay dung
+     ty le nhu vay ngay tu dau. */
+  zoom: 1.25;
+}
+
+.portal-driver.ps-light {
+  --bg: #f4f3ef;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-section: #f4f3ef;
+  --border: #d8d6d0;
+  --border-hover: #0a0a0a;
+  --border-translucent: rgba(10, 10, 10, 0.14);
+  --text: #0a0a0a;
+  --text-secondary: #6f6d66;
+  --text-muted: #a3a099;
+  --accent: #0a0a0a;
+  --accent-hover: #000000;
+  --accent-dim: rgba(10, 10, 10, 0.06);
+
+  --background: #f4f3ef;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
+  --primary-foreground: #f4f3ef;
+  --secondary: #ffffff;
+  --secondary-foreground: #0a0a0a;
+  --muted: #ffffff;
+  --muted-foreground: #6f6d66;
+  --accent: #ffffff;
+  --accent-foreground: #0a0a0a;
+  --border: #d8d6d0;
+  --input: #ffffff;
+  --input-background: #ffffff;
+}
+
+/* Luoi mo (graph-paper) phu toan portal Driver — co trong mockup goc
+   (body::before) nhung minh chua lam. Dat truoc <nav> trong DOM (RolePortalLayout)
+   de video/gradient rieng cua tung trang (them sau trong DOM) tu nhien ve
+   de len tren no, khong can z-index am (da bi "nuot" boi background dac
+   cua .portal-driver khi co "zoom" — xem ghi chu o cac cho khac trong file
+   nay). */
+.dash-grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(255, 255, 255, 0.05), transparent 65%),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+  animation: dash-glow-breathe 10s ease-in-out infinite;
+}
+@keyframes dash-glow-breathe {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+.portal-driver.ps-light .dash-grid-bg {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(10, 10, 10, 0.05), transparent 65%),
+    linear-gradient(rgba(10, 10, 10, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 10, 10, 0.05) 1px, transparent 1px);
+}
+
+/* Page-head cua Vehicles/Booking/Payments/Session History nam thang tren
+   video nen toi (khong co lop gradient-ve-nen-dac nhu Dashboard/Find Parking
+   de "cuu" do tuong phan) — video luon toi/mo bat ke theme sang/toi, nen chu
+   page-head PHAI co dinh mau sang, KHONG duoc doi theo --foreground cua
+   .ps-light (se thanh chu den tren video toi, khong doc duoc). Dung dung 3
+   muc mau da khai bao trong .portal-driver (dark) lam mau co dinh. */
+.portal-driver .dash-hero-eyebrow { color: #a8a59c !important; }
+.portal-driver .dash-hero-title { color: #f2f0ea !important; }
+.portal-driver .dash-hero-desc { color: #726f66 !important; }
+/* Nut icon vuong trong page-head (Booking/Vehicles/Session History/Profile)
+   cung nam tren video toi nhu chu ben tren — cung phai khoa mau co dinh,
+   khong thi icon (text-foreground) thanh mau den o che do sang, chim mat
+   vao video toi phia sau. */
+.portal-driver .dash-hero-icon-btn {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #f2f0ea !important;
+}
+.portal-driver .dash-hero-icon-btn:hover { background: rgba(255, 255, 255, 0.1) !important; }
+
+.portal-driver .dash-nav-logo {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-family: "Archivo", sans-serif;
+  font-weight: 900;
+}
+/* Driver dung 4 o vuong dac thay cho SVG vien-hollow cua nav goc (JSX render
+   .nav-logo-mark-flat khi portal==="driver", xem RolePortalLayout.jsx) —
+   sua thang markup thay vi co ep CSS len SVG cu (da thu va bi vo hinh). */
+.portal-driver .dash-nav-logo .nav-logo-mark-flat {
+  background: transparent;
+  border-radius: 0;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+}
+.portal-driver .dash-nav-logo .nav-logo-mark-flat span {
+  background: var(--ink, var(--text));
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* nav phẳng: link cấp 1 không dropdown, dùng cho Tìm chỗ đỗ/Đặt chỗ/Lịch sử */
+.portal-driver .nav-flat {
+  padding: 8px 16px;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+  color: #d9d6cd;
+  transition: color 0.15s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.portal-driver .nav-flat:hover,
+.portal-driver .nav-flat.active {
+  color: var(--text);
+}
+
+.portal-driver .dash-nav-item {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #d9d6cd;
+  border-radius: 0;
+}
+
+/* Nav-menu can giua giua logo va cum icon phai (thiet ke khong dinh sat
+   logo) */
+.portal-driver .dash-nav-menu {
+  justify-content: center;
+}
+
+.portal-driver .dash-dropdown {
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px;
+  border: 1px solid var(--border-translucent);
+}
+.portal-driver .dash-dropdown a {
+  border-radius: 0;
+  padding: 8px 12px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #d9d6cd;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.portal-driver .dash-mobile-link,
+.portal-driver .dash-mobile-toggle {
+  border-radius: 0;
+}
+
+/* Cac nut icon ben phai nav (theme toggle / chuong / avatar) — thiet ke la
+   o vuong sac canh, co vien deu nhau, khong bo goc. */
+.portal-driver .theme-toggle-btn,
+.portal-driver .dash-notif-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 0;
+  border: 1px solid var(--border-translucent);
+  background: transparent;
+}
+.portal-driver .dash-user-avatar {
+  border-radius: 0;
+  overflow: hidden;
+  /* JSX gan background theo accentColor (mau vai tro, xanh duong cho driver)
+     bang inline style — thiet ke muon avatar trung mau voi cac nut icon
+     khac (trang/den theo theme), can !important de thang inline style. */
+  background: var(--text) !important;
+  color: var(--bg) !important;
+}
+.portal-driver .dash-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Nav phu trong suot len video hero (giong thiet ke), chi dac lai khi cuon —
+   nav that van la position:sticky mac dinh (dashboard.css), o day doi thanh
+   fixed + trong suot, RolePortalLayout them class "nav-scrolled" luc cuon. */
+.portal-driver .dash-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: transparent;
+  transition: background 0.3s, border-color 0.3s;
+}
+.portal-driver .dash-nav.nav-scrolled {
+  background: #0a0a0a;
+  border-bottom-color: var(--border-translucent);
+}
+.portal-driver .dashboard-content {
+  padding-top: 88px;
+  /* Noi dung gioi han chieu rong vua phai (khong fill het man hinh lon) —
+     nav ben tren van giu fluid full-width rieng, khong lien quan toi day. */
+  max-width: 1240px;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+/* Nav giu nguyen fluid full-width — KHONG doi lai max-width:1200px mac
+   dinh cua dashboard.css, chi giu padding dong bo voi .dashboard-content. */
+.portal-driver .dash-nav-inner {
+  max-width: none;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+/* Nav luon giu nguyen giao dien mau toi bat ke theme sang/toi cua portal —
+   dung thiet ke goc: video nen phia sau nav khong doi mau theo theme, nen
+   nav (logo/link/dropdown/icon/avatar) cung khong doi theo, tranh chu chim
+   mat vao nen video khi o che do sang. Selector ".portal-driver.ps-light"
+   co do dac hieu cao hon ".ps-light .dash-nav..." dung chung o dashboard.css
+   nen luon thang, khong phu thuoc thu tu import file CSS. */
+.portal-driver.ps-light .dash-nav-logo { color: #f2f0ea; }
+.portal-driver.ps-light .dash-nav-logo .nav-logo-mark-flat span { background: #f2f0ea; }
+.portal-driver.ps-light .nav-flat { color: #d9d6cd; }
+.portal-driver.ps-light .nav-flat:hover,
+.portal-driver.ps-light .nav-flat.active { color: #f2f0ea; }
+.portal-driver.ps-light .dash-nav-item { color: #d9d6cd; }
+.portal-driver.ps-light .dash-nav-item:hover,
+.portal-driver.ps-light .dash-nav-item.open { color: #f2f0ea; }
+.portal-driver.ps-light .dash-nav-item.active { color: #f2f0ea; background: rgba(242, 240, 234, 0.08); }
+.portal-driver.ps-light .dash-nav.nav-scrolled { background: #0a0a0a; border-bottom-color: rgba(242, 240, 234, 0.16); }
+.portal-driver.ps-light .dash-dropdown { background: #1a1917; border-color: rgba(242, 240, 234, 0.16); }
+.portal-driver.ps-light .dash-dropdown a { color: #d9d6cd; }
+.portal-driver.ps-light .dash-dropdown a:hover { color: #f2f0ea; }
+.portal-driver.ps-light .theme-toggle-btn,
+.portal-driver.ps-light .dash-notif-btn { border-color: rgba(242, 240, 234, 0.16); color: #a8a59c; }
+.portal-driver.ps-light .theme-toggle-btn:hover,
+.portal-driver.ps-light .dash-notif-btn:hover { color: #f2f0ea; }
+.portal-driver.ps-light .dash-user-avatar { background: #f2f0ea !important; color: #111010 !important; }
+.portal-driver.ps-light .dash-mobile-toggle { border-color: rgba(242, 240, 234, 0.16); }
+.portal-driver.ps-light .dash-mobile-toggle span { background: #f2f0ea; }
+@media (max-width: 640px) {
+  .portal-driver .dash-nav-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .portal-driver .dashboard-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Toast thong bao — bung goc duoi-phai khi co thong bao chua doc MOI (xem
+   logic diff trong RolePortalLayout.jsx), tu bien mat sau 6s hoac bam X. */
+.dash-toast-stack {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 2000;
+  max-width: 360px;
+}
+.dash-toast {
+  background: var(--bg-elevated, #1a1917);
+  color: var(--text, #f2f0ea);
+  border: 1px solid var(--border-hover);
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  animation: dash-toast-in 0.3s ease;
+}
+@keyframes dash-toast-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.dash-toast-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--text);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.dash-toast-text {
+  flex: 1;
+  min-width: 0;
+}
+.dash-toast button {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.dash-toast button:hover {
+  color: var(--text);
+}
+
+/* Footer chung cuoi trang — dung tren moi trang Driver (RolePortalLayout),
+   khong phai rieng Dashboard. La element thuong (khong fixed) — chi thay
+   khi cuon toi cuoi trang, nhung rong full nhu nav vi da dat NGOAI
+   .dashboard-content trong JSX (khong bi gioi han max-width 1240px). */
+.dash-footer {
+  /* position:static (mac dinh) luon bi ve DUOI cac phan tu positioned co
+     z-index (video/gradient fixed z-0/z-1) bat ke thu tu DOM — phai tu cho
+     footer mot stacking context + z-index cao hon va nen dac de khong bi
+     video/gradient de len khi cuon toi cuoi trang. */
+  position: relative;
+  z-index: 10;
+  background: var(--bg, var(--background));
+  border-top: 1px solid var(--border-translucent);
+  padding: 20px 32px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  /* Tren mobile, .dash-mobile-bottom-nav (thanh dieu huong duoi, fixed) da
+     chiem cho o day — an footer thuong de tranh trung lap. */
+  .dash-footer {
+    display: none;
+  }
+}
+.dash-footer-copy {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.dash-footer-links {
+  display: flex;
+  gap: 22px;
+}
+.dash-footer-links a {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.dash-footer-links a:hover {
+  color: var(--text);
+}
+
+/* Badge trạng thái kiểu viền (khớp thiết kế mới) — bọc thêm class "badge"
+   quanh kết quả getStatusClasses() hiện có, không viết lại bảng màu status. */
+.portal-driver .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 0;
+  border: 1px solid currentColor;
+  background: transparent !important;
+}
+/* Mau chinh xac tung trang thai — dung chung moi noi co badge b-* (Dashboard,
+   Vehicles, Session History, Payments...). Gia tri lay dung tu session-history.html
+   (Claude Design). */
+.portal-driver .b-done { color: #7fbf9a; }
+.portal-driver .b-active { color: #e8e5dc; background: rgba(255, 255, 255, 0.06) !important; }
+.portal-driver .b-pending { color: #d6b071; }
+.portal-driver .b-cancel { color: #a8a59c; }
+.portal-driver.ps-light .b-done { color: #2f7a52; }
+.portal-driver.ps-light .b-pending { color: #8a5f14; }
+.portal-driver.ps-light .b-cancel { color: #5f5c55; }
+.portal-driver.ps-light .b-active { color: #0a0a0a; background: rgba(10, 10, 10, 0.06) !important; }
+
+/* ==== Bang du lieu dang list (Session History, tuong lai Payments) ====
+   Copy nguyen gia tri tu session-history.html — quy uoc mau qua bien
+   .portal-driver da co san (paper=--card, ink=--text, line=--border,
+   line-strong=--border-hover, muted=--text-secondary, muted-2=--text-muted)
+   thay vi dung he thong data-pk-surface/data-pk-theme cua file mockup tinh,
+   vi app that da co san co che theme .portal-driver/.ps-light hoan chinh hon. */
+.portal-driver .stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--border-hover);
+  margin-bottom: 32px;
+}
+.portal-driver .stat-row .stat {
+  background: var(--card);
+  padding: 24px 22px;
+  border-right: 1px solid var(--border-hover);
+}
+.portal-driver .stat-row .stat:last-child { border-right: none; }
+.portal-driver .stat-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+.portal-driver .stat-value {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.portal-driver .stat-note { font-size: 12px; color: var(--text-muted); }
+
+.portal-driver .filter-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.portal-driver .filter-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.portal-driver .chip-group { display: flex; border: 1px solid var(--border); flex-wrap: wrap; }
+.portal-driver .chip {
+  padding: 10px 16px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border-right: 1px solid var(--border);
+  transition: background 0.15s, color 0.15s;
+}
+.portal-driver .chip:last-child { border-right: none; }
+.portal-driver .chip.active { background: var(--text); color: var(--bg); }
+.portal-driver .chip:not(.active):hover { color: var(--text); }
+.portal-driver .count { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--text-secondary); }
+
+.portal-driver .sess-block { border: 1px solid var(--border-hover); background: var(--card); }
+.portal-driver .sess-head,
+.portal-driver .sess-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1.2fr 1.4fr 0.8fr 0.9fr 1fr;
+  gap: 16px;
+  padding: 16px 22px;
+  align-items: center;
+}
+.portal-driver .sess-head {
+  border-bottom: 1px solid var(--border);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.portal-driver .sess-row { border-bottom: 1px solid var(--border); font-size: 13.5px; transition: background 0.15s; min-height: 75px; }
+.portal-driver .sess-row:last-child { border-bottom: none; }
+/* Danh cho khoang trong co dinh ~5 dong (75px/dong, do dac tu row that) de
+   khi filter/trang chi con vai dong, pager/footer phia duoi khong bi nhay
+   len xuong theo so dong hien co. */
+.portal-driver .sess-list-body { min-height: 375px; }
+.portal-driver .sess-row:hover { background: rgba(255, 255, 255, 0.03); }
+.portal-driver.ps-light .sess-row:hover { background: rgba(10, 10, 10, 0.03); }
+.portal-driver .sess-plate { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 13.5px; }
+.portal-driver .sess-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+.portal-driver .sess-mono { font-family: "JetBrains Mono", monospace; font-size: 12.5px; color: var(--text-secondary); }
+.portal-driver .sess-fee { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+.portal-driver .sess-empty {
+  padding: 72px 22px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.portal-driver .sess-empty svg { width: 36px; height: 36px; margin-bottom: 16px; opacity: 0.5; }
+
+.portal-driver .pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+.portal-driver .pager-info {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.portal-driver .pager-nav { display: flex; border: 1px solid var(--border-hover); }
+.portal-driver .pager-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--card);
+  border-right: 1px solid var(--border-hover);
+  transition: background 0.15s, color 0.15s;
+}
+.portal-driver .pager-btn:last-child { border-right: none; }
+.portal-driver .pager-btn:not(:disabled):hover { background: var(--text); color: var(--bg); }
+.portal-driver .pager-btn:disabled { color: var(--text-muted); cursor: not-allowed; background: transparent; }
+.portal-driver .pager-pages { display: flex; border: 1px solid var(--border-hover); }
+.portal-driver .pager-page {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  background: var(--card);
+  border-right: 1px solid var(--border-hover);
+  color: var(--text-secondary);
+  transition: background 0.15s, color 0.15s;
+}
+.portal-driver .pager-page:last-child { border-right: none; }
+.portal-driver .pager-page.active { background: var(--text); color: var(--bg); }
+.portal-driver .pager-page:not(.active):hover { color: var(--text); }
+.portal-driver .pager-gap {
+  width: 26px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  border-right: 1px solid var(--border-hover);
+  color: var(--text-muted);
+  font-family: "JetBrains Mono", monospace;
+}
+@media (max-width: 900px) {
+  .portal-driver .stat-row { grid-template-columns: 1fr; }
+  .portal-driver .stat-row .stat { border-right: none; border-bottom: 1px solid var(--border-hover); }
+  .portal-driver .stat-row .stat:last-child { border-bottom: none; }
+  .portal-driver .sess-head { display: none; }
+  .portal-driver .sess-row { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+}
+@media (max-width: 640px) {
+  .portal-driver .pager { justify-content: center; }
+  .portal-driver .pager-info { width: 100%; text-align: center; order: 3; }
+  .portal-driver .count { margin-left: 0; width: 100%; }
+}
+
+/* ==== Xe của tôi — hero xe mac dinh + danh sach xe khac ====
+   Copy nguyen gia tri tu vehicles.html (Claude Design). */
+.portal-driver .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 18px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  border: 1px solid;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.portal-driver .btn-pri { background: var(--text); color: var(--bg); border-color: var(--text); }
+.portal-driver .btn-pri:hover { background: transparent; color: var(--text); }
+.portal-driver .btn-sec { border-color: var(--border); color: var(--text-secondary); }
+.portal-driver .btn-sec:hover { border-color: var(--border-hover); color: var(--text); }
+
+.portal-driver .hero-veh {
+  border: 1px solid var(--border-hover);
+  background: var(--card);
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  margin-bottom: 38px;
+}
+.portal-driver .hero-art {
+  position: relative;
+  border-right: 1px solid var(--border-hover);
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0 8px, transparent 8px 16px);
+  color: var(--text-muted);
+  overflow: hidden;
+}
+.portal-driver.ps-light .hero-art {
+  background: repeating-linear-gradient(135deg, rgba(10, 10, 10, 0.04) 0 8px, transparent 8px 16px);
+}
+.portal-driver .hero-art svg { width: 94px; height: 94px; stroke-width: 1.1; }
+/* Anh xe that phai fill kin ca khung (bo qua padding cua .hero-art, chi danh
+   cho icon placeholder) — dinh vi tuyet doi tran vien ngoai thay vi nam
+   trong content-box co padding. */
+.portal-driver .hero-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portal-driver .hero-main { display: flex; flex-direction: column; }
+.portal-driver .hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 26px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.portal-driver .hero-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+.portal-driver .hero-plate {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.portal-driver .hero-model { font-size: 13px; color: var(--text-secondary); margin-top: 9px; }
+.portal-driver .hero-live { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); }
+.portal-driver .hero-cell { padding: 18px 26px; border-right: 1px solid var(--border); }
+.portal-driver .hero-cell:last-child { border-right: none; }
+.portal-driver .hero-cell-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.portal-driver .hero-cell-val { font-family: "JetBrains Mono", monospace; font-size: 1.05rem; font-weight: 700; }
+.portal-driver .hero-cell-val.soft { font-weight: 400; font-size: 0.92rem; color: var(--text-secondary); }
+.portal-driver .hero-actions { display: flex; gap: 10px; padding: 20px 26px; margin-top: auto; }
+.portal-driver .hero-actions .btn { flex: 1; justify-content: center; }
+
+.portal-driver .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.portal-driver .section-head h2 {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.portal-driver .section-head span { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--text-muted); }
+
+.portal-driver .veh-list { border: 1px solid var(--border-hover); background: var(--card); }
+.portal-driver .veh-row {
+  display: grid;
+  grid-template-columns: 46px 1.4fr 1.1fr 1fr auto;
+  gap: 20px;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.portal-driver .veh-row:last-child { border-bottom: none; }
+.portal-driver .veh-row:hover { background: rgba(255, 255, 255, 0.03); }
+.portal-driver.ps-light .veh-row:hover { background: rgba(10, 10, 10, 0.03); }
+.portal-driver .veh-row-icon {
+  width: 46px;
+  height: 34px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  overflow: hidden;
+}
+.portal-driver .veh-row-icon svg { width: 20px; height: 20px; }
+.portal-driver .veh-row-icon img { width: 100%; height: 100%; object-fit: cover; }
+.portal-driver .veh-row-plate { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 15px; }
+.portal-driver .veh-row-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+.portal-driver .veh-row-mono { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--text-secondary); }
+.portal-driver .veh-row-acts { display: flex; gap: 8px; }
+.portal-driver .veh-row-acts .btn { padding: 10px 13px; font-size: 10.5px; border-color: var(--border); color: var(--text-secondary); }
+.portal-driver .veh-row-acts .btn:hover { border-color: var(--border-hover); color: var(--text); }
+.portal-driver .veh-row-acts .btn.danger:hover { border-color: #c98a8a; color: #c98a8a; }
+
+@media (max-width: 900px) {
+  .portal-driver .hero-veh { grid-template-columns: 1fr; }
+  .portal-driver .hero-art { border-right: none; border-bottom: 1px solid var(--border-hover); padding: 22px; }
+  .portal-driver .hero-art svg { width: 68px; height: 68px; }
+  .portal-driver .hero-live { grid-template-columns: 1fr 1fr; }
+  .portal-driver .hero-cell:nth-child(2) { border-right: none; }
+  .portal-driver .hero-cell:nth-child(1),
+  .portal-driver .hero-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+  .portal-driver .hero-actions { flex-wrap: wrap; }
+  .portal-driver .veh-row { grid-template-columns: 46px 1fr; gap: 12px 18px; }
+  .portal-driver .veh-row-acts { grid-column: 1 / -1; }
+}
+
+/* ==== Ho so — khoi dinh danh + form 2 cot + thanh luu ====
+   Copy nguyen gia tri tu profile.html (Claude Design). */
+.portal-driver .ident {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  border: 1px solid var(--border-hover);
+  background: var(--card);
+  margin-bottom: 32px;
+}
+.portal-driver .ava-cell {
+  border-right: 1px solid var(--border-hover);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.portal-driver .ava-drop {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px dashed var(--border);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.portal-driver .ava-drop.drag,
+.portal-driver .ava-drop:hover { border-color: var(--border-hover); background: rgba(255, 255, 255, 0.03); }
+.portal-driver.ps-light .ava-drop.drag,
+.portal-driver.ps-light .ava-drop:hover { background: rgba(10, 10, 10, 0.03); }
+.portal-driver .ava-drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portal-driver .ava-initials {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 3.4rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: -0.02em;
+}
+.portal-driver .ava-hint {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 9px 10px;
+  background: rgba(10, 10, 10, 0.72);
+  color: #f2f0ea;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.portal-driver .ava-drop:hover .ava-hint,
+.portal-driver .ava-drop.drag .ava-hint { opacity: 1; }
+.portal-driver .ava-acts { display: flex; border: 1px solid var(--border); }
+.portal-driver .ava-act {
+  flex: 1;
+  padding: 10px 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border-right: 1px solid var(--border);
+  transition: background 0.15s, color 0.15s;
+}
+.portal-driver .ava-act:last-child { border-right: none; }
+.portal-driver .ava-act:hover { background: var(--text); color: var(--bg); }
+.portal-driver .ava-meta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+.portal-driver .ident-body { display: flex; flex-direction: column; }
+.portal-driver .ident-top { padding: 26px; border-bottom: 1px solid var(--border); }
+.portal-driver .ident-name {
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.portal-driver .ident-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.portal-driver .b-tier { color: #d6b071; }
+.portal-driver .b-plain { color: var(--text-secondary); }
+.portal-driver.ps-light .b-tier { color: #8a5f14; }
+.portal-driver .ident-contact {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.portal-driver .ident-stats { display: grid; grid-template-columns: repeat(3, 1fr); flex: 1; }
+.portal-driver .ident-stat { padding: 20px 26px; border-right: 1px solid var(--border); }
+.portal-driver .ident-stat:last-child { border-right: none; }
+.portal-driver .ident-stat .stat-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.portal-driver .ident-stat .stat-value {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.portal-driver .cols { display: grid; grid-template-columns: 1.35fr 1fr; gap: 32px; align-items: start; }
+.portal-driver .pf-block { border: 1px solid var(--border-hover); background: var(--card); margin-bottom: 32px; }
+.portal-driver .pf-block:last-child { margin-bottom: 0; }
+.portal-driver .block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.portal-driver .block-title { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 0.11em; text-transform: uppercase; }
+.portal-driver .block-note { font-size: 11.5px; color: var(--text-muted); }
+.portal-driver .fields { padding: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.portal-driver .pf-field { display: flex; flex-direction: column; gap: 7px; }
+.portal-driver .pf-field.full { grid-column: 1 / -1; }
+.portal-driver .pf-field label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.portal-driver .pf-field input,
+.portal-driver .pf-field select {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-family: "Archivo", sans-serif;
+  transition: border-color 0.15s;
+}
+.portal-driver .pf-field input:focus,
+.portal-driver .pf-field select:focus { outline: none; border-color: var(--border-hover); }
+.portal-driver .pf-field input::placeholder { color: var(--text-muted); }
+.portal-driver .field-note { font-size: 11px; color: var(--text-muted); }
+
+.portal-driver .pf-rows { display: flex; flex-direction: column; }
+.portal-driver .pf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.portal-driver .pf-row:last-child { border-bottom: none; }
+.portal-driver .pf-row-text strong { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+.portal-driver .pf-row-text span { font-size: 11.5px; color: var(--text-muted); }
+.portal-driver .sw {
+  width: 42px;
+  height: 22px;
+  border: 1px solid var(--border-hover);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.portal-driver .sw::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: var(--text);
+  transition: transform 0.18s, background 0.18s;
+}
+.portal-driver .sw.on { background: var(--text); }
+.portal-driver .sw.on::after { transform: translateX(20px); background: var(--card); }
+.portal-driver .link-act {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.portal-driver .link-act:hover { color: var(--text); border-color: var(--border-hover); }
+
+.portal-driver .savebar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  background: #0a0a0a;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  transform: translateY(100%);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.portal-driver .savebar.show { transform: none; }
+.portal-driver .savebar-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.portal-driver .savebar-msg { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #a8a59c; }
+.portal-driver .savebar-acts { display: flex; gap: 10px; }
+.portal-driver .pf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  border: 1px solid;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.portal-driver .btn-ghost { border-color: rgba(255, 255, 255, 0.24); color: #f2f0ea; }
+.portal-driver .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+.portal-driver .btn-solid { background: #f2f0ea; border-color: #f2f0ea; color: #0a0a0a; }
+.portal-driver .btn-solid:hover { background: #fff; }
+
+.portal-driver .pf-toast {
+  position: fixed;
+  bottom: 96px;
+  left: 50%;
+  transform: translate(-50%, 16px);
+  z-index: 120;
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f2f0ea;
+  padding: 13px 20px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.portal-driver .pf-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 900px) {
+  .portal-driver .cols { grid-template-columns: 1fr; gap: 0; }
+  .portal-driver .ident { grid-template-columns: 1fr; }
+  .portal-driver .ava-cell { border-right: none; border-bottom: 1px solid var(--border-hover); }
+  .portal-driver .ava-drop { max-width: 200px; width: 100%; }
+  .portal-driver .ident-stats { grid-template-columns: 1fr; }
+  .portal-driver .ident-stat { border-right: none; border-bottom: 1px solid var(--border); }
+  .portal-driver .ident-stat:last-child { border-bottom: none; }
+}
+@media (max-width: 640px) {
+  .portal-driver .fields { grid-template-columns: 1fr; }
+  .portal-driver .savebar-inner { padding: 14px 20px; }
+  .portal-driver .savebar-acts { width: 100%; }
+  .portal-driver .pf-btn { flex: 1; justify-content: center; }
+}
