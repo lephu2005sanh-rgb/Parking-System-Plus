@@ -1,7 +1,7 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicLayout from "../layouts/PublicLayout";
-import LandingPage from "../ui/components/LandingPage";
 import PublicSlotListPage from "../pages/public/PublicSlotListPage";
 import LoginPage from "../ui/components/LoginPage";
 import RegisterPage from "../ui/components/RegisterPage";
@@ -42,11 +42,21 @@ import ActivityLogPage from "../pages/admin/ActivityLogPage";
 import PortalSettingsPage from "../pages/user/PortalSettingsPage";
 import PaymentResultPage from "../pages/payment/PaymentResultPage";
 
+// Trang landing cong khai la 1 file HTML doc lap (public/landing.html), khong
+// phai component React — dieu huong thang bang browser navigation thay vi
+// React Router de trinh duyet nap dung file tinh, khong qua SPA shell.
+function StaticLandingRedirect() {
+  useEffect(() => {
+    window.location.replace("/landing.html");
+  }, []);
+  return null;
+}
+
 export default function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<StaticLandingRedirect />} />
 
         <Route element={<PublicLayout />}>
           <Route path="/parking-info" element={<Navigate to="/public-slots" replace />} />

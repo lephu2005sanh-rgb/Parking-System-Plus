@@ -170,6 +170,18 @@
   color: #f2f0ea !important;
 }
 .portal-driver .dash-hero-icon-btn:hover { background: rgba(255, 255, 255, 0.1) !important; }
+/* Cham vuong nho ("Trang thai") trong hero Dashboard — cung nam tren video,
+   khoa mau co dinh nhu cac chu ben tren. */
+.portal-driver .dash-hero-dot { background: #f2f0ea !important; }
+/* Nut chinh ("Tim cho do") trong hero Dashboard dung bg-primary/text-primary
+   -foreground, cap mau se DAO NGUOC theo theme (--primary doi cho dark/light)
+   — o mode sang no thanh nen DEN tren video toi, chim mat/kho thay. Khoa
+   co dinh ve dung cap mau cua che do toi (nen sang, chu toi) vi nut nay
+   luon nam tren video toi bat ke theme. */
+.portal-driver .dash-hero-primary-btn {
+  background: #f2f0ea !important;
+  color: #111010 !important;
+}
 
 .portal-driver .dash-nav-logo {
   text-transform: uppercase;
@@ -261,6 +273,11 @@
   border-radius: 0;
   border: 1px solid var(--border-translucent);
   background: transparent;
+  color: #d9d6cd;
+}
+.portal-driver .theme-toggle-btn:hover,
+.portal-driver .dash-notif-btn:hover {
+  color: #f2f0ea;
 }
 .portal-driver .dash-user-avatar {
   border-radius: 0;
@@ -327,10 +344,12 @@
 .portal-driver.ps-light .dash-dropdown a { color: #d9d6cd; }
 .portal-driver.ps-light .dash-dropdown a:hover { color: #f2f0ea; }
 .portal-driver.ps-light .theme-toggle-btn,
-.portal-driver.ps-light .dash-notif-btn { border-color: rgba(242, 240, 234, 0.16); color: #a8a59c; }
+.portal-driver.ps-light .dash-notif-btn { border-color: rgba(242, 240, 234, 0.16); color: #d9d6cd; }
 .portal-driver.ps-light .theme-toggle-btn:hover,
 .portal-driver.ps-light .dash-notif-btn:hover { color: #f2f0ea; }
 .portal-driver.ps-light .dash-user-avatar { background: #f2f0ea !important; color: #111010 !important; }
+.portal-driver.ps-light .dash-user-name { color: #d9d6cd !important; }
+.portal-driver.ps-light .dash-user-role { color: #a8a59c !important; }
 .portal-driver.ps-light .dash-mobile-toggle { border-color: rgba(242, 240, 234, 0.16); }
 .portal-driver.ps-light .dash-mobile-toggle span { background: #f2f0ea; }
 @media (max-width: 640px) {

@@ -205,60 +205,53 @@ export default function DriverDashboard() {
         objectPosition="center 100%"
         src="/media/driver/hero-dashboard.mp4"
       />
-      {/* Phu mo dan tu video (tren) sang nen dac --background (duoi) — het
-          canh cung giua vung co video va vung noi dung, khop dung chieu
-          rong nav (khong bi gioi han theo .dashboard-content). */}
-      <div
-        className="fixed inset-0 z-[1] size-full pointer-events-none"
-        style={{ background: "linear-gradient(to bottom, transparent 0%, var(--background) 78%, var(--background) 100%)" }}
-      />
       <div className="relative z-10 space-y-5">
       <div className="relative overflow-hidden px-6 pb-16 pt-16 sm:px-0">
         <div className="relative z-10">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{todayLabel}</p>
-          <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.02] tracking-tight text-foreground sm:text-[2.6rem] lg:text-[3.2rem]">
+          <p className="dash-hero-eyebrow font-mono text-xs uppercase tracking-widest">{todayLabel}</p>
+          <h1 className="dash-hero-title mt-4 text-[2rem] font-extrabold leading-[1.02] tracking-tight sm:text-[2.6rem] lg:text-[3.2rem]">
             Chào {getUsername() || "bạn"},
             {activeSession ? (
-              <span className="font-normal text-muted-foreground">
+              <span className="dash-hero-eyebrow font-normal">
                 {" "}— xe bạn đang đỗ tại {activeSession.slotCode || "bãi xe"}.
               </span>
             ) : null}
           </h1>
           <div className="mt-8 flex flex-wrap gap-3">
             <button type="button" onClick={() => navigate("/driver/find-parking")}
-              className="inline-flex items-center gap-2 bg-primary px-6 py-3.5 font-mono text-sm font-semibold uppercase tracking-wide text-primary-foreground transition hover:opacity-90">
+              className="dash-hero-primary-btn inline-flex items-center gap-2 px-6 py-3.5 font-mono text-sm font-semibold uppercase tracking-wide transition hover:opacity-90">
               Tìm chỗ đỗ <ArrowRight size={14} />
             </button>
             <button type="button" onClick={() => navigate("/driver/bookings")}
-              className="inline-flex items-center gap-2 border border-border bg-background/60 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wide text-foreground transition hover:bg-muted">
+              className="dash-hero-icon-btn inline-flex items-center gap-2 border px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wide transition">
               Đặt chỗ mới
             </button>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 border-t border-border/60 pt-6 sm:grid-cols-3">
             <div>
-              <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-                <span className="size-2 bg-foreground" /> Trạng thái
+              <p className="dash-hero-eyebrow flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest">
+                <span className="dash-hero-dot size-2" /> Trạng thái
               </p>
-              <p className="mt-2 text-2xl font-bold text-foreground">
+              <p className="dash-hero-title mt-2 text-2xl font-bold">
                 {activeSession ? "Đang đỗ" : "Chưa đỗ xe"}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Lượt đỗ / tháng</p>
-              <p className="mt-2 text-2xl font-bold text-foreground">{monthlyCount}</p>
+              <p className="dash-hero-eyebrow font-mono text-[11px] uppercase tracking-widest">Lượt đỗ / tháng</p>
+              <p className="dash-hero-title mt-2 text-2xl font-bold">{monthlyCount}</p>
             </div>
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Chi phí / tháng</p>
-              <p className="mt-2 text-2xl font-bold text-foreground">{formatCurrency(monthlySpend)}</p>
+              <p className="dash-hero-eyebrow font-mono text-[11px] uppercase tracking-widest">Chi phí / tháng</p>
+              <p className="dash-hero-title mt-2 text-2xl font-bold">{formatCurrency(monthlySpend)}</p>
             </div>
           </div>
 
           <div className="mt-6 flex items-baseline gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="dash-hero-eyebrow font-mono text-[10px] uppercase tracking-widest">
               Tổng lượt đỗ toàn hệ thống
             </span>
-            <span className="font-mono text-sm font-bold text-foreground tabular-nums">
+            <span className="dash-hero-title font-mono text-sm font-bold tabular-nums">
               {systemCounter.toLocaleString("vi-VN")}
             </span>
           </div>

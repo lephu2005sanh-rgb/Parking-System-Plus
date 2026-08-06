@@ -375,16 +375,12 @@ export default function DriverFindParkingPage() {
         className="fixed inset-0 z-0 size-full grayscale contrast-[1.15] brightness-[.6]"
         src="/media/driver/hero-find-parking.mp4"
       />
-      <div
-        className="fixed inset-0 z-[1] size-full pointer-events-none"
-        style={{ background: "linear-gradient(to bottom, transparent 0%, var(--background) 55%, var(--background) 100%)" }}
-      />
       <div className="relative z-10 space-y-4">
       <div className="relative overflow-hidden px-6 pb-10 pt-16 sm:px-0">
         <div className="relative z-10">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Đỗ xe / Tìm chỗ đỗ</p>
-          <h1 className="mt-3 text-[1.8rem] font-extrabold tracking-tight text-foreground sm:text-[2.2rem]">Tìm chỗ đỗ</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">Xem toà nhà nào còn nhiều chỗ, so khoảng cách, và đặt chỗ ngay.</p>
+          <p className="dash-hero-eyebrow font-mono text-xs uppercase tracking-widest">Đỗ xe / Tìm chỗ đỗ</p>
+          <h1 className="dash-hero-title mt-3 text-[1.8rem] font-extrabold tracking-tight sm:text-[2.2rem]">Tìm chỗ đỗ</h1>
+          <p className="dash-hero-desc mt-1.5 text-sm">Xem toà nhà nào còn nhiều chỗ, so khoảng cách, và đặt chỗ ngay.</p>
         </div>
       </div>
 
