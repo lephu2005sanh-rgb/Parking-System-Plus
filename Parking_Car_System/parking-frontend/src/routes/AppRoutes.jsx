@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
+// Ban do 3D (FRS-30) tai rieng: three.js chi tai khi mo trang nay, khong lam nang trang khac.
+const Map3DPage = lazy(() => import("../map3d/Map3DPage"));
 import PublicLayout from "../layouts/PublicLayout";
 import PublicSlotListPage from "../pages/public/PublicSlotListPage";
 import LoginPage from "../ui/components/LoginPage";
@@ -68,6 +70,7 @@ export default function AppRoutes() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route path="/map3d" element={<Suspense fallback={null}><Map3DPage /></Suspense>} />
         <Route path="/payment/result" element={<PaymentResultPage />} />
 
         <Route element={<ProtectedRoute allowedRoles={["DRIVER"]} />}>

@@ -60,20 +60,14 @@ Backend chạy tại `http://localhost:8080`
 
 Swagger UI: `http://localhost:8080/swagger-ui.html`
 
-**Cấu hình mặc định** (không cần thay đổi cho dev):
-- MySQL: `root` / `12345` @ `localhost:3306/parking_db`
-- JWT secret: có sẵn default
-
-**Ghi đè bằng biến môi trường** (nếu khác máy bạn):
+**Bí mật của máy** (mật khẩu DB, JWT, VNPay, API key) **không nằm trong Git**. Tạo file riêng cho từng máy:
 
 ```bash
-# MySQL khác password
-set SPRING_DATASOURCE_PASSWORD=your_password
-
-# Bật gửi email OTP thật (forgot password, verify email)
-set MAIL_USERNAME=your-gmail@gmail.com
-set MAIL_PASSWORD=your-app-password
+cd parking-backend/src/main/resources
+copy application-local.example.yaml application-local.yaml   # rồi điền giá trị thật
 ```
+
+`application.yaml` tự nạp `application-local.yaml` (đã có trong `.gitignore`). Khóa trong file trùng tên biến môi trường, nên trên server chỉ cần đặt biến môi trường cùng tên: `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `OPENAI_API_KEY`, `MAIL_USERNAME` / `MAIL_PASSWORD` (bật gửi email OTP thật).
 
 > Nếu không set MAIL_USERNAME, OTP sẽ in ra console log — vẫn test được.
 
@@ -132,3 +126,22 @@ Frontend (`.env`):
 1. **Backend thay đổi entity** → kiểm tra xem có migration SQL mới trong `parking-backend/docs/` không, chạy nếu có
 2. **Frontend thay đổi package** → chạy lại `npm install`
 3. **JPA ddl-auto = none** → schema KHÔNG tự tạo, phải chạy SQL thủ công
+
+---
+
+## Làm việc trên nhiều máy
+
+Repo GitHub là nơi đồng bộ duy nhất cho **code**. Những thứ sau **không** đi qua Git, phải tự chuyển:
+
+| Thành phần | Cách chuyển |
+|---|---|
+| Database `parking_db` | Máy cũ: `powershell -ExecutionPolicy Bypass -File scripts/db-export.ps1` → chép file `.sql` trong `parking-backend/db-backups/` sang máy mới → `powershell -ExecutionPolicy Bypass -File scripts/db-import.ps1 <file.sql>` |
+| Bí mật (`application-local.yaml`) | Chép qua kênh riêng (USB, trình quản lý mật khẩu), **không** gửi qua Git hay chat |
+| Ảnh upload (`parking-backend/uploads/`) | Chép cả thư mục nếu cần ảnh avatar/xe đã upload |
+| `node_modules`, `target`, `dist` | Tự sinh lại: `npm ci`, `./mvnw package` |
+
+**Cài máy mới:** cài JDK 17+, Node 18+, MySQL 8.0, Git → `git clone` → tạo `application-local.yaml` → nhập DB bằng `db-import.ps1` → chạy backend và frontend như trên → mở `http://localhost:5173/map3d` để kiểm tra.
+
+**Mỗi phiên làm việc:** bắt đầu bằng `git pull`, kết thúc bằng `git add` + `git commit` + `git push`. Nếu hai máy làm cùng lúc, mỗi máy dùng một nhánh riêng (`feat/...`) rồi merge qua Pull Request, tránh sửa cùng một file.
+
+Dữ liệu nguồn bản đồ 3D nằm ở `tools/map3d/`; các file SVG đã xuất có sẵn trong `parking-frontend/src/map3d/data/` nên không cần chạy lại tool.

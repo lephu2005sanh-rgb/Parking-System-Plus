@@ -1,0 +1,9 @@
+# Mẫu bí mật cho máy dev. Copy thành application-local.yaml (cùng thư mục) rồi điền giá trị thật.
+# application-local.yaml KHÔNG được commit (.gitignore). Khóa trùng tên biến môi trường:
+# trên server có thể đặt biến môi trường thay cho file này.
+SPRING_DATASOURCE_PASSWORD: ""      # mật khẩu MySQL root (hoặc user trong SPRING_DATASOURCE_USERNAME)
+JWT_SECRET: ""                      # chuỗi ngẫu nhiên ≥ 64 ký tự
+VNPAY_TMN_CODE: ""                  # mã website VNPay sandbox
+VNPAY_HASH_SECRET: ""               # chuỗi bí mật VNPay sandbox
+# OPENAI_API_KEY: ""                # chỉ cần khi CHAT_PROVIDER=openai (mặc định dùng Ollama local)
+# MAIL_PASSWORD: ""                 # mật khẩu ứng dụng Gmail để gửi mail
