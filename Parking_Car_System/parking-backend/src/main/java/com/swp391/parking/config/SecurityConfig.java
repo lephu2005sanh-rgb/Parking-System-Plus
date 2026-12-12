@@ -37,6 +37,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_URLS = {
             "/api/v1/auth/**",
+            "/api/v1/chat/**",
             "/api/v1/public/**",
             "/api/v1/payments/vnpay/ipn",
             "/api/v1/payments/vnpay/return",
@@ -81,6 +82,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(PUBLIC_URLS).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/parking-buildings/**").permitAll()
+                        // Ban do 3D 3 cap (FRS-30) + bat tay WebSocket STOMP; quyen theo topic do StompAuthInterceptor kiem
+                        .requestMatchers(HttpMethod.GET, "/api/v1/buildings/map").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/buildings/*/slots").permitAll()
+                        .requestMatchers("/ws", "/ws/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/vehicle-types/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/floors/building/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/zones/floor/**").permitAll()

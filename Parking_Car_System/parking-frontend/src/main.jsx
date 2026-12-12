@@ -10,6 +10,7 @@ import './styles/table.css'
 import './styles/public.css'
 import './styles/auth.css'
 import './styles/responsive.css'
+import './styles/chatbot.css'
 
 import './styles/figma-ui/globals.css'
 import './styles/figma-ui/theme.css'

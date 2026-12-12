@@ -1,9 +1,12 @@
 package com.swp391.parking.entity;
 
 import jakarta.persistence.*;
+import com.swp391.parking.realtime.ParkingSlotChangeListener;
 import lombok.*;
 
 @Entity
+// Moi thay doi trang thai slot -> cap nhat realtime ban do (FRS-21, FRS-30)
+@EntityListeners(ParkingSlotChangeListener.class)
 @Table(
     name = "parking_slot",
     uniqueConstraints = @UniqueConstraint(columnNames = {"zone_id", "slot_code"})

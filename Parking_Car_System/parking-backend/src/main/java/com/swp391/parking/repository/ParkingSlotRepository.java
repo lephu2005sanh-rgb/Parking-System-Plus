@@ -109,6 +109,22 @@ List<ParkingSlot> findAvailableBySlotSize(@Param("slotSize") String slotSize);
         """, nativeQuery = true)
     List<Object[]> getFloorOccupancy(@Param("buildingId") Long buildingId);
 
+    // Trang thai tung o cua 1 bai cho mo hinh 3D (FRS-30 cap bai): 1 query, chi cot can dung.
+    @Query(value = """
+        SELECT ps.slot_id, ps.slot_code, ps.status, z.zone_name
+        FROM parking_slot ps
+        JOIN zone             z ON ps.zone_id    = z.zone_id
+        JOIN floor            f ON z.floor_id    = f.floor_id
+        JOIN parking_building b ON f.building_id = b.building_id
+        WHERE b.building_id = :buildingId
+          AND b.is_active = true
+          AND f.is_active = true
+          AND z.is_active = true
+          AND ps.is_active = true
+        ORDER BY ps.slot_code
+        """, nativeQuery = true)
+    List<Object[]> getBuildingSlots(@Param("buildingId") Long buildingId);
+
     // Thống kê lấp đầy theo từng tòa nhà — public, dành cho driver xem khi tìm bãi
     @Query(value = """
         SELECT

@@ -27,9 +27,12 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -52,6 +55,22 @@ public class DataInitializer implements CommandLineRunner {
     private static final int FLOOR_COUNT = 2;
     private static final int SLOT_COUNT_PER_ZONE = 6;
 
+    /** Bai nhieu tang mac dinh: 2 tang x 6 zone (T{n}-A..F) x 6 o. */
+    private static final LayoutSpec STANDARD_LAYOUT = standardLayout();
+
+    /**
+     * Bai FPT HCM theo mo hinh 3D da duyet (FRS-20 muc 4f, BR-28): bai mat dat chu U up
+     * nguoc, 1 tang, zone A/B/C, o cheo 60 do. So o moi zone khop tools/map3d/out/geo3.json
+     * (A-01..A-38, B-01..B-66, C-01..C-30) de ma o tren 3D trung ma o trong DB.
+     */
+    private static final LayoutSpec FPT_GROUND_LAYOUT = new LayoutSpec(List.of(
+            new FloorSpec(1, "M\u1eb7t \u0111\u1ea5t - \u00d4 t\u00f4", List.of(
+                    new ZoneSpec("A", "Zone A - c\u1ea1nh C\u1ed5ng 1 (v\u00e0o)", 38),
+                    new ZoneSpec("B", "Zone B - d\u1ecdc ph\u00eda b\u1eafc", 66),
+                    new ZoneSpec("C", "Zone C - c\u1ea1nh C\u1ed5ng 2 (ra)", 30)
+            ))
+    ));
+
     // Ten/dia chi/mo ta viet dung dau tieng Viet bang unicode escape (thay vi
     // go dau truc tiep) vi platform dang compile bang Cp1252 chu khong phai UTF-8
     // (pom.xml chua khai bao sourceEncoding) - escape la ASCII thuan nen doc
@@ -59,10 +78,10 @@ public class DataInitializer implements CommandLineRunner {
     // Danh sach seed demo co dinh 4 toa nha thuc te dang su dung: FPT HCM,
     // Ben Bach Dang, Le Van Tam, Tan Son Nhat.
     private static final List<BuildingSeed> HCMC_BUILDINGS = List.of(
-            new BuildingSeed("B\u00e3i xe FPT HCM", "L\u00f4 E2a-7, \u0110\u01b0\u1eddng D1, Long Th\u1ea1nh M\u1ef9, Th\u1ee7 \u0110\u1ee9c, TP.HCM", "0900000010", "parking@fpt.edu.vn", "B\u00e3i \u0111\u1ed7 xe demo 2 t\u1ea7ng \u00f4 t\u00f4 t\u1ea1i khu FPT HCM", 10.8413, 106.8098, "FPTHCM"),
-            new BuildingSeed("B\u00e3i xe B\u1ebfn B\u1ea1ch \u0110\u1eb1ng", "T\u00f4n \u0110\u1ee9c Th\u1eafng, B\u1ebfn Ngh\u00e9, Qu\u1eadn 1, TP.HCM", "0900000012", "bachdang@parking.vn", "B\u00e3i \u0111\u1ed7 xe \u00f4 t\u00f4 g\u1ea7n ph\u1ed1 \u0111i b\u1ed9 Nguy\u1ec5n Hu\u1ec7", 10.7729, 106.7053, "BACHDANG"),
-            new BuildingSeed("B\u00e3i xe L\u00ea V\u0103n T\u00e1m", "Hai B\u00e0 Tr\u01b0ng, \u0110a Kao, Qu\u1eadn 1, TP.HCM", "0900000014", "levantam@parking.vn", "B\u00e3i \u0111\u1ed7 xe \u00f4 t\u00f4 g\u1ea7n c\u00f4ng vi\u00ean L\u00ea V\u0103n T\u00e1m", 10.7873, 106.7001, "LEVANTAM"),
-            new BuildingSeed("B\u00e3i xe T\u00e2n S\u01a1n Nh\u1ea5t", "Tr\u01b0\u1eddng S\u01a1n, Ph\u01b0\u1eddng 2, T\u00e2n B\u00ecnh, TP.HCM", "0900000016", "tsn@parking.vn", "B\u00e3i \u0111\u1ed7 xe \u00f4 t\u00f4 g\u1ea7n s\u00e2n bay T\u00e2n S\u01a1n Nh\u1ea5t", 10.8128, 106.6668, "TSN")
+            new BuildingSeed("B\u00e3i xe FPT HCM", "L\u00f4 E2a-7, \u0110\u01b0\u1eddng D1, Long Th\u1ea1nh M\u1ef9, Th\u1ee7 \u0110\u1ee9c, TP.HCM", "0900000010", "parking@fpt.edu.vn", "B\u00e3i \u0111\u1ed7 xe m\u1eb7t \u0111\u1ea5t \u00f4 t\u00f4 t\u1ea1i khu FPT HCM, 3 zone, \u00f4 ch\u00e9o", 10.8413, 106.8098, "FPTHCM", FPT_GROUND_LAYOUT),
+            new BuildingSeed("B\u00e3i xe B\u1ebfn B\u1ea1ch \u0110\u1eb1ng", "T\u00f4n \u0110\u1ee9c Th\u1eafng, B\u1ebfn Ngh\u00e9, Qu\u1eadn 1, TP.HCM", "0900000012", "bachdang@parking.vn", "B\u00e3i \u0111\u1ed7 xe \u00f4 t\u00f4 g\u1ea7n ph\u1ed1 \u0111i b\u1ed9 Nguy\u1ec5n Hu\u1ec7", 10.7729, 106.7053, "BACHDANG", STANDARD_LAYOUT),
+            new BuildingSeed("B\u00e3i xe L\u00ea V\u0103n T\u00e1m", "Hai B\u00e0 Tr\u01b0ng, \u0110a Kao, Qu\u1eadn 1, TP.HCM", "0900000014", "levantam@parking.vn", "B\u00e3i \u0111\u1ed7 xe \u00f4 t\u00f4 g\u1ea7n c\u00f4ng vi\u00ean L\u00ea V\u0103n T\u00e1m", 10.7873, 106.7001, "LEVANTAM", STANDARD_LAYOUT),
+            new BuildingSeed("B\u00e3i xe T\u00e2n S\u01a1n Nh\u1ea5t", "Tr\u01b0\u1eddng S\u01a1n, Ph\u01b0\u1eddng 2, T\u00e2n B\u00ecnh, TP.HCM", "0900000016", "tsn@parking.vn", "B\u00e3i \u0111\u1ed7 xe \u00f4 t\u00f4 g\u1ea7n s\u00e2n bay T\u00e2n S\u01a1n Nh\u1ea5t", 10.8128, 106.6668, "TSN", STANDARD_LAYOUT)
     );
 
     private final UserRepository userRepository;
@@ -126,7 +145,7 @@ public class DataInitializer implements CommandLineRunner {
             }
             building = parkingBuildingRepository.save(building);
 
-            normalizeBuildingLayout(building, seed.code(), carVehicleType);
+            normalizeBuildingLayout(building, seed.code(), seed.layout(), carVehicleType);
 
             if (isNew) {
                 createdCount++;
@@ -177,93 +196,105 @@ public class DataInitializer implements CommandLineRunner {
                 .orElseThrow(() -> new IllegalStateException("Missing active CAR vehicle type for demo layout seed"));
     }
 
-    private void normalizeBuildingLayout(ParkingBuilding building, String buildingCode, VehicleType carVehicleType) {
+    private void normalizeBuildingLayout(ParkingBuilding building, String buildingCode, LayoutSpec layout, VehicleType carVehicleType) {
         List<Floor> existingFloors = floorRepository.findByBuildingId(building.getId());
         Map<Integer, Floor> floorsByNumber = existingFloors.stream()
                 .collect(Collectors.toMap(Floor::getFloorNumber, Function.identity(), (left, right) -> left));
+        Set<Integer> expectedFloors = layout.floors().stream().map(FloorSpec::number).collect(Collectors.toSet());
 
+        // Tang khong con trong layout (vd FPT doi tu 2 tang sang 1 tang mat dat): chi an
+        // (is_active = 0) ca tang, zone va slot - khong xoa de booking/session cu van tra duoc.
         for (Floor floor : existingFloors) {
-            if (floor.getFloorNumber() == null || floor.getFloorNumber() < 1 || floor.getFloorNumber() > FLOOR_COUNT) {
+            if (floor.getFloorNumber() == null || !expectedFloors.contains(floor.getFloorNumber())) {
                 floor.setIsActive(false);
                 floorRepository.save(floor);
+                for (Zone zone : zoneRepository.findByFloorId(floor.getId())) {
+                    zone.setIsActive(false);
+                    zoneRepository.save(zone);
+                    deactivateZoneSlots(zone);
+                }
             }
         }
 
-        for (int floorNumber = 1; floorNumber <= FLOOR_COUNT; floorNumber++) {
-            Floor floor = floorsByNumber.get(floorNumber);
+        for (FloorSpec spec : layout.floors()) {
+            Floor floor = floorsByNumber.get(spec.number());
             if (floor == null) {
                 floor = Floor.builder()
                         .building(building)
-                        .floorNumber(floorNumber)
-                        .name(buildFloorName(floorNumber))
-                        .capacity(ZONE_SUFFIXES.size() * SLOT_COUNT_PER_ZONE)
+                        .floorNumber(spec.number())
+                        .name(spec.name())
+                        .capacity(spec.capacity())
                         .isActive(true)
                         .build();
             }
 
             floor.setBuilding(building);
-            floor.setFloorNumber(floorNumber);
-            floor.setName(buildFloorName(floorNumber));
-            floor.setCapacity(ZONE_SUFFIXES.size() * SLOT_COUNT_PER_ZONE);
+            floor.setFloorNumber(spec.number());
+            floor.setName(spec.name());
+            floor.setCapacity(spec.capacity());
             floor.setIsActive(true);
             floor = floorRepository.save(floor);
 
-            normalizeZonesAndSlots(floor, carVehicleType);
+            normalizeZonesAndSlots(floor, spec, carVehicleType);
         }
 
         normalizeGates(building, buildingCode);
     }
 
-    private void normalizeZonesAndSlots(Floor floor, VehicleType carVehicleType) {
+    private void normalizeZonesAndSlots(Floor floor, FloorSpec spec, VehicleType carVehicleType) {
         List<Zone> existingZones = zoneRepository.findByFloorId(floor.getId());
         Map<String, Zone> zonesByName = existingZones.stream()
                 .collect(Collectors.toMap(zone -> normalizeKey(zone.getName()), Function.identity(), (left, right) -> left));
+        Set<String> expectedZones = spec.zones().stream().map(z -> normalizeKey(z.name())).collect(Collectors.toSet());
 
         for (Zone zone : existingZones) {
-            if (!isExpectedZoneName(floor.getFloorNumber(), zone.getName())) {
+            if (!expectedZones.contains(normalizeKey(zone.getName()))) {
                 zone.setIsActive(false);
                 zoneRepository.save(zone);
                 deactivateZoneSlots(zone);
             }
         }
 
-        for (String suffix : ZONE_SUFFIXES) {
-            String zoneName = buildZoneName(floor.getFloorNumber(), suffix);
-            Zone zone = zonesByName.get(normalizeKey(zoneName));
+        for (ZoneSpec zoneSpec : spec.zones()) {
+            Zone zone = zonesByName.get(normalizeKey(zoneSpec.name()));
             if (zone == null) {
                 zone = Zone.builder()
                         .floor(floor)
                         .vehicleType(carVehicleType)
-                        .name(zoneName)
-                        .description(buildZoneDescription(floor.getFloorNumber(), suffix))
+                        .name(zoneSpec.name())
+                        .description(zoneSpec.description())
                         .isActive(true)
                         .build();
             }
 
             zone.setFloor(floor);
             zone.setVehicleType(carVehicleType);
-            zone.setName(zoneName);
-            zone.setDescription(buildZoneDescription(floor.getFloorNumber(), suffix));
+            zone.setName(zoneSpec.name());
+            zone.setDescription(zoneSpec.description());
             zone.setIsActive(true);
             zone = zoneRepository.save(zone);
 
-            normalizeSlots(zone);
+            normalizeSlots(zone, zoneSpec.slotCount());
         }
     }
 
-    private void normalizeSlots(Zone zone) {
+    private void normalizeSlots(Zone zone, int slotCount) {
         List<ParkingSlot> existingSlots = parkingSlotRepository.findByZoneId(zone.getId());
         Map<String, ParkingSlot> slotsByCode = existingSlots.stream()
                 .collect(Collectors.toMap(slot -> normalizeKey(slot.getSlotCode()), Function.identity(), (left, right) -> left));
+        Set<String> expectedCodes = new HashSet<>();
+        for (int slotIndex = 1; slotIndex <= slotCount; slotIndex++) {
+            expectedCodes.add(normalizeKey(buildSlotCode(zone.getName(), slotIndex)));
+        }
 
         for (ParkingSlot slot : existingSlots) {
-            if (!isExpectedSlotCode(zone.getName(), slot.getSlotCode())) {
+            if (!expectedCodes.contains(normalizeKey(slot.getSlotCode()))) {
                 slot.setIsActive(false);
                 parkingSlotRepository.save(slot);
             }
         }
 
-        for (int slotIndex = 1; slotIndex <= SLOT_COUNT_PER_ZONE; slotIndex++) {
+        for (int slotIndex = 1; slotIndex <= slotCount; slotIndex++) {
             String slotCode = buildSlotCode(zone.getName(), slotIndex);
             ParkingSlot slot = slotsByCode.get(normalizeKey(slotCode));
             boolean isNew = slot == null;
@@ -324,47 +355,37 @@ public class DataInitializer implements CommandLineRunner {
         gateRepository.save(gate);
     }
 
-    private String buildFloorName(int floorNumber) {
-        return "Tầng " + floorNumber + " - Ô tô";
-    }
-
-    private String buildZoneName(int floorNumber, String suffix) {
-        return "T" + floorNumber + "-" + suffix;
-    }
-
-    private String buildZoneDescription(int floorNumber, String suffix) {
-        return "Khu " + suffix + " - Ô tô tầng " + floorNumber;
-    }
-
     private String buildSlotCode(String zoneName, int slotIndex) {
         return zoneName + "-" + String.format("%02d", slotIndex);
     }
 
-    private boolean isExpectedZoneName(int floorNumber, String zoneName) {
-        if (zoneName == null) {
-            return false;
-        }
-        String normalized = normalizeKey(zoneName);
-        return ZONE_SUFFIXES.stream()
-                .map(suffix -> normalizeKey(buildZoneName(floorNumber, suffix)))
-                .anyMatch(normalized::equals);
-    }
-
-    private boolean isExpectedSlotCode(String zoneName, String slotCode) {
-        if (zoneName == null || slotCode == null) {
-            return false;
-        }
-        String normalized = normalizeKey(slotCode);
-        for (int slotIndex = 1; slotIndex <= SLOT_COUNT_PER_ZONE; slotIndex++) {
-            if (normalized.equals(normalizeKey(buildSlotCode(zoneName, slotIndex)))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private String normalizeKey(String value) {
         return value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private static LayoutSpec standardLayout() {
+        List<FloorSpec> floors = new ArrayList<>();
+        for (int floorNumber = 1; floorNumber <= FLOOR_COUNT; floorNumber++) {
+            List<ZoneSpec> zones = new ArrayList<>();
+            for (String suffix : ZONE_SUFFIXES) {
+                zones.add(new ZoneSpec("T" + floorNumber + "-" + suffix,
+                        "Khu " + suffix + " - \u00d4 t\u00f4 t\u1ea7ng " + floorNumber, SLOT_COUNT_PER_ZONE));
+            }
+            floors.add(new FloorSpec(floorNumber, "T\u1ea7ng " + floorNumber + " - \u00d4 t\u00f4", zones));
+        }
+        return new LayoutSpec(List.copyOf(floors));
+    }
+
+    private record LayoutSpec(List<FloorSpec> floors) {
+    }
+
+    private record FloorSpec(int number, String name, List<ZoneSpec> zones) {
+        int capacity() {
+            return zones.stream().mapToInt(ZoneSpec::slotCount).sum();
+        }
+    }
+
+    private record ZoneSpec(String name, String description, int slotCount) {
     }
 
     private record BuildingSeed(
@@ -375,7 +396,8 @@ public class DataInitializer implements CommandLineRunner {
             String description,
             double latitude,
             double longitude,
-            String code
+            String code,
+            LayoutSpec layout
     ) {
     }
 }

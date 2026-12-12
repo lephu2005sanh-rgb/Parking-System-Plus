@@ -14,56 +14,31 @@ const PARK_FILL = "#cfe0c4";
 
 export const FLOOR_PLANS = {
   /* ────────────────────────────────────────────────
-     Bãi xe FPT HCM – lô góc vát (chamfer) tại giao lộ
-     D1/D2, khu công nghệ Long Thạnh Mỹ, Thủ Đức.
+     Bãi xe FPT HCM – bãi mặt đất chữ ∩ ôm viền khuôn viên
+     (FRS-20 mục 4f, BR-27/28), khớp mô hình 3D tools/map3d.
+     Làn một chiều: Cổng 1 (vào, góc nam) → nhánh phải lên
+     → đoạn trên → nhánh trái xuống → Cổng 2 (ra, góc tây).
+     Zone A = nhánh phải (38 ô), B = đoạn trên (66 ô),
+     C = nhánh trái (30 ô); làn chạy giữa 2 hàng ô.
   ──────────────────────────────────────────────── */
   "Bãi xe FPT HCM|1": {
-    vbW: 1000, vbH: 600,
-    bg: "#dde8f5",
-    route: { entryX: 915, entryY: 74, laneY: 325 },
+    vbW: 1000, vbH: 670,
+    bg: "#eef2fb",
+    route: { entryX: 916, entryY: 650, laneY: 172, entryPath: "M916 650 L916 172" },
     decorations: [
-      { type: "path", d: "M40,40 L900,40 L940,80 L940,560 L40,560 Z", fill: "#eef2f8", stroke: WALL_FILL, sw: 3 },
-      { type: "lane", x: 60, y: 290, w: 850, h: 70, fill: ROAD_FILL, label: "LỐI ĐI CHÍNH" },
-      { type: "rect", x: 895, y: 48, w: 40, h: 22, rx: 3, fill: "#22c55e" },
-      { type: "text", x: 915, y: 60, text: "CỔNG", fontSize: 7.5, fill: "#fff", anchor: "middle" },
-      { type: "text", x: 470, y: 30, text: "↓ ĐƯỜNG D1", fontSize: 9, fill: "#64748b", anchor: "middle" },
-      { type: "rect", x: 320, y: 76, w: 8, h: 204, fill: WALL_FILL },
-      { type: "rect", x: 596, y: 76, w: 8, h: 204, fill: WALL_FILL },
-      { type: "rect", x: 320, y: 364, w: 8, h: 170, fill: WALL_FILL },
-      { type: "rect", x: 596, y: 364, w: 8, h: 170, fill: WALL_FILL },
+      { type: "path", d: "M22,114 L719,56 L975,34 L978,650 L943,650 L70,650 L35,650 Z", fill: "#E4EAF7", stroke: "#A5B4FC", sw: 3 },
+      { type: "path", d: "M916,650 L916,172 L88,172 L88,650", stroke: ROAD_FILL, sw: 36 },
+      { type: "path", d: "M916,650 L916,172 L88,172 L88,650", stroke: "#fff", sw: 1.5, dash: "10 8", opacity: 0.8 },
+      { type: "rect", x: 878, y: 646, w: 76, h: 22, rx: 6, fill: "#22c55e" },
+      { type: "text", x: 916, y: 657, text: "CỔNG 1 · VÀO", fontSize: 8, fill: "#fff", anchor: "middle" },
+      { type: "rect", x: 52, y: 646, w: 72, h: 22, rx: 6, fill: "#ef4444" },
+      { type: "text", x: 88, y: 657, text: "CỔNG 2 · RA", fontSize: 8, fill: "#fff", anchor: "middle" },
+      { type: "text", x: 500, y: 662, text: "↑ ĐƯỜNG D1", fontSize: 9, fill: "#64748b", anchor: "middle" },
     ],
     zones: [
-      { match: "T1-A", x: 60, y: 76, w: 250, h: 204 },
-      { match: "T1-B", x: 336, y: 76, w: 252, h: 204 },
-      { match: "T1-C", x: 612, y: 76, w: 248, h: 204 },
-      { match: "T1-D", x: 60, y: 364, w: 250, h: 170 },
-      { match: "T1-E", x: 336, y: 364, w: 252, h: 170 },
-      { match: "T1-F", x: 612, y: 364, w: 248, h: 170 },
-    ],
-  },
-
-  /* Tầng 2 — chỉ tiếp cận qua ramp cùng vị trí góc vát. */
-  "Bãi xe FPT HCM|2": {
-    vbW: 1000, vbH: 600,
-    bg: "#f0ece8",
-    route: { entryX: 915, entryY: 74, laneY: 325 },
-    decorations: [
-      { type: "path", d: "M40,40 L900,40 L940,80 L940,560 L40,560 Z", fill: "#f7f4f0", stroke: "#a89d92", sw: 3 },
-      { type: "lane", x: 60, y: 290, w: 850, h: 70, fill: "#c4b9ae", label: "LỐI ĐI CHÍNH" },
-      { type: "rect", x: 895, y: 48, w: 40, h: 22, rx: 3, fill: "#0ea5e9" },
-      { type: "text", x: 915, y: 60, text: "RAMP", fontSize: 7, fill: "#fff", anchor: "middle" },
-      { type: "rect", x: 320, y: 76, w: 8, h: 204, fill: "#9ca3af" },
-      { type: "rect", x: 596, y: 76, w: 8, h: 204, fill: "#9ca3af" },
-      { type: "rect", x: 320, y: 364, w: 8, h: 170, fill: "#9ca3af" },
-      { type: "rect", x: 596, y: 364, w: 8, h: 170, fill: "#9ca3af" },
-    ],
-    zones: [
-      { match: "T2-A", x: 60, y: 76, w: 250, h: 204 },
-      { match: "T2-B", x: 336, y: 76, w: 252, h: 204 },
-      { match: "T2-C", x: 612, y: 76, w: 248, h: 204 },
-      { match: "T2-D", x: 60, y: 364, w: 250, h: 170 },
-      { match: "T2-E", x: 336, y: 364, w: 252, h: 170 },
-      { match: "T2-F", x: 612, y: 364, w: 248, h: 170 },
+      { match: "A", x: 862, y: 196, w: 108, h: 400, cols: 2, aspect: 0.5, colGap: 40, aisle: 4 },
+      { match: "B", x: 142, y: 100, w: 716, h: 144, cols: 33, colGap: 4, aisle: 40 },
+      { match: "C", x: 32, y: 196, w: 113, h: 400, cols: 2, aspect: 0.5, colGap: 40, aisle: 4 },
     ],
   },
 

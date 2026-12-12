@@ -49,37 +49,42 @@ const ZONE_EDGE_GAP = 5;
 // het khu vuc du con du khong gian.
 const SLOT_ASPECT = 2;
 
-function computeZoneGrid(zw, zh, n) {
+// opts (tuy chon theo tung zone trong buildingFloorPlans.js, mac dinh giu nguyen
+// luoi 3 cot o doc): cols = so cot, aspect = cao/rong cua o (0.5 = o nam ngang),
+// colGap / aisle = khe giua cot / giua hang (vd chua lan xe chay giua 2 cot o).
+function computeZoneGrid(zw, zh, n, opts = {}) {
+  const cols = opts.cols || ZONE_COLS;
+  const aspect = opts.aspect || SLOT_ASPECT;
   const count = n || 1;
-  const nRows = Math.ceil(count / ZONE_COLS);
-  const colsInLastRow = count - (nRows - 1) * ZONE_COLS;
+  const nRows = Math.ceil(count / cols);
+  const colsInLastRow = count - (nRows - 1) * cols;
   const availW = zw - ZONE_PAD_X * 2;
   const availH = zh - ZONE_PAD_TOP - ZONE_PAD_BOT;
-  const colGap = Math.max(4, Math.min(ZONE_COL_GAP, availW * 0.04));
-  const aisleGap = Math.max(4, Math.min(ZONE_AISLE_GAP, availH * 0.08));
+  const colGap = opts.colGap ?? Math.max(4, Math.min(ZONE_COL_GAP, availW * 0.04));
+  const aisleGap = opts.aisle ?? Math.max(4, Math.min(ZONE_AISLE_GAP, availH * 0.08));
 
-  const maxWByWidth = (availW - (ZONE_COLS - 1) * colGap) / ZONE_COLS;
+  const maxWByWidth = (availW - (cols - 1) * colGap) / cols;
   const maxHByHeight = (availH - (nRows - 1) * aisleGap) / nRows;
-  const maxWByHeight = maxHByHeight / SLOT_ASPECT;
+  const maxWByHeight = maxHByHeight / aspect;
   const slotW = Math.max(8, Math.min(maxWByWidth, maxWByHeight));
-  const slotH = slotW * SLOT_ASPECT;
+  const slotH = slotW * aspect;
   const colStep = slotW + colGap;
   const rowStep = slotH + aisleGap;
 
   // Can giua luoi (co dung ty le) trong khu vuc, phong khi con du khong gian.
-  const gridW = ZONE_COLS * colStep - colGap;
+  const gridW = cols * colStep - colGap;
   const gridH = nRows * rowStep - aisleGap;
   const offsetX = Math.max(0, (availW - gridW) / 2);
   const offsetY = Math.max(0, (availH - gridH) / 2);
 
-  return { nRows, colsInLastRow, slotW, colStep, slotH, rowStep, aisleGap, offsetX, offsetY };
+  return { cols, nRows, colsInLastRow, slotW, colStep, slotH, rowStep, aisleGap, offsetX, offsetY };
 }
 
 function slotRectAt(pz, grid, index) {
-  const ri = Math.floor(index / ZONE_COLS);
-  const ci = index % ZONE_COLS;
-  const rowCols = ri === grid.nRows - 1 ? grid.colsInLastRow : ZONE_COLS;
-  const rowCenterOffsetX = ((ZONE_COLS - rowCols) * grid.colStep) / 2;
+  const ri = Math.floor(index / grid.cols);
+  const ci = index % grid.cols;
+  const rowCols = ri === grid.nRows - 1 ? grid.colsInLastRow : grid.cols;
+  const rowCenterOffsetX = ((grid.cols - rowCols) * grid.colStep) / 2;
   return {
     x: pz.x + ZONE_PAD_X + grid.offsetX + rowCenterOffsetX + ci * grid.colStep,
     y: pz.y + ZONE_PAD_TOP + grid.offsetY + ri * grid.rowStep,
@@ -94,6 +99,9 @@ function slotRectAt(pz, grid, index) {
 // nhat (trai/phai zone do) truoc khi tiep tuc di het doan con lai, thay vi
 // gia dinh doan cong->lan luon rong.
 function computeEntryPrefix(route, planZones) {
+  // Bai co lan rieng (vd FPT chu U up nguoc: lan chay giua 2 cot o) khai bao san
+  // doan tu cong toi lan, khong tu tim duong vong qua zone.
+  if (route.entryPath) return route.entryPath;
   const { entryX, entryY, laneY } = route;
   const yMin = Math.min(entryY, laneY), yMax = Math.max(entryY, laneY);
   const blocker = (planZones || []).find(
@@ -111,16 +119,16 @@ function computeEntryPrefix(route, planZones) {
 // Chi ve o do that, khong ve khung/nhan "zone" — zone chi la don vi du lieu
 // noi bo, khong phai vat the that trong bai xe. isActive dung de highlight
 // nhe khu chua slot cua driver khi da co booking.
-function ZoneCell({ zone, ses, x, y, zw, zh, onSlotClick, isActive }) {
+function ZoneCell({ zone, ses, x, y, zw, zh, onSlotClick, isActive, gridOpts }) {
   const slots = srt(zone.slots || []);
-  const grid = computeZoneGrid(zw, zh, slots.length);
+  const grid = computeZoneGrid(zw, zh, slots.length, gridOpts);
 
   return (
     <g>
       {isActive && (
         <rect x={x} y={y} width={zw} height={zh} rx={10} fill="none" stroke="#2563eb" strokeWidth={1.4} strokeDasharray="6 4" opacity={0.8} />
       )}
-      {Array.from({ length: grid.nRows - 1 }).map((_, ri) => {
+      {Array.from({ length: grid.aisleGap >= 12 ? grid.nRows - 1 : 0 }).map((_, ri) => {
         // Vach loi vao (aisle) giua 2 hang o — the hien huong xe di chuyen
         // giua cac hang, khong phai duong dan booking (luon hien, khong doi
         // theo trang thai dat cho).
@@ -346,7 +354,7 @@ export function StaticFloorPlanMap({ plan, sections, session, activeZone, zoom, 
         {route && activeBox && (() => {
           const zoneSlots = srt(activeZone?.slots || []);
           const slotIdx = Math.max(0, zoneSlots.findIndex((s) => $m(s, session)));
-          const grid = computeZoneGrid(activeBox.w, activeBox.h, zoneSlots.length);
+          const grid = computeZoneGrid(activeBox.w, activeBox.h, zoneSlots.length, activeBox);
           const slotRect = slotRectAt(activeBox, grid, slotIdx);
           const slotCenterX = slotRect.x + slotRect.w / 2;
           const zoneMidY = activeBox.y + activeBox.h / 2;
@@ -367,7 +375,7 @@ export function StaticFloorPlanMap({ plan, sections, session, activeZone, zoom, 
             d = `${entryPrefix} L${slotCenterX} ${route.laneY} L${slotCenterX} ${nearEdgeY}`;
           } else {
             const colGapWidth = grid.colStep - grid.slotW;
-            const lastCi = (slotRect.ri === grid.nRows - 1 ? grid.colsInLastRow : ZONE_COLS) - 1;
+            const lastCi = (slotRect.ri === grid.nRows - 1 ? grid.colsInLastRow : grid.cols) - 1;
             let corridorX;
             if (slotRect.ci === 0) {
               // Cot ngoai cung ben trai: di vong qua khe HO NGOAI CUNG cua ca
@@ -407,7 +415,7 @@ export function StaticFloorPlanMap({ plan, sections, session, activeZone, zoom, 
           if (!zone) return null;
           return (
             <ZoneCell key={$zi(zone) || i} zone={zone} ses={session} x={pz.x} y={pz.y} zw={pz.w} zh={pz.h}
-              onSlotClick={onSlotClick} isActive={String($zi(zone)) === String($zi(activeZone))} />
+              gridOpts={pz} onSlotClick={onSlotClick} isActive={String($zi(zone)) === String($zi(activeZone))} />
           );
         })}
         </g>

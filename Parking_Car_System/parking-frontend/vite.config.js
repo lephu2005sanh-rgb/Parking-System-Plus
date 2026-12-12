@@ -26,6 +26,12 @@ export default defineConfig({
       '/uploads': {
         target: 'http://localhost:8080',
         changeOrigin: true,
+      },
+      // Kênh STOMP realtime của bản đồ 3D (dùng khi VITE_API_URL là đường dẫn tương đối, vd. /api/v1)
+      '/ws': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        ws: true,
       }
     }
   }

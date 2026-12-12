@@ -1,0 +1,1698 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-12T07:34:05Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 261043927,
+  "bounds": {
+    "minlat": 10.8415230,
+    "minlon": 106.8087113,
+    "maxlat": 10.8416298,
+    "maxlon": 106.8088152
+  },
+  "geometry": [
+    { "lat": 10.8415230, "lon": 106.8087113 },
+    { "lat": 10.8416298, "lon": 106.8088152 }
+  ],
+  "tags": {
+    "access": "no",
+    "highway": "primary_link",
+    "lanes": "2",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 261043928,
+  "bounds": {
+    "minlat": 10.8430872,
+    "minlon": 106.8070679,
+    "maxlat": 10.8432166,
+    "maxlon": 106.8071850
+  },
+  "geometry": [
+    { "lat": 10.8430872, "lon": 106.8070679 },
+    { "lat": 10.8432166, "lon": 106.8071850 }
+  ],
+  "tags": {
+    "highway": "unclassified",
+    "name": "Đường N10",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 261043958,
+  "bounds": {
+    "minlat": 10.8395091,
+    "minlon": 106.8104076,
+    "maxlat": 10.8401403,
+    "maxlon": 106.8111072
+  },
+  "geometry": [
+    { "lat": 10.8395091, "lon": 106.8111072 },
+    { "lat": 10.8395894, "lon": 106.8109801 },
+    { "lat": 10.8396646, "lon": 106.8108897 },
+    { "lat": 10.8398127, "lon": 106.8107115 },
+    { "lat": 10.8401403, "lon": 106.8104076 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 261043959,
+  "bounds": {
+    "minlat": 10.8411480,
+    "minlon": 106.8087113,
+    "maxlat": 10.8415230,
+    "maxlon": 106.8091003
+  },
+  "geometry": [
+    { "lat": 10.8415230, "lon": 106.8087113 },
+    { "lat": 10.8413508, "lon": 106.8088936 },
+    { "lat": 10.8412068, "lon": 106.8090461 },
+    { "lat": 10.8411480, "lon": 106.8091003 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899291,
+  "bounds": {
+    "minlat": 10.8407877,
+    "minlon": 106.8071850,
+    "maxlat": 10.8441913,
+    "maxlon": 106.8131520
+  },
+  "geometry": [
+    { "lat": 10.8407877, "lon": 106.8131520 },
+    { "lat": 10.8409312, "lon": 106.8129860 },
+    { "lat": 10.8410234, "lon": 106.8128867 },
+    { "lat": 10.8411119, "lon": 106.8128061 },
+    { "lat": 10.8412236, "lon": 106.8127339 },
+    { "lat": 10.8413435, "lon": 106.8126775 },
+    { "lat": 10.8420833, "lon": 106.8123131 },
+    { "lat": 10.8421891, "lon": 106.8122363 },
+    { "lat": 10.8422729, "lon": 106.8121531 },
+    { "lat": 10.8423392, "lon": 106.8120620 },
+    { "lat": 10.8423944, "lon": 106.8119627 },
+    { "lat": 10.8429409, "lon": 106.8106814 },
+    { "lat": 10.8430163, "lon": 106.8105787 },
+    { "lat": 10.8431150, "lon": 106.8104725 },
+    { "lat": 10.8435847, "lon": 106.8100658 },
+    { "lat": 10.8436406, "lon": 106.8099967 },
+    { "lat": 10.8437018, "lon": 106.8098999 },
+    { "lat": 10.8441570, "lon": 106.8086753 },
+    { "lat": 10.8441913, "lon": 106.8084497 },
+    { "lat": 10.8441780, "lon": 106.8083069 },
+    { "lat": 10.8441409, "lon": 106.8081668 },
+    { "lat": 10.8440020, "lon": 106.8079351 },
+    { "lat": 10.8437732, "lon": 106.8077240 },
+    { "lat": 10.8437655, "lon": 106.8077163 },
+    { "lat": 10.8434081, "lon": 106.8073568 },
+    { "lat": 10.8432166, "lon": 106.8071850 }
+  ],
+  "tags": {
+    "highway": "residential",
+    "name": "Đường N10",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899292,
+  "bounds": {
+    "minlat": 10.8393351,
+    "minlon": 106.8116286,
+    "maxlat": 10.8395290,
+    "maxlon": 106.8119472
+  },
+  "geometry": [
+    { "lat": 10.8395290, "lon": 106.8119472 },
+    { "lat": 10.8393351, "lon": 106.8116286 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "1",
+    "name": "Đường D2B",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899293,
+  "bounds": {
+    "minlat": 10.8391647,
+    "minlon": 106.8118288,
+    "maxlat": 10.8395778,
+    "maxlon": 106.8120063
+  },
+  "geometry": [
+    { "lat": 10.8391647, "lon": 106.8118288 },
+    { "lat": 10.8394777, "lon": 106.8119660 },
+    { "lat": 10.8395778, "lon": 106.8120063 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "1",
+    "name": "Đường D2B",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899295,
+  "bounds": {
+    "minlat": 10.8385079,
+    "minlon": 106.8108602,
+    "maxlat": 10.8393716,
+    "maxlon": 106.8108976
+  },
+  "geometry": [
+    { "lat": 10.8393716, "lon": 106.8108602 },
+    { "lat": 10.8393169, "lon": 106.8108738 },
+    { "lat": 10.8385079, "lon": 106.8108976 }
+  ],
+  "tags": {
+    "destination": "Cầu Phú Hũu;Vành Đai 2",
+    "highway": "primary_link",
+    "lanes": "1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899296,
+  "bounds": {
+    "minlat": 10.8411553,
+    "minlon": 106.8134978,
+    "maxlat": 10.8416579,
+    "maxlon": 106.8139664
+  },
+  "geometry": [
+    { "lat": 10.8411553, "lon": 106.8134978 },
+    { "lat": 10.8413182, "lon": 106.8136496 },
+    { "lat": 10.8416579, "lon": 106.8139664 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Đường D2B",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899297,
+  "bounds": {
+    "minlat": 10.8383645,
+    "minlon": 106.8110019,
+    "maxlat": 10.8383962,
+    "maxlon": 106.8119526
+  },
+  "geometry": [
+    { "lat": 10.8383645, "lon": 106.8110019 },
+    { "lat": 10.8383962, "lon": 106.8119526 }
+  ],
+  "tags": {
+    "destination": "Đường D1 Nổi Dài",
+    "highway": "primary_link",
+    "lanes": "1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899299,
+  "bounds": {
+    "minlat": 10.8395091,
+    "minlon": 106.8111072,
+    "maxlat": 10.8395290,
+    "maxlon": 106.8119472
+  },
+  "geometry": [
+    { "lat": 10.8395290, "lon": 106.8119472 },
+    { "lat": 10.8395091, "lon": 106.8111072 }
+  ],
+  "tags": {
+    "highway": "primary_link",
+    "lanes": "1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899300,
+  "bounds": {
+    "minlat": 10.8385998,
+    "minlon": 106.8115827,
+    "maxlat": 10.8389898,
+    "maxlon": 106.8118793
+  },
+  "geometry": [
+    { "lat": 10.8385998, "lon": 106.8115827 },
+    { "lat": 10.8386392, "lon": 106.8116818 },
+    { "lat": 10.8387033, "lon": 106.8117664 },
+    { "lat": 10.8387874, "lon": 106.8118304 },
+    { "lat": 10.8388853, "lon": 106.8118689 },
+    { "lat": 10.8389898, "lon": 106.8118793 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "name": "Ngã Tư Công Nghệ",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899301,
+  "bounds": {
+    "minlat": 10.8384249,
+    "minlon": 106.8118793,
+    "maxlat": 10.8389898,
+    "maxlon": 106.8122078
+  },
+  "geometry": [
+    { "lat": 10.8384249, "lon": 106.8122078 },
+    { "lat": 10.8385510, "lon": 106.8120861 },
+    { "lat": 10.8386800, "lon": 106.8119983 },
+    { "lat": 10.8389898, "lon": 106.8118793 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899303,
+  "bounds": {
+    "minlat": 10.8395778,
+    "minlon": 106.8120063,
+    "maxlat": 10.8411553,
+    "maxlon": 106.8134978
+  },
+  "geometry": [
+    { "lat": 10.8395778, "lon": 106.8120063 },
+    { "lat": 10.8396930, "lon": 106.8121156 },
+    { "lat": 10.8398103, "lon": 106.8122229 },
+    { "lat": 10.8401879, "lon": 106.8125819 },
+    { "lat": 10.8405874, "lon": 106.8129618 },
+    { "lat": 10.8407877, "lon": 106.8131520 },
+    { "lat": 10.8411553, "lon": 106.8134978 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "2",
+    "name": "Đường D2B",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899304,
+  "bounds": {
+    "minlat": 10.8420879,
+    "minlon": 106.8095233,
+    "maxlat": 10.8455983,
+    "maxlon": 106.8143858
+  },
+  "geometry": [
+    { "lat": 10.8420879, "lon": 106.8143858 },
+    { "lat": 10.8422404, "lon": 106.8142144 },
+    { "lat": 10.8424464, "lon": 106.8139495 },
+    { "lat": 10.8427603, "lon": 106.8134200 },
+    { "lat": 10.8431084, "lon": 106.8127788 },
+    { "lat": 10.8431856, "lon": 106.8125879 },
+    { "lat": 10.8433204, "lon": 106.8120823 },
+    { "lat": 10.8434855, "lon": 106.8118213 },
+    { "lat": 10.8447839, "lon": 106.8104113 },
+    { "lat": 10.8449593, "lon": 106.8102208 },
+    { "lat": 10.8452308, "lon": 106.8099260 },
+    { "lat": 10.8452667, "lon": 106.8098870 },
+    { "lat": 10.8454851, "lon": 106.8096498 },
+    { "lat": 10.8455983, "lon": 106.8095233 }
+  ],
+  "tags": {
+    "highway": "residential",
+    "name": "Đường N3",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 315899308,
+  "bounds": {
+    "minlat": 10.8379271,
+    "minlon": 106.8103187,
+    "maxlat": 10.8385079,
+    "maxlon": 106.8108976
+  },
+  "geometry": [
+    { "lat": 10.8385079, "lon": 106.8108976 },
+    { "lat": 10.8383228, "lon": 106.8107131 },
+    { "lat": 10.8383118, "lon": 106.8107022 },
+    { "lat": 10.8379271, "lon": 106.8103187 }
+  ],
+  "tags": {
+    "destination:street": "Đường Lã Xuân Oai",
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "60",
+    "maxspeed:bus": "40",
+    "maxspeed:hgv": "40",
+    "name": "Đường D2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 446474066,
+  "bounds": {
+    "minlat": 10.8386800,
+    "minlon": 106.8119660,
+    "maxlat": 10.8394777,
+    "maxlon": 106.8119983
+  },
+  "geometry": [
+    { "lat": 10.8386800, "lon": 106.8119983 },
+    { "lat": 10.8394380, "lon": 106.8119676 },
+    { "lat": 10.8394777, "lon": 106.8119660 }
+  ],
+  "tags": {
+    "destination": "Đường Lẽ Vãn Việt",
+    "highway": "tertiary_link",
+    "lanes": "1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 446474067,
+  "bounds": {
+    "minlat": 10.8331678,
+    "minlon": 106.8023634,
+    "maxlat": 10.8430872,
+    "maxlon": 106.8082048
+  },
+  "geometry": [
+    { "lat": 10.8430872, "lon": 106.8070679 },
+    { "lat": 10.8430252, "lon": 106.8070030 },
+    { "lat": 10.8428780, "lon": 106.8068490 },
+    { "lat": 10.8426365, "lon": 106.8066062 },
+    { "lat": 10.8425315, "lon": 106.8065305 },
+    { "lat": 10.8424229, "lon": 106.8064716 },
+    { "lat": 10.8422962, "lon": 106.8064283 },
+    { "lat": 10.8421509, "lon": 106.8064005 },
+    { "lat": 10.8419850, "lon": 106.8063920 },
+    { "lat": 10.8417856, "lon": 106.8063841 },
+    { "lat": 10.8416296, "lon": 106.8063908 },
+    { "lat": 10.8415048, "lon": 106.8064099 },
+    { "lat": 10.8413539, "lon": 106.8064635 },
+    { "lat": 10.8411501, "lon": 106.8065980 },
+    { "lat": 10.8409371, "lon": 106.8067703 },
+    { "lat": 10.8407220, "lon": 106.8069425 },
+    { "lat": 10.8401976, "lon": 106.8073552 },
+    { "lat": 10.8398992, "lon": 106.8075908 },
+    { "lat": 10.8394358, "lon": 106.8079119 },
+    { "lat": 10.8393027, "lon": 106.8079840 },
+    { "lat": 10.8391131, "lon": 106.8080734 },
+    { "lat": 10.8390587, "lon": 106.8080958 },
+    { "lat": 10.8388777, "lon": 106.8081595 },
+    { "lat": 10.8385949, "lon": 106.8082048 },
+    { "lat": 10.8383557, "lon": 106.8081792 },
+    { "lat": 10.8380567, "lon": 106.8081001 },
+    { "lat": 10.8378442, "lon": 106.8079629 },
+    { "lat": 10.8376238, "lon": 106.8077212 },
+    { "lat": 10.8374209, "lon": 106.8074241 },
+    { "lat": 10.8372524, "lon": 106.8070596 },
+    { "lat": 10.8370975, "lon": 106.8067243 },
+    { "lat": 10.8365752, "lon": 106.8054473 },
+    { "lat": 10.8364488, "lon": 106.8051977 },
+    { "lat": 10.8363842, "lon": 106.8051142 },
+    { "lat": 10.8362896, "lon": 106.8049920 },
+    { "lat": 10.8357871, "lon": 106.8044295 },
+    { "lat": 10.8351302, "lon": 106.8037085 },
+    { "lat": 10.8345857, "lon": 106.8030870 },
+    { "lat": 10.8341770, "lon": 106.8027609 },
+    { "lat": 10.8333108, "lon": 106.8024197 },
+    { "lat": 10.8331678, "lon": 106.8023634 }
+  ],
+  "tags": {
+    "highway": "residential",
+    "name": "Đường D6",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 503327828,
+  "bounds": {
+    "minlat": 10.8351257,
+    "minlon": 106.8131520,
+    "maxlat": 10.8407877,
+    "maxlon": 106.8179238
+  },
+  "geometry": [
+    { "lat": 10.8407877, "lon": 106.8131520 },
+    { "lat": 10.8406256, "lon": 106.8133347 },
+    { "lat": 10.8405110, "lon": 106.8134701 },
+    { "lat": 10.8404342, "lon": 106.8135989 },
+    { "lat": 10.8403556, "lon": 106.8137786 },
+    { "lat": 10.8403173, "lon": 106.8139622 },
+    { "lat": 10.8402680, "lon": 106.8148095 },
+    { "lat": 10.8401778, "lon": 106.8152712 },
+    { "lat": 10.8401250, "lon": 106.8154470 },
+    { "lat": 10.8396126, "lon": 106.8169736 },
+    { "lat": 10.8394823, "lon": 106.8171984 },
+    { "lat": 10.8393297, "lon": 106.8173961 },
+    { "lat": 10.8391622, "lon": 106.8175551 },
+    { "lat": 10.8389818, "lon": 106.8176891 },
+    { "lat": 10.8387697, "lon": 106.8177965 },
+    { "lat": 10.8385495, "lon": 106.8178731 },
+    { "lat": 10.8383350, "lon": 106.8179092 },
+    { "lat": 10.8380989, "lon": 106.8179238 },
+    { "lat": 10.8378529, "lon": 106.8178984 },
+    { "lat": 10.8376922, "lon": 106.8178636 },
+    { "lat": 10.8375461, "lon": 106.8178155 },
+    { "lat": 10.8373550, "lon": 106.8177241 },
+    { "lat": 10.8372233, "lon": 106.8176410 },
+    { "lat": 10.8371164, "lon": 106.8175658 },
+    { "lat": 10.8369757, "lon": 106.8174398 },
+    { "lat": 10.8353175, "lon": 106.8158317 },
+    { "lat": 10.8351257, "lon": 106.8156387 }
+  ],
+  "tags": {
+    "highway": "residential",
+    "name": "Đường N10",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719067687,
+  "bounds": {
+    "minlat": 10.8351113,
+    "minlon": 106.8079883,
+    "maxlat": 10.8379271,
+    "maxlon": 106.8103187
+  },
+  "geometry": [
+    { "lat": 10.8379271, "lon": 106.8103187 },
+    { "lat": 10.8378048, "lon": 106.8102204 },
+    { "lat": 10.8375569, "lon": 106.8099838 },
+    { "lat": 10.8372835, "lon": 106.8097211 },
+    { "lat": 10.8370081, "lon": 106.8094852 },
+    { "lat": 10.8368001, "lon": 106.8093214 },
+    { "lat": 10.8361946, "lon": 106.8088450 },
+    { "lat": 10.8360096, "lon": 106.8086970 },
+    { "lat": 10.8355544, "lon": 106.8083193 },
+    { "lat": 10.8353291, "lon": 106.8081437 },
+    { "lat": 10.8351113, "lon": 106.8079883 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "maxspeed:bus": "40",
+    "maxspeed:hgv": "40",
+    "mofa": "no",
+    "moped": "no",
+    "motorcycle": "no",
+    "name": "Đường D2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719067689,
+  "bounds": {
+    "minlat": 10.8349216,
+    "minlon": 106.8077849,
+    "maxlat": 10.8379271,
+    "maxlon": 106.8103187
+  },
+  "geometry": [
+    { "lat": 10.8379271, "lon": 106.8103187 },
+    { "lat": 10.8378179, "lon": 106.8101666 },
+    { "lat": 10.8374357, "lon": 106.8098040 },
+    { "lat": 10.8372143, "lon": 106.8095917 },
+    { "lat": 10.8369929, "lon": 106.8094087 },
+    { "lat": 10.8368319, "lon": 106.8092818 },
+    { "lat": 10.8362235, "lon": 106.8088046 },
+    { "lat": 10.8359129, "lon": 106.8085464 },
+    { "lat": 10.8355774, "lon": 106.8082782 },
+    { "lat": 10.8354181, "lon": 106.8081516 },
+    { "lat": 10.8352605, "lon": 106.8080308 },
+    { "lat": 10.8351411, "lon": 106.8079441 },
+    { "lat": 10.8349216, "lon": 106.8077849 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "50",
+    "maxspeed:bus": "40",
+    "maxspeed:hgv": "40",
+    "mofa": "yes",
+    "moped": "yes",
+    "motor_vehicle": "no",
+    "motorcycle": "yes",
+    "name": "Đường D2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719417612,
+  "bounds": {
+    "minlat": 10.8402107,
+    "minlon": 106.8095596,
+    "maxlat": 10.8406968,
+    "maxlon": 106.8100731
+  },
+  "geometry": [
+    { "lat": 10.8406968, "lon": 106.8095596 },
+    { "lat": 10.8406394, "lon": 106.8096178 },
+    { "lat": 10.8405548, "lon": 106.8097047 },
+    { "lat": 10.8402107, "lon": 106.8100731 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719417613,
+  "bounds": {
+    "minlat": 10.8406968,
+    "minlon": 106.8091003,
+    "maxlat": 10.8411480,
+    "maxlon": 106.8095596
+  },
+  "geometry": [
+    { "lat": 10.8411480, "lon": 106.8091003 },
+    { "lat": 10.8406968, "lon": 106.8095596 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "mofa": "no",
+    "moped": "no",
+    "motorcycle": "no",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719417614,
+  "bounds": {
+    "minlat": 10.8406968,
+    "minlon": 106.8091003,
+    "maxlat": 10.8411480,
+    "maxlon": 106.8095596
+  },
+  "geometry": [
+    { "lat": 10.8411480, "lon": 106.8091003 },
+    { "lat": 10.8410840, "lon": 106.8091048 },
+    { "lat": 10.8409405, "lon": 106.8092531 },
+    { "lat": 10.8407217, "lon": 106.8094790 },
+    { "lat": 10.8406968, "lon": 106.8095596 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "50",
+    "mofa": "yes",
+    "moped": "yes",
+    "motor_vehicle": "no",
+    "motorcycle": "yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719417615,
+  "bounds": {
+    "minlat": 10.8398147,
+    "minlon": 106.8100731,
+    "maxlat": 10.8402107,
+    "maxlon": 106.8104746
+  },
+  "geometry": [
+    { "lat": 10.8402107, "lon": 106.8100731 },
+    { "lat": 10.8400033, "lon": 106.8102841 },
+    { "lat": 10.8398645, "lon": 106.8104232 },
+    { "lat": 10.8398147, "lon": 106.8104746 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "mofa": "no",
+    "moped": "no",
+    "motorcycle": "no",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719417616,
+  "bounds": {
+    "minlat": 10.8393136,
+    "minlon": 106.8104746,
+    "maxlat": 10.8398147,
+    "maxlon": 106.8109527
+  },
+  "geometry": [
+    { "lat": 10.8398147, "lon": 106.8104746 },
+    { "lat": 10.8397721, "lon": 106.8105150 },
+    { "lat": 10.8395370, "lon": 106.8107551 },
+    { "lat": 10.8394731, "lon": 106.8108201 },
+    { "lat": 10.8393875, "lon": 106.8109081 },
+    { "lat": 10.8393136, "lon": 106.8109527 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "motorcycle": "no",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719417620,
+  "bounds": {
+    "minlat": 10.8394443,
+    "minlon": 106.8100731,
+    "maxlat": 10.8402107,
+    "maxlon": 106.8108012
+  },
+  "geometry": [
+    { "lat": 10.8402107, "lon": 106.8100731 },
+    { "lat": 10.8401211, "lon": 106.8101026 },
+    { "lat": 10.8398491, "lon": 106.8103811 },
+    { "lat": 10.8397810, "lon": 106.8104521 },
+    { "lat": 10.8394443, "lon": 106.8108012 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed:motorcycle": "50",
+    "mofa": "yes",
+    "moped": "yes",
+    "motorcycle": "yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719421587,
+  "bounds": {
+    "minlat": 10.8417265,
+    "minlon": 106.8075590,
+    "maxlat": 10.8426242,
+    "maxlon": 106.8084984
+  },
+  "geometry": [
+    { "lat": 10.8426242, "lon": 106.8075590 },
+    { "lat": 10.8417265, "lon": 106.8084984 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "mofa": "no",
+    "moped": "no",
+    "motorcycle": "no",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719421588,
+  "bounds": {
+    "minlat": 10.8426242,
+    "minlon": 106.8068471,
+    "maxlat": 10.8432988,
+    "maxlon": 106.8075590
+  },
+  "geometry": [
+    { "lat": 10.8432988, "lon": 106.8068471 },
+    { "lat": 10.8432884, "lon": 106.8068580 },
+    { "lat": 10.8432520, "lon": 106.8068960 },
+    { "lat": 10.8430872, "lon": 106.8070679 },
+    { "lat": 10.8429179, "lon": 106.8072479 },
+    { "lat": 10.8426910, "lon": 106.8074890 },
+    { "lat": 10.8426242, "lon": 106.8075590 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719421589,
+  "bounds": {
+    "minlat": 10.8417265,
+    "minlon": 106.8075590,
+    "maxlat": 10.8426242,
+    "maxlon": 106.8084984
+  },
+  "geometry": [
+    { "lat": 10.8426242, "lon": 106.8075590 },
+    { "lat": 10.8425236, "lon": 106.8075907 },
+    { "lat": 10.8424696, "lon": 106.8076471 },
+    { "lat": 10.8417465, "lon": 106.8084021 },
+    { "lat": 10.8417265, "lon": 106.8084984 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "50",
+    "mofa": "yes",
+    "moped": "yes",
+    "motor_vehicle": "no",
+    "motorcycle": "yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719427563,
+  "bounds": {
+    "minlat": 10.8432988,
+    "minlon": 106.8056256,
+    "maxlat": 10.8444068,
+    "maxlon": 106.8068471
+  },
+  "geometry": [
+    { "lat": 10.8444068, "lon": 106.8056256 },
+    { "lat": 10.8433271, "lon": 106.8067405 },
+    { "lat": 10.8432988, "lon": 106.8068471 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "50",
+    "mofa": "yes",
+    "moped": "yes",
+    "motor_vehicle": "no",
+    "motorcycle": "yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 719427565,
+  "bounds": {
+    "minlat": 10.8432988,
+    "minlon": 106.8056594,
+    "maxlat": 10.8444370,
+    "maxlon": 106.8068471
+  },
+  "geometry": [
+    { "lat": 10.8444370, "lon": 106.8056594 },
+    { "lat": 10.8436240, "lon": 106.8065077 },
+    { "lat": 10.8433853, "lon": 106.8067568 },
+    { "lat": 10.8432988, "lon": 106.8068471 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "mofa": "no",
+    "moped": "no",
+    "motorcycle": "no",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735934,
+  "bounds": {
+    "minlat": 10.8350208,
+    "minlon": 106.8081079,
+    "maxlat": 10.8381365,
+    "maxlon": 106.8107738
+  },
+  "geometry": [
+    { "lat": 10.8350208, "lon": 106.8081079 },
+    { "lat": 10.8356952, "lon": 106.8086257 },
+    { "lat": 10.8361112, "lon": 106.8089591 },
+    { "lat": 10.8363667, "lon": 106.8091605 },
+    { "lat": 10.8366764, "lon": 106.8094029 },
+    { "lat": 10.8368631, "lon": 106.8095551 },
+    { "lat": 10.8370244, "lon": 106.8096942 },
+    { "lat": 10.8372844, "lon": 106.8099249 },
+    { "lat": 10.8375849, "lon": 106.8102135 },
+    { "lat": 10.8380071, "lon": 106.8106391 },
+    { "lat": 10.8381365, "lon": 106.8107738 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "60",
+    "maxspeed:bus": "40",
+    "maxspeed:hgv": "40",
+    "mofa": "no",
+    "moped": "no",
+    "motorcycle": "no",
+    "name": "Đường D2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735937,
+  "bounds": {
+    "minlat": 10.8381365,
+    "minlon": 106.8107738,
+    "maxlat": 10.8385896,
+    "maxlon": 106.8114495
+  },
+  "geometry": [
+    { "lat": 10.8381365, "lon": 106.8107738 },
+    { "lat": 10.8381991, "lon": 106.8108234 },
+    { "lat": 10.8383034, "lon": 106.8109247 },
+    { "lat": 10.8383645, "lon": 106.8110019 },
+    { "lat": 10.8385050, "lon": 106.8111966 },
+    { "lat": 10.8385504, "lon": 106.8112999 },
+    { "lat": 10.8385896, "lon": 106.8114495 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "60",
+    "maxspeed:bus": "40",
+    "maxspeed:hgv": "40",
+    "name": "Đường D2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735939,
+  "bounds": {
+    "minlat": 10.8372478,
+    "minlon": 106.8099628,
+    "maxlat": 10.8381365,
+    "maxlon": 106.8107738
+  },
+  "geometry": [
+    { "lat": 10.8372478, "lon": 106.8099628 },
+    { "lat": 10.8380085, "lon": 106.8107152 },
+    { "lat": 10.8381365, "lon": 106.8107738 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "60",
+    "maxspeed:bus": "40",
+    "maxspeed:hgv": "40",
+    "mofa": "yes",
+    "moped": "yes",
+    "motor_vehicle": "no",
+    "motorcycle": "yes",
+    "name": "Đường D2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735941,
+  "bounds": {
+    "minlat": 10.8414039,
+    "minlon": 106.8086171,
+    "maxlat": 10.8418220,
+    "maxlon": 106.8090511
+  },
+  "geometry": [
+    { "lat": 10.8414039, "lon": 106.8090511 },
+    { "lat": 10.8414527, "lon": 106.8090001 },
+    { "lat": 10.8414980, "lon": 106.8089528 },
+    { "lat": 10.8416298, "lon": 106.8088152 },
+    { "lat": 10.8417716, "lon": 106.8086690 },
+    { "lat": 10.8418220, "lon": 106.8086171 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "lanes:motorcycle": "1",
+    "motorcycle:lanes": "no|no|yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735942,
+  "bounds": {
+    "minlat": 10.8401403,
+    "minlon": 106.8090511,
+    "maxlat": 10.8414039,
+    "maxlon": 106.8104076
+  },
+  "geometry": [
+    { "lat": 10.8401403, "lon": 106.8104076 },
+    { "lat": 10.8402071, "lon": 106.8103188 },
+    { "lat": 10.8408359, "lon": 106.8096438 },
+    { "lat": 10.8414039, "lon": 106.8090511 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "mofa": "no",
+    "moped": "no",
+    "motorcycle": "no",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735943,
+  "bounds": {
+    "minlat": 10.8403962,
+    "minlon": 106.8090511,
+    "maxlat": 10.8414039,
+    "maxlon": 106.8101664
+  },
+  "geometry": [
+    { "lat": 10.8403962, "lon": 106.8101664 },
+    { "lat": 10.8404188, "lon": 106.8101415 },
+    { "lat": 10.8408670, "lon": 106.8096802 },
+    { "lat": 10.8413830, "lon": 106.8091491 },
+    { "lat": 10.8414039, "lon": 106.8090511 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "50",
+    "mofa": "yes",
+    "moped": "yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735944,
+  "bounds": {
+    "minlat": 10.8422415,
+    "minlon": 106.8077838,
+    "maxlat": 10.8426303,
+    "maxlon": 106.8081846
+  },
+  "geometry": [
+    { "lat": 10.8422415, "lon": 106.8081846 },
+    { "lat": 10.8426303, "lon": 106.8077838 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "lanes:motorcycle": "1",
+    "motorcycle:lanes": "no|no|yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735945,
+  "bounds": {
+    "minlat": 10.8418220,
+    "minlon": 106.8081846,
+    "maxlat": 10.8422415,
+    "maxlon": 106.8086171
+  },
+  "geometry": [
+    { "lat": 10.8418220, "lon": 106.8086171 },
+    { "lat": 10.8422415, "lon": 106.8081846 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "mofa": "no",
+    "moped": "no",
+    "motorcycle": "no",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735946,
+  "bounds": {
+    "minlat": 10.8418220,
+    "minlon": 106.8081846,
+    "maxlat": 10.8422467,
+    "maxlon": 106.8086193
+  },
+  "geometry": [
+    { "lat": 10.8418220, "lon": 106.8086171 },
+    { "lat": 10.8418608, "lon": 106.8086193 },
+    { "lat": 10.8418865, "lon": 106.8086143 },
+    { "lat": 10.8419056, "lon": 106.8086026 },
+    { "lat": 10.8422357, "lon": 106.8082641 },
+    { "lat": 10.8422441, "lon": 106.8082490 },
+    { "lat": 10.8422467, "lon": 106.8082311 },
+    { "lat": 10.8422415, "lon": 106.8081846 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "50",
+    "mofa": "yes",
+    "moped": "yes",
+    "motor_vehicle": "no",
+    "motorcycle": "yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735947,
+  "bounds": {
+    "minlat": 10.8426303,
+    "minlon": 106.8074026,
+    "maxlat": 10.8430001,
+    "maxlon": 106.8077838
+  },
+  "geometry": [
+    { "lat": 10.8426303, "lon": 106.8077838 },
+    { "lat": 10.8429043, "lon": 106.8074955 },
+    { "lat": 10.8429359, "lon": 106.8074647 },
+    { "lat": 10.8429649, "lon": 106.8074365 },
+    { "lat": 10.8430001, "lon": 106.8074026 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "mofa": "no",
+    "moped": "no",
+    "motorcycle": "no",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735948,
+  "bounds": {
+    "minlat": 10.8430001,
+    "minlon": 106.8057871,
+    "maxlat": 10.8445448,
+    "maxlon": 106.8074026
+  },
+  "geometry": [
+    { "lat": 10.8430001, "lon": 106.8074026 },
+    { "lat": 10.8430367, "lon": 106.8073648 },
+    { "lat": 10.8431261, "lon": 106.8072755 },
+    { "lat": 10.8432166, "lon": 106.8071850 },
+    { "lat": 10.8433703, "lon": 106.8070178 },
+    { "lat": 10.8435220, "lon": 106.8068530 },
+    { "lat": 10.8437446, "lon": 106.8066211 },
+    { "lat": 10.8439723, "lon": 106.8063864 },
+    { "lat": 10.8443023, "lon": 106.8060409 },
+    { "lat": 10.8445448, "lon": 106.8057871 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 721735949,
+  "bounds": {
+    "minlat": 10.8426303,
+    "minlon": 106.8074026,
+    "maxlat": 10.8430001,
+    "maxlon": 106.8077838
+  },
+  "geometry": [
+    { "lat": 10.8426303, "lon": 106.8077838 },
+    { "lat": 10.8427015, "lon": 106.8077664 },
+    { "lat": 10.8427878, "lon": 106.8076802 },
+    { "lat": 10.8429807, "lon": 106.8074875 },
+    { "lat": 10.8430001, "lon": 106.8074026 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "50",
+    "mofa": "yes",
+    "moped": "yes",
+    "motor_vehicle": "no",
+    "motorcycle": "yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 723826475,
+  "bounds": {
+    "minlat": 10.8415230,
+    "minlon": 106.8084984,
+    "maxlat": 10.8417265,
+    "maxlon": 106.8087113
+  },
+  "geometry": [
+    { "lat": 10.8417265, "lon": 106.8084984 },
+    { "lat": 10.8416725, "lon": 106.8085549 },
+    { "lat": 10.8415230, "lon": 106.8087113 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "turn:lanes": "left;through|through|through"
+  }
+},
+{
+  "type": "way",
+  "id": 723830467,
+  "bounds": {
+    "minlat": 10.8385079,
+    "minlon": 106.8108976,
+    "maxlat": 10.8388831,
+    "maxlon": 106.8111032
+  },
+  "geometry": [
+    { "lat": 10.8388831, "lon": 106.8111032 },
+    { "lat": 10.8386673, "lon": 106.8109867 },
+    { "lat": 10.8386232, "lon": 106.8109629 },
+    { "lat": 10.8385079, "lon": 106.8108976 }
+  ],
+  "tags": {
+    "destination": "Cầu Phú Hũu;Vành Đai 2",
+    "destination:street": "Đường Lã Xuân Oai",
+    "highway": "primary",
+    "lanes": "3",
+    "name": "Đường D2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 723830468,
+  "bounds": {
+    "minlat": 10.8382952,
+    "minlon": 106.8115827,
+    "maxlat": 10.8385998,
+    "maxlon": 106.8120798
+  },
+  "geometry": [
+    { "lat": 10.8385998, "lon": 106.8115827 },
+    { "lat": 10.8385507, "lon": 106.8116858 },
+    { "lat": 10.8384895, "lon": 106.8118144 },
+    { "lat": 10.8383962, "lon": 106.8119526 },
+    { "lat": 10.8382952, "lon": 106.8120798 }
+  ],
+  "tags": {
+    "destination": "Đường D1 Nổi Dài",
+    "highway": "tertiary",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 986520607,
+  "bounds": {
+    "minlat": 10.8416579,
+    "minlon": 106.8139664,
+    "maxlat": 10.8429560,
+    "maxlon": 106.8152411
+  },
+  "geometry": [
+    { "lat": 10.8416579, "lon": 106.8139664 },
+    { "lat": 10.8420879, "lon": 106.8143858 },
+    { "lat": 10.8421655, "lon": 106.8144648 },
+    { "lat": 10.8428213, "lon": 106.8151116 },
+    { "lat": 10.8429560, "lon": 106.8152411 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "2",
+    "maxspeed": "40",
+    "name": "Đường D2B",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1161641733,
+  "bounds": {
+    "minlat": 10.8401403,
+    "minlon": 106.8101664,
+    "maxlat": 10.8403962,
+    "maxlon": 106.8104076
+  },
+  "geometry": [
+    { "lat": 10.8401403, "lon": 106.8104076 },
+    { "lat": 10.8402199, "lon": 106.8103640 },
+    { "lat": 10.8403163, "lon": 106.8102547 },
+    { "lat": 10.8403962, "lon": 106.8101664 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "1",
+    "maxspeed": "50",
+    "mofa": "yes",
+    "moped": "yes",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1222492952,
+  "bounds": {
+    "minlat": 10.8393136,
+    "minlon": 106.8108602,
+    "maxlat": 10.8393716,
+    "maxlon": 106.8109527
+  },
+  "geometry": [
+    { "lat": 10.8393716, "lon": 106.8108602 },
+    { "lat": 10.8393136, "lon": 106.8109527 }
+  ],
+  "tags": {
+    "highway": "primary_link",
+    "lanes": "3",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1278461380,
+  "bounds": {
+    "minlat": 10.8390647,
+    "minlon": 106.8111029,
+    "maxlat": 10.8393542,
+    "maxlon": 106.8114101
+  },
+  "geometry": [
+    { "lat": 10.8393542, "lon": 106.8114101 },
+    { "lat": 10.8393179, "lon": 106.8113043 },
+    { "lat": 10.8392538, "lon": 106.8112132 },
+    { "lat": 10.8391671, "lon": 106.8111442 },
+    { "lat": 10.8390647, "lon": 106.8111029 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "name": "Ngã Tư Công Nghệ",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1278461381,
+  "bounds": {
+    "minlat": 10.8386188,
+    "minlon": 106.8111032,
+    "maxlat": 10.8388831,
+    "maxlon": 106.8113317
+  },
+  "geometry": [
+    { "lat": 10.8388831, "lon": 106.8111032 },
+    { "lat": 10.8387729, "lon": 106.8111499 },
+    { "lat": 10.8386819, "lon": 106.8112285 },
+    { "lat": 10.8386188, "lon": 106.8113317 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "name": "Ngã Tư Công Nghệ",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1278461399,
+  "bounds": {
+    "minlat": 10.8385896,
+    "minlon": 106.8113317,
+    "maxlat": 10.8386188,
+    "maxlon": 106.8114495
+  },
+  "geometry": [
+    { "lat": 10.8386188, "lon": 106.8113317 },
+    { "lat": 10.8385896, "lon": 106.8114495 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "name": "Ngã Tư Công Nghệ",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1278461400,
+  "bounds": {
+    "minlat": 10.8391647,
+    "minlon": 106.8116286,
+    "maxlat": 10.8393351,
+    "maxlon": 106.8118288
+  },
+  "geometry": [
+    { "lat": 10.8391647, "lon": 106.8118288 },
+    { "lat": 10.8392361, "lon": 106.8117760 },
+    { "lat": 10.8392939, "lon": 106.8117081 },
+    { "lat": 10.8393351, "lon": 106.8116286 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "name": "Ngã Tư Công Nghệ",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1278461420,
+  "bounds": {
+    "minlat": 10.8395290,
+    "minlon": 106.8119472,
+    "maxlat": 10.8395778,
+    "maxlon": 106.8120063
+  },
+  "geometry": [
+    { "lat": 10.8395778, "lon": 106.8120063 },
+    { "lat": 10.8395290, "lon": 106.8119472 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "1",
+    "name": "Đường D2B",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1278461421,
+  "bounds": {
+    "minlat": 10.8393542,
+    "minlon": 106.8111072,
+    "maxlat": 10.8395091,
+    "maxlon": 106.8114101
+  },
+  "geometry": [
+    { "lat": 10.8393542, "lon": 106.8114101 },
+    { "lat": 10.8395091, "lon": 106.8111072 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1278461444,
+  "bounds": {
+    "minlat": 10.8388831,
+    "minlon": 106.8110920,
+    "maxlat": 10.8390647,
+    "maxlon": 106.8111032
+  },
+  "geometry": [
+    { "lat": 10.8390647, "lon": 106.8111029 },
+    { "lat": 10.8389739, "lon": 106.8110920 },
+    { "lat": 10.8388831, "lon": 106.8111032 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "name": "Ngã Tư Công Nghệ",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1344344463,
+  "bounds": {
+    "minlat": 10.8393716,
+    "minlon": 106.8108012,
+    "maxlat": 10.8394443,
+    "maxlon": 106.8108602
+  },
+  "geometry": [
+    { "lat": 10.8394443, "lon": 106.8108012 },
+    { "lat": 10.8394137, "lon": 106.8108281 },
+    { "lat": 10.8393716, "lon": 106.8108602 }
+  ],
+  "tags": {
+    "destination": "Cầu Phú Hũu;Vành Đai 2",
+    "highway": "primary_link",
+    "lanes": "1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1344344464,
+  "bounds": {
+    "minlat": 10.8390647,
+    "minlon": 106.8109527,
+    "maxlat": 10.8393136,
+    "maxlon": 106.8111029
+  },
+  "geometry": [
+    { "lat": 10.8393136, "lon": 106.8109527 },
+    { "lat": 10.8390647, "lon": 106.8111029 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1344344465,
+  "bounds": {
+    "minlat": 10.8385896,
+    "minlon": 106.8114495,
+    "maxlat": 10.8385998,
+    "maxlon": 106.8115827
+  },
+  "geometry": [
+    { "lat": 10.8385896, "lon": 106.8114495 },
+    { "lat": 10.8385998, "lon": 106.8115827 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "name": "Ngã Tư Công Nghệ",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1344344466,
+  "bounds": {
+    "minlat": 10.8367105,
+    "minlon": 106.8120798,
+    "maxlat": 10.8382952,
+    "maxlon": 106.8137150
+  },
+  "geometry": [
+    { "lat": 10.8382952, "lon": 106.8120798 },
+    { "lat": 10.8382027, "lon": 106.8121753 },
+    { "lat": 10.8367105, "lon": 106.8137150 }
+  ],
+  "tags": {
+    "destination": "Đường D1 Nổi Dài",
+    "highway": "tertiary",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1344344472,
+  "bounds": {
+    "minlat": 10.8368365,
+    "minlon": 106.8122078,
+    "maxlat": 10.8384249,
+    "maxlon": 106.8138394
+  },
+  "geometry": [
+    { "lat": 10.8368365, "lon": 106.8138394 },
+    { "lat": 10.8382688, "lon": 106.8123741 },
+    { "lat": 10.8384249, "lon": 106.8122078 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "name": "Đường D1",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1344344474,
+  "bounds": {
+    "minlat": 10.8389898,
+    "minlon": 106.8118288,
+    "maxlat": 10.8391647,
+    "maxlon": 106.8118793
+  },
+  "geometry": [
+    { "lat": 10.8389898, "lon": 106.8118793 },
+    { "lat": 10.8390802, "lon": 106.8118646 },
+    { "lat": 10.8391647, "lon": 106.8118288 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "name": "Ngã Tư Công Nghệ",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1344344475,
+  "bounds": {
+    "minlat": 10.8393351,
+    "minlon": 106.8114101,
+    "maxlat": 10.8393599,
+    "maxlon": 106.8116286
+  },
+  "geometry": [
+    { "lat": 10.8393351, "lon": 106.8116286 },
+    { "lat": 10.8393599, "lon": 106.8115207 },
+    { "lat": 10.8393542, "lon": 106.8114101 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "junction": "roundabout",
+    "lanes": "2",
+    "name": "Ngã Tư Công Nghệ",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+}
+
+  ]
+}

@@ -49,6 +49,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
+		<!-- Realtime: STOMP over WebSocket (/ws) cho ban do 3D va trang thai slot (FRS-21, FRS-30) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-websocket</artifactId>
+		</dependency>
 		<!-- Database -->
 		<dependency>
 			<groupId>com.mysql</groupId>

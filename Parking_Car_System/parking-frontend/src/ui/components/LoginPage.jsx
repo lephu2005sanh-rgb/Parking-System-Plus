@@ -95,8 +95,6 @@ export default function LoginPage() {
 
     const initializeGoogle = () => {
       if (!window.google?.accounts?.id) return;
-      // React StrictMode chay effect 2 lan o dev - guard nay tranh goi initialize()
-      // trung lap (gay warning "initialize() is called multiple times" tu Google SDK).
       if (googleInitializedRef.current) {
         setGoogleReady(true);
         return;
@@ -107,7 +105,7 @@ export default function LoginPage() {
         client_id: clientId,
         callback: async (response) => {
           if (!response?.credential) {
-            setError("Google login không trả về thông tin xác thực.");
+            setError("Google login khong tra ve thong tin xac thuc.");
             return;
           }
 
@@ -118,16 +116,15 @@ export default function LoginPage() {
             const data = unwrapApiData(res.data, {});
             navigate(saveAuthData(data));
           } catch (err) {
-            // Ưu tiên: message từ backend → fallback chi tiết hơn
             const backendMsg = err.response?.data?.message;
             const httpStatus = err.response?.status;
             const networkFail = !err.response;
             if (backendMsg) {
               setError(backendMsg);
             } else if (networkFail) {
-              setError("Không kết nối được server. Kiểm tra backend đang chạy chưa.");
+              setError("Khong ket noi duoc server. Kiem tra backend dang chay chua.");
             } else {
-              setError(`Đăng nhập Google thất bại (HTTP ${httpStatus ?? "không rõ"}). Kiểm tra tab Console/Network.`);
+              setError(`Dang nhap Google that bai (HTTP ${httpStatus ?? "khong ro"}).`);
             }
             console.error("[Google Login] err:", err);
           } finally {
@@ -174,7 +171,7 @@ export default function LoginPage() {
       });
       data = unwrapApiData(res.data, {});
     } catch (err) {
-      setError(err.response?.data?.message || "Đăng nhập thất bại. Vui lòng kiểm tra tài khoản hoặc mật khẩu.");
+      setError(err.response?.data?.message || "Dang nhap that bai. Vui long kiem tra tai khoan hoac mat khau.");
       setLoading(false);
       return;
     }
@@ -183,7 +180,7 @@ export default function LoginPage() {
       navigate(saveAuthData(data));
     } catch (err) {
       console.error("Failed to persist login session", err);
-      setError("Đăng nhập thành công nhưng không lưu được phiên đăng nhập. Vui lòng thử lại.");
+      setError("Dang nhap thanh cong nhung khong luu duoc phien dang nhap. Vui long thu lai.");
     } finally {
       setLoading(false);
     }
@@ -192,30 +189,19 @@ export default function LoginPage() {
   const handleGoogleLogin = () => {
     if (!isLocalhost) {
       setGoogleLoading(false);
-      setError("Đăng nhập Google chỉ hỗ trợ trên localhost. Hãy đăng nhập bằng tên đăng nhập/mật khẩu.");
+      setError("Dang nhap Google chi ho tro tren localhost. Hay dang nhap bang ten dang nhap/mat khau.");
       return;
     }
     if (window.google?.accounts?.id) {
       setError("");
       setGoogleLoading(true);
 
-      // Khi Chrome tu chuyen sang dung FedCM ngam duoi API prompt() kieu cu, va
-      // FedCM's navigator.credentials.get() bi reject (vd trinh duyet chua dang
-      // nhap Google account nao), Google KHONG goi lai callback ben duoi nua -
-      // nut bam vao im lang, khong co gi xay ra, khong bao loi (dung nhu canh
-      // bao "may stop functioning when FedCM becomes mandatory" cua GSI_LOGGER).
-      // Dat timeout fallback 10s: neu callback khong chay trong khoang nay, tu
-      // bao loi thay vi de nguoi dung cho vo ich khong biet chuyen gi dang xay
-      // ra. 10s du dai vi UI chon tai khoan/"Dang xac minh..." cua Chrome co
-      // the mat vai giay de hien/xac minh xong (dac biet lan dau trong phien).
-      // Neu login van thanh cong sau khi loi da hien, callback credential ben
-      // initialize() se tu clear loi nay (xem setError("") o duoi).
       let callbackFired = false;
       const fallbackTimer = setTimeout(() => {
         if (callbackFired) return;
         setGoogleLoading(false);
-        setError("Đăng nhập Google không phản hồi (thường do trình duyệt chưa đăng nhập tài khoản Google nào, hoặc FedCM bị chặn). Vui lòng đăng nhập bằng tên đăng nhập/mật khẩu.");
-        console.error("[Google Login] prompt callback did not fire within timeout — likely FedCM silently rejected.");
+        setError("Dang nhap Google khong phan hoi. Vui long dang nhap bang ten dang nhap/mat khau.");
+        console.error("[Google Login] prompt callback did not fire within timeout.");
       }, 10000);
 
       window.google.accounts.id.prompt((notification) => {
@@ -223,15 +209,12 @@ export default function LoginPage() {
         clearTimeout(fallbackTimer);
 
         if (notification.isNotDisplayed()) {
-          // Ly do pho bien nhat ("opt_out_or_no_session") la trinh duyet CHUA
-          // dang nhap tai khoan Google nao - FedCM khong co gi de hien cho
-          // nguoi dung chon.
           const reason = notification.getNotDisplayedReason?.() || "unknown_reason";
           setGoogleLoading(false);
           setError(
             reason === "opt_out_or_no_session"
-              ? "Trình duyệt chưa đăng nhập tài khoản Google nào. Vào accounts.google.com đăng nhập trước, rồi bấm lại — hoặc dùng tên đăng nhập/mật khẩu."
-              : `Đăng nhập Google hiện không khả dụng (${reason}). Vui lòng đăng nhập bằng tên đăng nhập/mật khẩu.`
+              ? "Trinh duyet chua dang nhap tai khoan Google nao. Vao accounts.google.com dang nhap truoc, roi bam lai."
+              : `Dang nhap Google hien khong kha dung (${reason}). Vui long dang nhap bang ten dang nhap/mat khau.`
           );
           console.error("[Google Login] prompt not displayed, reason:", reason);
         } else if (notification.isSkippedMoment() || notification.isDismissedMoment()) {
@@ -244,13 +227,19 @@ export default function LoginPage() {
 
   return (
     <div className={`auth-layout ${themeClass}`}>
+      <div className="auth-ambient auth-ambient-a" aria-hidden="true" />
+      <div className="auth-ambient auth-ambient-b" aria-hidden="true" />
+
       <div className="auth-left">
-        <div className="auth-brand" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div className="auth-brand">
           <a href="/" className="nav-logo" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
             <span className="nav-logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg></span>
-            <span className="nav-logo-text">ParkSmart</span>
+            <span className="auth-brand-copy">
+              <span className="nav-logo-text">ParkSmart</span>
+              <small>Parking control platform</small>
+            </span>
           </a>
-          <button className="theme-toggle-btn" onClick={toggle} title={dark ? "Chế độ sáng" : "Chế độ tối"}>
+          <button className="theme-toggle-btn" onClick={toggle} title={dark ? "Che do sang" : "Che do toi"}>
             {dark ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="5" /><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" /></svg>
             ) : (
@@ -260,48 +249,38 @@ export default function LoginPage() {
         </div>
 
         <div className="auth-form-wrapper">
-          <h1>Chào mừng trở lại</h1>
-          <p className="auth-subtitle">Đăng nhập để quản lý bãi đỗ xe của bạn</p>
+          <div className="auth-kicker">Driver Portal Access</div>
+          <h1>Welcome back to <span className="auth-heading-accent">ParkSmart</span></h1>
+          <p className="auth-subtitle">Dang nhap de tiep tuc quan ly booking, QR, session va thanh toan trong ParkSmart.</p>
 
           {error && (
-            <div
-              style={{
-                marginBottom: 16,
-                padding: "12px 16px",
-                borderRadius: "var(--radius-sm)",
-                background: "rgba(255,77,77,0.1)",
-                border: "1px solid rgba(255,77,77,0.25)",
-                color: "var(--danger)",
-                fontSize: "0.85rem",
-              }}
-            >
+            <div className="auth-alert auth-alert-error">
               {error}
             </div>
           )}
 
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form auth-panel" onSubmit={handleSubmit}>
             <div className="form-group">
-              <label htmlFor="username">Tên đăng nhập hoặc Email</label>
+              <label htmlFor="username">Ten dang nhap hoac Email</label>
               <input
                 id="username"
                 type="text"
                 required
                 value={form.username}
                 onChange={(event) => setForm((prev) => ({ ...prev, username: event.target.value }))}
-                placeholder="Nhập tên đăng nhập hoặc email"
+                placeholder="Nhap ten dang nhap hoac email"
               />
             </div>
 
             <div className="form-group">
               <label htmlFor="password">
-                Mật khẩu
+                Mat khau
                 <button
                   type="button"
                   className="form-link"
                   onClick={() => navigate("/forgot-password")}
-                  style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}
                 >
-                  Quên mật khẩu?
+                  Quen mat khau?
                 </button>
               </label>
               <div className="input-password">
@@ -311,12 +290,12 @@ export default function LoginPage() {
                   required
                   value={form.password}
                   onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
-                  placeholder="Nhập mật khẩu"
+                  placeholder="Nhap mat khau"
                 />
                 <button
                   type="button"
                   className="toggle-pw"
-                  aria-label={showPw ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  aria-label={showPw ? "An mat khau" : "Hien mat khau"}
                   onClick={() => setShowPw((value) => !value)}
                 >
                   {showPw ? (
@@ -342,15 +321,15 @@ export default function LoginPage() {
                 checked={rememberMe}
                 onChange={(event) => setRememberMe(event.target.checked)}
               />
-              <label htmlFor="remember">Ghi nhớ đăng nhập</label>
+              <label htmlFor="remember">Ghi nho dang nhap</label>
             </div>
 
             <button type="submit" className="btn btn-accent btn-full btn-lg" disabled={loading}>
-              {loading ? "Đang đăng nhập..." : "Đăng nhập"}
+              {loading ? "Dang dang nhap..." : "Dang nhap"}
             </button>
           </form>
 
-          <div className="auth-divider"><span>hoặc</span></div>
+          <div className="auth-divider"><span>hoac</span></div>
 
           <button
             type="button"
@@ -359,7 +338,7 @@ export default function LoginPage() {
             onClick={handleGoogleLogin}
           >
             {googleLoading ? (
-              "Đang đăng nhập..."
+              "Dang dang nhap..."
             ) : (
               <>
                 <svg width="20" height="20" viewBox="0 0 24 24">
@@ -368,22 +347,26 @@ export default function LoginPage() {
                   <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
                   <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                 </svg>
-                Đăng nhập với Google
+                Dang nhap voi Google
               </>
             )}
           </button>
 
           <p className="auth-footer-text">
-            Chưa có tài khoản?{" "}
-            <button
-              type="button"
-              className="text-link"
-              onClick={() => navigate("/register")}
-              style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: "inherit" }}
-            >
-              Đăng ký ngay
-            </button>
+            Chua co tai khoan?{" "}
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => navigate("/register")}
+              >
+                Dang ky ngay
+              </button>
           </p>
+
+          <div className="auth-inline-meta">
+            <span>Realtime slot overview</span>
+            <strong>{overview.available}/{overview.total} slot trong</strong>
+          </div>
         </div>
       </div>
 
@@ -391,25 +374,46 @@ export default function LoginPage() {
         <div className="auth-illustration">
           <div className="auth-stat-block">
             <div className="auth-stat-header">
-              <h3>Tình trạng chỗ đỗ</h3>
+              <h3>Tinh trang cho do</h3>
               <span className="auth-live-badge">
                 <span className="auth-live-dot" />
-                Trực tiếp
+                Live
               </span>
             </div>
             <div className="auth-stat-grid">
               <div className="auth-stat-item">
                 <span className="auth-stat-value" style={{ color: "var(--accent)" }}>{overview.total}</span>
-                <span className="auth-stat-label">Tổng slot</span>
+                <span className="auth-stat-label">Tong slot</span>
               </div>
               <div className="auth-stat-item">
                 <span className="auth-stat-value" style={{ color: "#60a5fa" }}>{overview.available}</span>
-                <span className="auth-stat-label">Trống</span>
+                <span className="auth-stat-label">Trong</span>
               </div>
               <div className="auth-stat-item">
                 <span className="auth-stat-value" style={{ color: "#f97316" }}>{overview.occupied}</span>
-                <span className="auth-stat-label">Đang đỗ</span>
+                <span className="auth-stat-label">Dang do</span>
               </div>
+            </div>
+          </div>
+
+          <div className="auth-stat-block" style={{ marginTop: 16 }}>
+            <div className="auth-stat-header">
+              <h3>Ung dung trong luong parking flow</h3>
+            </div>
+            <div className="auth-activity-list">
+              {[
+                { icon: "QR", color: "var(--accent)", text: "Scan QR vao/ra nhanh", time: "Gate access" },
+                { icon: "AI", color: "#60a5fa", text: "Nhan dien bien so ho tro", time: "OCR assist" },
+                { icon: "$", color: "#f59e0b", text: "Theo doi thanh toan tap trung", time: "Payment" },
+              ].map((item, index) => (
+                <div key={index} className="auth-activity-item">
+                  <span className="auth-activity-icon" style={{ background: `${item.color}22`, color: item.color }}>{item.icon}</span>
+                  <div>
+                    <strong>{item.text}</strong>
+                    <small>{item.time}</small>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

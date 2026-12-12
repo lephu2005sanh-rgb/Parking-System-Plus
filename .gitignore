@@ -1,0 +1,11 @@
+# Repo này chỉ chứa Parking_Car_System. Các thư mục khác trong Project-MySelf là dự án/công cụ riêng.
+/KHKcare/
+/threejs-skills/
+/.claude/
+
+# Bí mật và rác hay gặp
+.env
+.env.*
+*.pem
+*.key
+Thumbs.db

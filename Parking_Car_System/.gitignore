@@ -36,3 +36,12 @@ skills-lock.json
 
 # scratch Playwright verification scripts
 .tmp-pw/
+
+# map3d build output (regenerate with tools/map3d/*/build.js)
+tools/map3d/out/
+
+# local DB dumps (contain user data)
+parking-backend/db-backups/
+
+# bí mật máy dev (xem application-local.example.yaml)
+parking-backend/src/main/resources/application-local.yaml
