@@ -5,7 +5,8 @@
 
 # Bí mật và rác hay gặp
 .env
-.env.*
+.env.local
+.env.*.local
 *.pem
 *.key
 Thumbs.db
