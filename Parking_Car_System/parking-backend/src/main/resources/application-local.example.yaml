@@ -6,4 +6,5 @@ JWT_SECRET: ""                      # chuỗi ngẫu nhiên ≥ 64 ký tự
 VNPAY_TMN_CODE: ""                  # mã website VNPay sandbox
 VNPAY_HASH_SECRET: ""               # chuỗi bí mật VNPay sandbox
 # OPENAI_API_KEY: ""                # chỉ cần khi CHAT_PROVIDER=openai (mặc định dùng Ollama local)
+# MAIL_USERNAME: ""               # Gmail dùng để gửi mail OTP
 # MAIL_PASSWORD: ""                 # mật khẩu ứng dụng Gmail để gửi mail

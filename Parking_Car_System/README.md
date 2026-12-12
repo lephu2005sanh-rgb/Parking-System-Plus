@@ -18,7 +18,38 @@
 
 ---
 
-## Setup lần đầu (sau khi pull code)
+## Cách nhanh nhất: Docker (một lệnh, không cần cài MySQL/Java/Node)
+
+Chỉ cần [Docker Desktop](https://www.docker.com/products/docker-desktop/) và Git:
+
+```bash
+git clone https://github.com/lephu2005sanh-rgb/Parking-System-Plus.git
+cd Parking-System-Plus/Parking_Car_System
+docker compose up -d
+```
+
+Lần đầu mất vài phút để tải image và build. Sau đó:
+
+- Web: http://localhost:5173 (bản đồ 3D: http://localhost:5173/map3d). Sửa code frontend là trình duyệt tự cập nhật.
+- API: http://localhost:8080/swagger-ui.html
+- MySQL: `localhost:3307`, user `root`, mật khẩu `parksmart-dev` (chỉ là DB trong container)
+- Đăng nhập bằng các tài khoản demo bên dưới (mật khẩu `Password123!`)
+
+| Việc cần làm | Lệnh |
+|---|---|
+| Sửa code backend xong, chạy lại | `docker compose up -d --build backend` |
+| Xem log | `docker compose logs -f backend` |
+| Tắt | `docker compose down` |
+| Xoá DB, nạp lại dữ liệu demo | `docker compose down -v` rồi `docker compose up -d` |
+| Bật OCR biển số (image nặng) | `docker compose --profile ocr up -d` |
+
+- **Dữ liệu demo** lấy từ `docker/mysql/init/01-parking_db.sql`. File này đã ẩn danh tài khoản thật và chỉ được nạp khi DB còn trống (lần đầu, hoặc sau `down -v`). Muốn cập nhật nó theo DB trên máy chính thì chạy `powershell -ExecutionPolicy Bypass -File scripts/docker-seed.ps1` rồi commit.
+- **VNPay, gửi mail, OpenAI** không bắt buộc. Cần dùng thì copy `.env.example` thành `.env` và điền giá trị. File `.env` không được commit.
+- **Chatbot** mặc định gọi Ollama chạy trên máy thật (`http://host.docker.internal:11434`).
+
+---
+
+## Setup thủ công (không dùng Docker)
 
 ### Bước 1: Tạo database MySQL
 
@@ -106,10 +137,11 @@ Backend (`application.yaml` đọc từ env var, có default cho dev):
 |------|----------|-------|
 | `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3306/parking_db...` | JDBC URL |
 | `SPRING_DATASOURCE_USERNAME` | `root` | MySQL user |
-| `SPRING_DATASOURCE_PASSWORD` | `12345` | MySQL password |
-| `MAIL_USERNAME` | _(trống)_ | Gmail để gửi OTP |
-| `MAIL_PASSWORD` | _(trống)_ | Gmail App Password |
-| `JWT_SECRET` | `swp391-parking-dev-...` | JWT signing key |
+| `SPRING_DATASOURCE_PASSWORD` | _(application-local.yaml)_ | MySQL password |
+| `MAIL_USERNAME` | _(application-local.yaml)_ | Gmail để gửi OTP |
+| `MAIL_PASSWORD` | _(application-local.yaml)_ | Gmail App Password |
+| `JWT_SECRET` | _(application-local.yaml)_ | JWT signing key (bắt buộc) |
+| `VNPAY_TMN_CODE` / `VNPAY_HASH_SECRET` | _(application-local.yaml)_ | VNPay sandbox |
 | `GOOGLE_CLIENT_ID` | `1035279...` | Google OAuth |
 
 Frontend (`.env`):
@@ -140,7 +172,9 @@ Repo GitHub là nơi đồng bộ duy nhất cho **code**. Những thứ sau **k
 | Ảnh upload (`parking-backend/uploads/`) | Chép cả thư mục nếu cần ảnh avatar/xe đã upload |
 | `node_modules`, `target`, `dist` | Tự sinh lại: `npm ci`, `./mvnw package` |
 
-**Cài máy mới:** cài JDK 17+, Node 18+, MySQL 8.0, Git → `git clone` → tạo `application-local.yaml` → nhập DB bằng `db-import.ps1` → chạy backend và frontend như trên → mở `http://localhost:5173/map3d` để kiểm tra.
+**Cài máy mới, cách nhanh:** cài Docker Desktop và Git → `git clone` → `docker compose up -d` (xem mục Docker ở đầu). Không cần chép DB hay file bí mật.
+
+**Cài máy mới, cách thủ công:** cài JDK 17+, Node 18+, MySQL 8.0, Git → `git clone` → tạo `application-local.yaml` → nhập DB bằng `db-import.ps1` → chạy backend và frontend như trên → mở `http://localhost:5173/map3d` để kiểm tra.
 
 **Mỗi phiên làm việc:** bắt đầu bằng `git pull`, kết thúc bằng `git add` + `git commit` + `git push`. Nếu hai máy làm cùng lúc, mỗi máy dùng một nhánh riêng (`feat/...`) rồi merge qua Pull Request, tránh sửa cùng một file.
 

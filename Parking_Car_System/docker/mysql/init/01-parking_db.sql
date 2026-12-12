@@ -1,0 +1,878 @@
+-- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
+--
+-- Host: localhost    Database: parking_seed
+-- ------------------------------------------------------
+-- Server version	8.0.46
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `activity_log`
+--
+
+DROP TABLE IF EXISTS `activity_log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `activity_log` (
+  `log_id` bigint NOT NULL AUTO_INCREMENT,
+  `user_id` int DEFAULT NULL,
+  `action_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `action` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `ip_address` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`log_id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `activity_log_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `activity_log`
+--
+
+LOCK TABLES `activity_log` WRITE;
+/*!40000 ALTER TABLE `activity_log` DISABLE KEYS */;
+INSERT INTO `activity_log` VALUES (1,9,'LOGIN','lephu2005sanh đã đăng nhập bằng Google','0:0:0:0:0:0:0:1','2026-12-12 20:25:02');
+/*!40000 ALTER TABLE `activity_log` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `booking`
+--
+
+DROP TABLE IF EXISTS `booking`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `booking` (
+  `booking_id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `vehicle_id` int NOT NULL,
+  `slot_id` int NOT NULL,
+  `booking_start_time` datetime DEFAULT NULL,
+  `booking_end_time` datetime DEFAULT NULL,
+  `booking_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'HOURLY',
+  `reserved_at` datetime DEFAULT NULL,
+  `expired_at` datetime DEFAULT NULL,
+  `qr_token` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `qr_issued_at` datetime DEFAULT NULL,
+  `qr_used_at` datetime DEFAULT NULL,
+  `deposit_amount` decimal(10,2) DEFAULT '0.00',
+  `deposit_paid_at` datetime DEFAULT NULL,
+  `status` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`booking_id`),
+  UNIQUE KEY `qr_token` (`qr_token`),
+  KEY `user_id` (`user_id`),
+  KEY `vehicle_id` (`vehicle_id`),
+  KEY `slot_id` (`slot_id`),
+  CONSTRAINT `booking_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`),
+  CONSTRAINT `booking_ibfk_2` FOREIGN KEY (`vehicle_id`) REFERENCES `vehicle` (`vehicle_id`),
+  CONSTRAINT `booking_ibfk_3` FOREIGN KEY (`slot_id`) REFERENCES `parking_slot` (`slot_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `booking`
+--
+
+LOCK TABLES `booking` WRITE;
+/*!40000 ALTER TABLE `booking` DISABLE KEYS */;
+/*!40000 ALTER TABLE `booking` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `exception_case`
+--
+
+DROP TABLE IF EXISTS `exception_case`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `exception_case` (
+  `exception_id` int NOT NULL AUTO_INCREMENT,
+  `session_id` int DEFAULT NULL,
+  `request_id` int DEFAULT NULL,
+  `exception_type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `resolved_by` int DEFAULT NULL,
+  `resolved_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `booking_id` int DEFAULT NULL,
+  PRIMARY KEY (`exception_id`),
+  KEY `session_id` (`session_id`),
+  KEY `request_id` (`request_id`),
+  KEY `resolved_by` (`resolved_by`),
+  CONSTRAINT `exception_case_ibfk_1` FOREIGN KEY (`session_id`) REFERENCES `parking_session` (`session_id`),
+  CONSTRAINT `exception_case_ibfk_2` FOREIGN KEY (`request_id`) REFERENCES `request` (`request_id`),
+  CONSTRAINT `exception_case_ibfk_3` FOREIGN KEY (`resolved_by`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `exception_case`
+--
+
+LOCK TABLES `exception_case` WRITE;
+/*!40000 ALTER TABLE `exception_case` DISABLE KEYS */;
+/*!40000 ALTER TABLE `exception_case` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `floor`
+--
+
+DROP TABLE IF EXISTS `floor`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `floor` (
+  `floor_id` int NOT NULL AUTO_INCREMENT,
+  `building_id` int NOT NULL,
+  `floor_number` int NOT NULL,
+  `floor_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `capacity` int NOT NULL DEFAULT '0',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`floor_id`),
+  UNIQUE KEY `uk_floor_building_number` (`building_id`,`floor_number`),
+  CONSTRAINT `floor_ibfk_1` FOREIGN KEY (`building_id`) REFERENCES `parking_building` (`building_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `floor`
+--
+
+LOCK TABLES `floor` WRITE;
+/*!40000 ALTER TABLE `floor` DISABLE KEYS */;
+INSERT INTO `floor` VALUES (1,1,1,'Mặt đất - Ô tô',134,1,'2026-07-08 23:34:55','2026-12-12 16:26:10'),(11,5,1,'Tầng 1 - Ô tô',36,1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(12,5,2,'Tầng 2 - Ô tô',36,1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(15,7,1,'Tầng 1 - Ô tô',36,1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(16,7,2,'Tầng 2 - Ô tô',36,1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(29,16,1,'Tầng 1 - Ô tô',36,1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(30,16,2,'Tầng 2 - Ô tô',36,1,'2026-07-12 17:27:38','2026-07-12 17:27:38');
+/*!40000 ALTER TABLE `floor` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `gate`
+--
+
+DROP TABLE IF EXISTS `gate`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `gate` (
+  `gate_id` int NOT NULL AUTO_INCREMENT,
+  `building_id` int NOT NULL,
+  `gate_code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `gate_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`gate_id`),
+  UNIQUE KEY `gate_code` (`gate_code`),
+  KEY `building_id` (`building_id`),
+  CONSTRAINT `gate_ibfk_1` FOREIGN KEY (`building_id`) REFERENCES `parking_building` (`building_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `gate`
+--
+
+LOCK TABLES `gate` WRITE;
+/*!40000 ALTER TABLE `gate` DISABLE KEYS */;
+INSERT INTO `gate` VALUES (1,1,'FPTHCM-ENTRY','ENTRY',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(2,1,'FPTHCM-EXIT','EXIT',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(3,1,'FPTHCM-BOTH','BOTH',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(8,16,'BACHDANG-ENTRY','ENTRY',1,'2026-07-08 23:38:37','2026-07-12 17:27:38'),(9,16,'BACHDANG-EXIT','EXIT',1,'2026-07-08 23:38:37','2026-07-12 17:27:38'),(10,16,'BACHDANG-BOTH','BOTH',1,'2026-07-08 23:38:37','2026-07-12 17:27:38'),(14,5,'LEVANTAM-ENTRY','ENTRY',1,'2026-07-08 23:38:38','2026-07-08 23:38:38'),(15,5,'LEVANTAM-EXIT','EXIT',1,'2026-07-08 23:38:38','2026-07-08 23:38:38'),(16,5,'LEVANTAM-BOTH','BOTH',1,'2026-07-08 23:38:38','2026-07-08 23:38:38'),(20,7,'TSN-ENTRY','ENTRY',1,'2026-07-08 23:38:38','2026-07-08 23:38:38'),(21,7,'TSN-EXIT','EXIT',1,'2026-07-08 23:38:38','2026-07-08 23:38:38'),(22,7,'TSN-BOTH','BOTH',1,'2026-07-08 23:38:38','2026-07-08 23:38:38');
+/*!40000 ALTER TABLE `gate` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `gate_log`
+--
+
+DROP TABLE IF EXISTS `gate_log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `gate_log` (
+  `gate_log_id` int NOT NULL AUTO_INCREMENT,
+  `gate_id` int NOT NULL,
+  `session_id` int DEFAULT NULL,
+  `staff_user_id` int DEFAULT NULL,
+  `license_plate` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `event_type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `result_status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `event_time` datetime NOT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`gate_log_id`),
+  KEY `gate_id` (`gate_id`),
+  KEY `session_id` (`session_id`),
+  KEY `staff_user_id` (`staff_user_id`),
+  CONSTRAINT `gate_log_ibfk_1` FOREIGN KEY (`gate_id`) REFERENCES `gate` (`gate_id`),
+  CONSTRAINT `gate_log_ibfk_2` FOREIGN KEY (`session_id`) REFERENCES `parking_session` (`session_id`),
+  CONSTRAINT `gate_log_ibfk_3` FOREIGN KEY (`staff_user_id`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `gate_log`
+--
+
+LOCK TABLES `gate_log` WRITE;
+/*!40000 ALTER TABLE `gate_log` DISABLE KEYS */;
+/*!40000 ALTER TABLE `gate_log` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `notification`
+--
+
+DROP TABLE IF EXISTS `notification`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `notification` (
+  `notification_id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `title` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `body` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `entity_type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `entity_id` int DEFAULT NULL,
+  `is_read` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`notification_id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `notification_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `notification`
+--
+
+LOCK TABLES `notification` WRITE;
+/*!40000 ALTER TABLE `notification` DISABLE KEYS */;
+/*!40000 ALTER TABLE `notification` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `ocr_scan`
+--
+
+DROP TABLE IF EXISTS `ocr_scan`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `ocr_scan` (
+  `scan_id` int NOT NULL AUTO_INCREMENT,
+  `session_id` int DEFAULT NULL,
+  `gate_id` int DEFAULT NULL,
+  `image_path` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `detected_plate` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `plate_confidence_score` float DEFAULT NULL,
+  `corrected_plate` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_corrected` tinyint(1) NOT NULL DEFAULT '0',
+  `corrected_by_user_id` int DEFAULT NULL,
+  `corrected_at` datetime DEFAULT NULL,
+  `correction_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `trigger_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `process_status` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `scanned_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`scan_id`),
+  KEY `session_id` (`session_id`),
+  KEY `gate_id` (`gate_id`),
+  KEY `corrected_by_user_id` (`corrected_by_user_id`),
+  CONSTRAINT `ocr_scan_ibfk_1` FOREIGN KEY (`session_id`) REFERENCES `parking_session` (`session_id`),
+  CONSTRAINT `ocr_scan_ibfk_2` FOREIGN KEY (`gate_id`) REFERENCES `gate` (`gate_id`),
+  CONSTRAINT `ocr_scan_ibfk_3` FOREIGN KEY (`corrected_by_user_id`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `ocr_scan`
+--
+
+LOCK TABLES `ocr_scan` WRITE;
+/*!40000 ALTER TABLE `ocr_scan` DISABLE KEYS */;
+/*!40000 ALTER TABLE `ocr_scan` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `parking_building`
+--
+
+DROP TABLE IF EXISTS `parking_building`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `parking_building` (
+  `building_id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `open_time` time NOT NULL,
+  `close_time` time NOT NULL,
+  `latitude` double DEFAULT NULL,
+  `longitude` double DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`building_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `parking_building`
+--
+
+LOCK TABLES `parking_building` WRITE;
+/*!40000 ALTER TABLE `parking_building` DISABLE KEYS */;
+INSERT INTO `parking_building` VALUES (1,'Bãi xe FPT HCM','Lô E2a-7, Đường D1, Long Thạnh Mỹ, Thủ Đức, TP.HCM','0900000010','parking@fpt.edu.vn','Bãi đỗ xe mặt đất ô tô tại khu FPT HCM, 3 zone, ô chéo','06:00:00','22:00:00',10.8413,106.8098,1,'2026-07-08 23:34:55','2026-12-12 16:26:10'),(5,'Bãi xe Lê Văn Tám','Hai Bà Trưng, Đa Kao, Quận 1, TP.HCM','0900000014','levantam@parking.vn','Bãi đỗ xe ô tô gần công viên Lê Văn Tám','06:00:00','22:00:00',10.7873,106.7001,1,'2026-07-08 23:34:55','2026-08-23 18:12:36'),(7,'Bãi xe Tân Sơn Nhất','Trường Sơn, Phường 2, Tân Bình, TP.HCM','0900000016','tsn@parking.vn','Bãi đỗ xe ô tô gần sân bay Tân Sơn Nhất','06:00:00','22:00:00',10.8128,106.6668,1,'2026-07-08 23:34:55','2026-08-23 18:12:36'),(16,'Bãi xe Bến Bạch Đằng','Tôn Đức Thắng, Bến Nghé, Quận 1, TP.HCM','0900000012','bachdang@parking.vn','Bãi đỗ xe ô tô gần phố đi bộ Nguyễn Huệ','06:00:00','22:00:00',10.7729,106.7053,1,'2026-07-12 17:27:38','2026-08-23 18:12:36');
+/*!40000 ALTER TABLE `parking_building` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `parking_session`
+--
+
+DROP TABLE IF EXISTS `parking_session`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `parking_session` (
+  `session_id` int NOT NULL AUTO_INCREMENT,
+  `booking_id` int DEFAULT NULL,
+  `slot_id` int NOT NULL,
+  `user_id` int NOT NULL,
+  `vehicle_id` int NOT NULL,
+  `entry_gate_id` int DEFAULT NULL,
+  `exit_gate_id` int DEFAULT NULL,
+  `entry_time` datetime DEFAULT NULL,
+  `exit_time` datetime DEFAULT NULL,
+  `entry_mode` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`session_id`),
+  KEY `booking_id` (`booking_id`),
+  KEY `slot_id` (`slot_id`),
+  KEY `user_id` (`user_id`),
+  KEY `vehicle_id` (`vehicle_id`),
+  KEY `entry_gate_id` (`entry_gate_id`),
+  KEY `exit_gate_id` (`exit_gate_id`),
+  CONSTRAINT `parking_session_ibfk_1` FOREIGN KEY (`booking_id`) REFERENCES `booking` (`booking_id`),
+  CONSTRAINT `parking_session_ibfk_2` FOREIGN KEY (`slot_id`) REFERENCES `parking_slot` (`slot_id`),
+  CONSTRAINT `parking_session_ibfk_3` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`),
+  CONSTRAINT `parking_session_ibfk_4` FOREIGN KEY (`vehicle_id`) REFERENCES `vehicle` (`vehicle_id`),
+  CONSTRAINT `parking_session_ibfk_5` FOREIGN KEY (`entry_gate_id`) REFERENCES `gate` (`gate_id`),
+  CONSTRAINT `parking_session_ibfk_6` FOREIGN KEY (`exit_gate_id`) REFERENCES `gate` (`gate_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `parking_session`
+--
+
+LOCK TABLES `parking_session` WRITE;
+/*!40000 ALTER TABLE `parking_session` DISABLE KEYS */;
+/*!40000 ALTER TABLE `parking_session` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `parking_slot`
+--
+
+DROP TABLE IF EXISTS `parking_slot`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `parking_slot` (
+  `slot_id` int NOT NULL AUTO_INCREMENT,
+  `zone_id` int NOT NULL,
+  `slot_code` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `slot_size` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `priority` int DEFAULT NULL,
+  `distance_to_gate` int DEFAULT NULL,
+  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`slot_id`),
+  UNIQUE KEY `uk_slot_zone_code` (`zone_id`,`slot_code`),
+  CONSTRAINT `parking_slot_ibfk_1` FOREIGN KEY (`zone_id`) REFERENCES `zone` (`zone_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1287 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `parking_slot`
+--
+
+LOCK TABLES `parking_slot` WRITE;
+/*!40000 ALTER TABLE `parking_slot` DISABLE KEYS */;
+INSERT INTO `parking_slot` VALUES (361,61,'T1-A-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(362,61,'T1-A-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(363,61,'T1-A-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(364,61,'T1-A-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(365,61,'T1-A-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(366,61,'T1-A-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(367,62,'T1-B-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(368,62,'T1-B-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(369,62,'T1-B-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(370,62,'T1-B-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(371,62,'T1-B-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(372,62,'T1-B-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(373,63,'T1-C-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(374,63,'T1-C-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(375,63,'T1-C-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(376,63,'T1-C-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(377,63,'T1-C-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(378,63,'T1-C-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(379,64,'T1-D-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(380,64,'T1-D-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(381,64,'T1-D-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(382,64,'T1-D-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(383,64,'T1-D-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(384,64,'T1-D-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(385,65,'T1-E-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(386,65,'T1-E-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(387,65,'T1-E-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(388,65,'T1-E-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(389,65,'T1-E-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(390,65,'T1-E-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(391,66,'T1-F-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(392,66,'T1-F-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(393,66,'T1-F-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(394,66,'T1-F-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(395,66,'T1-F-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(396,66,'T1-F-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(397,67,'T2-A-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(398,67,'T2-A-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(399,67,'T2-A-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(400,67,'T2-A-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(401,67,'T2-A-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(402,67,'T2-A-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(403,68,'T2-B-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(404,68,'T2-B-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(405,68,'T2-B-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(406,68,'T2-B-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(407,68,'T2-B-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(408,68,'T2-B-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(409,69,'T2-C-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(410,69,'T2-C-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(411,69,'T2-C-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(412,69,'T2-C-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(413,69,'T2-C-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(414,69,'T2-C-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(415,70,'T2-D-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(416,70,'T2-D-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(417,70,'T2-D-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(418,70,'T2-D-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(419,70,'T2-D-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(420,70,'T2-D-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(421,71,'T2-E-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(422,71,'T2-E-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(423,71,'T2-E-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(424,71,'T2-E-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(425,71,'T2-E-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(426,71,'T2-E-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(427,72,'T2-F-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(428,72,'T2-F-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(429,72,'T2-F-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(430,72,'T2-F-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(431,72,'T2-F-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(432,72,'T2-F-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(505,85,'T1-A-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(506,85,'T1-A-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(507,85,'T1-A-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(508,85,'T1-A-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(509,85,'T1-A-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(510,85,'T1-A-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(511,86,'T1-B-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(512,86,'T1-B-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(513,86,'T1-B-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(514,86,'T1-B-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(515,86,'T1-B-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(516,86,'T1-B-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(517,87,'T1-C-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(518,87,'T1-C-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(519,87,'T1-C-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(520,87,'T1-C-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(521,87,'T1-C-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(522,87,'T1-C-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(523,88,'T1-D-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(524,88,'T1-D-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(525,88,'T1-D-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(526,88,'T1-D-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(527,88,'T1-D-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(528,88,'T1-D-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(529,89,'T1-E-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(530,89,'T1-E-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(531,89,'T1-E-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(532,89,'T1-E-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(533,89,'T1-E-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(534,89,'T1-E-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(535,90,'T1-F-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(536,90,'T1-F-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(537,90,'T1-F-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(538,90,'T1-F-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(539,90,'T1-F-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(540,90,'T1-F-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(541,91,'T2-A-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(542,91,'T2-A-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(543,91,'T2-A-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(544,91,'T2-A-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(545,91,'T2-A-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(546,91,'T2-A-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(547,92,'T2-B-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(548,92,'T2-B-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(549,92,'T2-B-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(550,92,'T2-B-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(551,92,'T2-B-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(552,92,'T2-B-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(553,93,'T2-C-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(554,93,'T2-C-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(555,93,'T2-C-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(556,93,'T2-C-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(557,93,'T2-C-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(558,93,'T2-C-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(559,94,'T2-D-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(560,94,'T2-D-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(561,94,'T2-D-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(562,94,'T2-D-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(563,94,'T2-D-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(564,94,'T2-D-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(565,95,'T2-E-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(566,95,'T2-E-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(567,95,'T2-E-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(568,95,'T2-E-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(569,95,'T2-E-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(570,95,'T2-E-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(571,96,'T2-F-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(572,96,'T2-F-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(573,96,'T2-F-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(574,96,'T2-F-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(575,96,'T2-F-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(576,96,'T2-F-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-08 23:38:38','2026-12-12 18:41:49'),(1009,169,'T1-A-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1010,169,'T1-A-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1011,169,'T1-A-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1012,169,'T1-A-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1013,169,'T1-A-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1014,169,'T1-A-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1015,170,'T1-B-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1016,170,'T1-B-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1017,170,'T1-B-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1018,170,'T1-B-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1019,170,'T1-B-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1020,170,'T1-B-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1021,171,'T1-C-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1022,171,'T1-C-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1023,171,'T1-C-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1024,171,'T1-C-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1025,171,'T1-C-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1026,171,'T1-C-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1027,172,'T1-D-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1028,172,'T1-D-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1029,172,'T1-D-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1030,172,'T1-D-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1031,172,'T1-D-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1032,172,'T1-D-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1033,173,'T1-E-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1034,173,'T1-E-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1035,173,'T1-E-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1036,173,'T1-E-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1037,173,'T1-E-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1038,173,'T1-E-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1039,174,'T1-F-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1040,174,'T1-F-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1041,174,'T1-F-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1042,174,'T1-F-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1043,174,'T1-F-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1044,174,'T1-F-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1045,175,'T2-A-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1046,175,'T2-A-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1047,175,'T2-A-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1048,175,'T2-A-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1049,175,'T2-A-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1050,175,'T2-A-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1051,176,'T2-B-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1052,176,'T2-B-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1053,176,'T2-B-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1054,176,'T2-B-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1055,176,'T2-B-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1056,176,'T2-B-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1057,177,'T2-C-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1058,177,'T2-C-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1059,177,'T2-C-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1060,177,'T2-C-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1061,177,'T2-C-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1062,177,'T2-C-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1063,178,'T2-D-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1064,178,'T2-D-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1065,178,'T2-D-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1066,178,'T2-D-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1067,178,'T2-D-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1068,178,'T2-D-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1069,179,'T2-E-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1070,179,'T2-E-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1071,179,'T2-E-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1072,179,'T2-E-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1073,179,'T2-E-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1074,179,'T2-E-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1075,180,'T2-F-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1076,180,'T2-F-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1077,180,'T2-F-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1078,180,'T2-F-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1079,180,'T2-F-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1080,180,'T2-F-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-07-12 17:27:38','2026-12-12 18:41:49'),(1153,193,'A-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1154,193,'A-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1155,193,'A-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1156,193,'A-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1157,193,'A-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1158,193,'A-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1159,193,'A-07','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1160,193,'A-08','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1161,193,'A-09','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1162,193,'A-10','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1163,193,'A-11','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1164,193,'A-12','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1165,193,'A-13','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1166,193,'A-14','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1167,193,'A-15','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1168,193,'A-16','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1169,193,'A-17','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1170,193,'A-18','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1171,193,'A-19','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1172,193,'A-20','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1173,193,'A-21','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1174,193,'A-22','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1175,193,'A-23','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1176,193,'A-24','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1177,193,'A-25','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1178,193,'A-26','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1179,193,'A-27','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1180,193,'A-28','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1181,193,'A-29','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1182,193,'A-30','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1183,193,'A-31','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1184,193,'A-32','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1185,193,'A-33','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1186,193,'A-34','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1187,193,'A-35','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1188,193,'A-36','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1189,193,'A-37','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1190,193,'A-38','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1191,194,'B-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1192,194,'B-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1193,194,'B-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1194,194,'B-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1195,194,'B-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1196,194,'B-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1197,194,'B-07','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1198,194,'B-08','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1199,194,'B-09','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1200,194,'B-10','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1201,194,'B-11','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1202,194,'B-12','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1203,194,'B-13','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1204,194,'B-14','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1205,194,'B-15','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1206,194,'B-16','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1207,194,'B-17','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1208,194,'B-18','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1209,194,'B-19','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1210,194,'B-20','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1211,194,'B-21','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1212,194,'B-22','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1213,194,'B-23','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1214,194,'B-24','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1215,194,'B-25','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1216,194,'B-26','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1217,194,'B-27','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1218,194,'B-28','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1219,194,'B-29','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1220,194,'B-30','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1221,194,'B-31','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1222,194,'B-32','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1223,194,'B-33','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1224,194,'B-34','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1225,194,'B-35','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1226,194,'B-36','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1227,194,'B-37','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1228,194,'B-38','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1229,194,'B-39','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1230,194,'B-40','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1231,194,'B-41','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1232,194,'B-42','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1233,194,'B-43','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1234,194,'B-44','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1235,194,'B-45','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1236,194,'B-46','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1237,194,'B-47','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1238,194,'B-48','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1239,194,'B-49','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1240,194,'B-50','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1241,194,'B-51','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1242,194,'B-52','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1243,194,'B-53','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1244,194,'B-54','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1245,194,'B-55','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1246,194,'B-56','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1247,194,'B-57','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1248,194,'B-58','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1249,194,'B-59','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1250,194,'B-60','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1251,194,'B-61','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1252,194,'B-62','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1253,194,'B-63','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1254,194,'B-64','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1255,194,'B-65','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1256,194,'B-66','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1257,195,'C-01','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1258,195,'C-02','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1259,195,'C-03','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1260,195,'C-04','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1261,195,'C-05','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1262,195,'C-06','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1263,195,'C-07','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1264,195,'C-08','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1265,195,'C-09','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1266,195,'C-10','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1267,195,'C-11','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1268,195,'C-12','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1269,195,'C-13','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1270,195,'C-14','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1271,195,'C-15','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1272,195,'C-16','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1273,195,'C-17','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1274,195,'C-18','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1275,195,'C-19','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1276,195,'C-20','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1277,195,'C-21','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1278,195,'C-22','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1279,195,'C-23','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1280,195,'C-24','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1281,195,'C-25','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1282,195,'C-26','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1283,195,'C-27','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1284,195,'C-28','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1285,195,'C-29','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49'),(1286,195,'C-30','LARGE',NULL,NULL,'AVAILABLE',1,'2026-12-12 16:26:10','2026-12-12 18:41:49');
+/*!40000 ALTER TABLE `parking_slot` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `password_reset_token`
+--
+
+DROP TABLE IF EXISTS `password_reset_token`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `password_reset_token` (
+  `token_id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `token` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `used` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`token_id`),
+  UNIQUE KEY `token` (`token`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `password_reset_token_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `password_reset_token`
+--
+
+LOCK TABLES `password_reset_token` WRITE;
+/*!40000 ALTER TABLE `password_reset_token` DISABLE KEYS */;
+/*!40000 ALTER TABLE `password_reset_token` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `payment`
+--
+
+DROP TABLE IF EXISTS `payment`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `payment` (
+  `payment_id` int NOT NULL AUTO_INCREMENT,
+  `session_id` int DEFAULT NULL,
+  `booking_id` int DEFAULT NULL,
+  `policy_id` int DEFAULT NULL,
+  `payment_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `applied_rate` decimal(10,2) DEFAULT NULL,
+  `base_fee` decimal(12,2) DEFAULT NULL,
+  `overtime_fee` decimal(12,2) DEFAULT NULL,
+  `penalty_fee` decimal(12,2) DEFAULT NULL,
+  `discount` decimal(12,2) DEFAULT NULL,
+  `deposit_deducted` decimal(12,2) DEFAULT NULL,
+  `total_amount` decimal(12,2) NOT NULL,
+  `transaction_ref` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `payment_method` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payment_status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `paid_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`payment_id`),
+  UNIQUE KEY `transaction_ref` (`transaction_ref`),
+  KEY `session_id` (`session_id`),
+  KEY `booking_id` (`booking_id`),
+  KEY `policy_id` (`policy_id`),
+  CONSTRAINT `payment_ibfk_1` FOREIGN KEY (`session_id`) REFERENCES `parking_session` (`session_id`),
+  CONSTRAINT `payment_ibfk_2` FOREIGN KEY (`booking_id`) REFERENCES `booking` (`booking_id`),
+  CONSTRAINT `payment_ibfk_3` FOREIGN KEY (`policy_id`) REFERENCES `pricing_policy` (`policy_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `payment`
+--
+
+LOCK TABLES `payment` WRITE;
+/*!40000 ALTER TABLE `payment` DISABLE KEYS */;
+/*!40000 ALTER TABLE `payment` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pricing_policy`
+--
+
+DROP TABLE IF EXISTS `pricing_policy`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pricing_policy` (
+  `policy_id` int NOT NULL AUTO_INCREMENT,
+  `vehicle_type_id` int NOT NULL,
+  `building_id` int DEFAULT NULL,
+  `time_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `day_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `start_hour` int DEFAULT NULL,
+  `end_hour` int DEFAULT NULL,
+  `price_per_hour` decimal(10,2) NOT NULL,
+  `effective_from` datetime NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`policy_id`),
+  KEY `vehicle_type_id` (`vehicle_type_id`),
+  KEY `fk_pricing_policy_building` (`building_id`),
+  CONSTRAINT `fk_pricing_policy_building` FOREIGN KEY (`building_id`) REFERENCES `parking_building` (`building_id`),
+  CONSTRAINT `pricing_policy_ibfk_1` FOREIGN KEY (`vehicle_type_id`) REFERENCES `vehicle_type` (`vehicle_type_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pricing_policy`
+--
+
+LOCK TABLES `pricing_policy` WRITE;
+/*!40000 ALTER TABLE `pricing_policy` DISABLE KEYS */;
+INSERT INTO `pricing_policy` VALUES (1,1,NULL,'NORMAL','WEEKDAY',6,22,5000.00,'2025-01-01 00:00:00',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(2,1,NULL,'NIGHT','WEEKDAY',22,6,4000.00,'2025-01-01 00:00:00',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(3,1,NULL,'NORMAL','WEEKEND',6,22,6000.00,'2025-01-01 00:00:00',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(4,1,NULL,'NIGHT','WEEKEND',22,6,5000.00,'2025-01-01 00:00:00',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(5,2,NULL,'NORMAL','WEEKDAY',6,22,15000.00,'2025-01-01 00:00:00',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(6,2,NULL,'NIGHT','WEEKDAY',22,6,12000.00,'2025-01-01 00:00:00',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(7,2,NULL,'NORMAL','WEEKEND',6,22,20000.00,'2025-01-01 00:00:00',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(8,2,NULL,'NIGHT','WEEKEND',22,6,15000.00,'2025-01-01 00:00:00',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(9,1,NULL,'NORMAL','WEEKEND',6,22,6000.00,'2026-07-09 11:37:40',0,'2026-07-09 11:37:40','2026-07-09 11:37:40'),(11,1,NULL,'DAILY','WEEKDAY',NULL,NULL,50000.00,'2025-01-01 00:00:00',1,'2026-07-09 15:06:07','2026-07-09 15:06:07'),(12,1,NULL,'DAILY','WEEKEND',NULL,NULL,60000.00,'2025-01-01 00:00:00',1,'2026-07-09 15:06:07','2026-07-09 15:06:07'),(13,1,NULL,'WEEKLY','WEEKDAY',NULL,NULL,300000.00,'2025-01-01 00:00:00',1,'2026-07-09 15:06:07','2026-07-09 15:06:07'),(14,1,NULL,'MONTHLY','WEEKDAY',NULL,NULL,1000000.00,'2025-01-01 00:00:00',1,'2026-07-09 15:06:07','2026-07-09 15:06:07'),(15,2,NULL,'DAILY','WEEKDAY',NULL,NULL,100000.00,'2025-01-01 00:00:00',1,'2026-07-09 15:06:07','2026-07-09 15:06:07'),(16,2,NULL,'DAILY','WEEKEND',NULL,NULL,120000.00,'2025-01-01 00:00:00',1,'2026-07-09 15:06:07','2026-07-09 15:06:07'),(17,2,NULL,'WEEKLY','WEEKDAY',NULL,NULL,600000.00,'2025-01-01 00:00:00',1,'2026-07-09 15:06:07','2026-07-09 15:06:07'),(18,2,NULL,'MONTHLY','WEEKDAY',NULL,NULL,2000000.00,'2025-01-01 00:00:00',1,'2026-07-09 15:06:07','2026-07-09 15:06:07'),(19,2,1,'HOURLY','WEEKDAY',6,22,15000.00,'2026-08-05 21:45:20',1,'2026-08-05 21:45:20','2026-08-05 21:45:20'),(20,2,1,'HOURLY','WEEKDAY',22,6,20000.00,'2026-08-05 21:45:33',1,'2026-08-05 21:45:33','2026-08-05 21:45:33');
+/*!40000 ALTER TABLE `pricing_policy` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `request`
+--
+
+DROP TABLE IF EXISTS `request`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `request` (
+  `request_id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `assigned_staff_id` int DEFAULT NULL,
+  `request_type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `subject` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `resolved_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `building_id` int DEFAULT NULL,
+  PRIMARY KEY (`request_id`),
+  KEY `user_id` (`user_id`),
+  KEY `assigned_staff_id` (`assigned_staff_id`),
+  KEY `building_id` (`building_id`),
+  CONSTRAINT `request_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`),
+  CONSTRAINT `request_ibfk_2` FOREIGN KEY (`assigned_staff_id`) REFERENCES `users` (`user_id`),
+  CONSTRAINT `request_ibfk_3` FOREIGN KEY (`building_id`) REFERENCES `parking_building` (`building_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `request`
+--
+
+LOCK TABLES `request` WRITE;
+/*!40000 ALTER TABLE `request` DISABLE KEYS */;
+/*!40000 ALTER TABLE `request` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `role`
+--
+
+DROP TABLE IF EXISTS `role`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `role` (
+  `role_id` int NOT NULL AUTO_INCREMENT,
+  `role_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`role_id`),
+  UNIQUE KEY `role_name` (`role_name`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `role`
+--
+
+LOCK TABLES `role` WRITE;
+/*!40000 ALTER TABLE `role` DISABLE KEYS */;
+INSERT INTO `role` VALUES (1,'ADMIN'),(4,'DRIVER'),(2,'MANAGER'),(3,'STAFF');
+/*!40000 ALTER TABLE `role` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `shift`
+--
+
+DROP TABLE IF EXISTS `shift`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `shift` (
+  `shift_id` int NOT NULL AUTO_INCREMENT,
+  `shift_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `start_time` time NOT NULL,
+  `end_time` time NOT NULL,
+  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`shift_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `shift`
+--
+
+LOCK TABLES `shift` WRITE;
+/*!40000 ALTER TABLE `shift` DISABLE KEYS */;
+INSERT INTO `shift` VALUES (1,'Ca sáng','06:00:00','14:00:00','ACTIVE'),(2,'Ca chiều','14:00:00','22:00:00','ACTIVE'),(3,'Ca đêm','22:00:00','06:00:00','ACTIVE');
+/*!40000 ALTER TABLE `shift` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `staff_shift`
+--
+
+DROP TABLE IF EXISTS `staff_shift`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `staff_shift` (
+  `staff_shift_id` int NOT NULL AUTO_INCREMENT,
+  `staff_user_id` int NOT NULL,
+  `shift_id` int NOT NULL,
+  `working_date` date NOT NULL,
+  `check_in_time` datetime DEFAULT NULL,
+  `check_out_time` datetime DEFAULT NULL,
+  `attendance_status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'NOT_STARTED',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`staff_shift_id`),
+  KEY `staff_user_id` (`staff_user_id`),
+  KEY `shift_id` (`shift_id`),
+  CONSTRAINT `staff_shift_ibfk_1` FOREIGN KEY (`staff_user_id`) REFERENCES `users` (`user_id`),
+  CONSTRAINT `staff_shift_ibfk_2` FOREIGN KEY (`shift_id`) REFERENCES `shift` (`shift_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `staff_shift`
+--
+
+LOCK TABLES `staff_shift` WRITE;
+/*!40000 ALTER TABLE `staff_shift` DISABLE KEYS */;
+/*!40000 ALTER TABLE `staff_shift` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `system_config`
+--
+
+DROP TABLE IF EXISTS `system_config`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `system_config` (
+  `config_id` bigint NOT NULL AUTO_INCREMENT,
+  `config_key` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `config_value` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `updated_by` int DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`config_id`),
+  UNIQUE KEY `config_key` (`config_key`),
+  KEY `updated_by` (`updated_by`),
+  CONSTRAINT `system_config_ibfk_1` FOREIGN KEY (`updated_by`) REFERENCES `users` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `system_config`
+--
+
+LOCK TABLES `system_config` WRITE;
+/*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
+INSERT INTO `system_config` VALUES (1,'BOOKING_MIN_ADVANCE_MINUTES','10','Tối thiểu N phút trước mới được booking (BR-03a)',NULL,'2026-07-08 23:34:55'),(2,'BOOKING_EXPIRE_AFTER_START','30','Booking hết hạn sau N phút từ booking_start_time (BR-03c)',NULL,'2026-07-08 23:34:55'),(3,'QR_EXPIRE_BUFFER_MINUTES','30','QR hết hạn tại booking_start_time + N phút (BR-03b)',NULL,'2026-07-08 23:34:55'),(4,'GRACE_PERIOD_MINUTES','10','Thoi gian cho phep mien phi (phut)',1,'2026-07-09 12:18:14'),(5,'BILLING_BLOCK_MINUTES','30','Don vi tinh phi (phut) - phi duoc tinh theo tung block thoi gian nay',NULL,'2026-07-09 12:11:56'),(6,'BOOKING_CANCEL_WINDOW_MINUTES','10','Hạn hoàn cọc khi huỷ (phút)',NULL,'2026-07-12 17:27:38');
+/*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `user_role`
+--
+
+DROP TABLE IF EXISTS `user_role`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `user_role` (
+  `user_id` int NOT NULL,
+  `role_id` int NOT NULL,
+  PRIMARY KEY (`user_id`,`role_id`),
+  KEY `role_id` (`role_id`),
+  CONSTRAINT `user_role_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`),
+  CONSTRAINT `user_role_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `role` (`role_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `user_role`
+--
+
+LOCK TABLES `user_role` WRITE;
+/*!40000 ALTER TABLE `user_role` DISABLE KEYS */;
+INSERT INTO `user_role` VALUES (1,1),(11,1),(2,2),(11,2),(3,3),(7,3),(4,4),(5,4),(6,4),(9,4),(10,4);
+/*!40000 ALTER TABLE `user_role` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `users`
+--
+
+DROP TABLE IF EXISTS `users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `users` (
+  `user_id` int NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `full_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `date_of_birth` date DEFAULT NULL,
+  `city` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `avatar_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `password_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email_verification_code` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email_verification_expires_at` datetime DEFAULT NULL,
+  `password_reset_otp` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `password_reset_otp_expires_at` datetime DEFAULT NULL,
+  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `assigned_building_id` int DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `username` (`username`),
+  UNIQUE KEY `email` (`email`),
+  KEY `assigned_building_id` (`assigned_building_id`),
+  CONSTRAINT `users_ibfk_1` FOREIGN KEY (`assigned_building_id`) REFERENCES `parking_building` (`building_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `users`
+--
+
+LOCK TABLES `users` WRITE;
+/*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'admin','Admin System','admin@parking.com','0900000001',NULL,NULL,NULL,NULL,'$2b$10$WcFoS6UScbX1UQLiZzKDvuJ16Lhdn/wFTodpjeUmUFm3dOjBgoWBa',NULL,NULL,NULL,NULL,'ACTIVE',NULL,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(2,'manager','Nguyen Manager','manager@parking.com','0900000002',NULL,NULL,NULL,NULL,'$2b$10$WcFoS6UScbX1UQLiZzKDvuJ16Lhdn/wFTodpjeUmUFm3dOjBgoWBa',NULL,NULL,NULL,NULL,'ACTIVE',1,'2026-07-08 23:34:55','2026-08-05 21:44:41'),(3,'staff1','Tran Staff One','staff1@parking.com','0900000003',NULL,NULL,NULL,NULL,'$2b$10$WcFoS6UScbX1UQLiZzKDvuJ16Lhdn/wFTodpjeUmUFm3dOjBgoWBa',NULL,NULL,NULL,NULL,'ACTIVE',1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(4,'driver1','Le Driver One','driver1@parking.com','0900000004',NULL,'Hà Nội',NULL,NULL,'$2b$10$WcFoS6UScbX1UQLiZzKDvuJ16Lhdn/wFTodpjeUmUFm3dOjBgoWBa',NULL,NULL,NULL,NULL,'ACTIVE',NULL,'2026-07-08 23:34:55','2026-08-05 12:08:17'),(5,'driver2','Pham Driver Two','driver2@parking.com','0900000005',NULL,NULL,NULL,NULL,'$2b$10$WcFoS6UScbX1UQLiZzKDvuJ16Lhdn/wFTodpjeUmUFm3dOjBgoWBa',NULL,NULL,NULL,NULL,'ACTIVE',NULL,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(6,'user6','Người dùng 6','user6@example.com',NULL,NULL,NULL,NULL,NULL,'$2a$10$YojxopF5BFasnNjq5r1NvuFa5TlnT5ORy0CGS50zVUdT2mL/cV5fq',NULL,NULL,NULL,NULL,'ACTIVE',NULL,'2026-07-09 00:01:55','2026-07-09 00:01:55'),(7,'testuser_flow','Test Flow','testflow@test.com','0909090909',NULL,NULL,NULL,NULL,'$2a$10$0He8.TSEgXjbADQhqMew.u.x8/H8lMQXoFzMGT9nX0PUndUKxbpWu',NULL,NULL,NULL,NULL,'INACTIVE',NULL,'2026-07-09 11:37:40','2026-07-09 11:37:44'),(9,'user9','Người dùng 9','user9@example.com',NULL,NULL,NULL,NULL,NULL,'$2a$10$kaEqPTJhRrGtNs1L17TK8OqrzNzJtIXbssoNrCj6bazfv6vLeNv4K',NULL,NULL,NULL,NULL,'ACTIVE',NULL,'2026-08-04 13:02:34','2026-08-05 22:07:27'),(10,'design_test_driver','Design Test Driver','design_test_driver@example.com','0900000001',NULL,NULL,NULL,NULL,'$2b$10$FkfOjvC2JOWqPR9jphd8iO5WDMiyy2TzoUgbtY9OyAbTZwEYChD.G',NULL,NULL,NULL,NULL,'ACTIVE',NULL,'2026-08-04 13:19:40','2026-08-05 22:05:17'),(11,'design_test_manager','Design Test Manager','design_test_manager@example.com','0900000002',NULL,NULL,NULL,NULL,'$2b$10$FkfOjvC2JOWqPR9jphd8iO5WDMiyy2TzoUgbtY9OyAbTZwEYChD.G',NULL,NULL,NULL,NULL,'ACTIVE',1,'2026-08-04 13:19:40','2026-08-04 13:19:40');
+/*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `vehicle`
+--
+
+DROP TABLE IF EXISTS `vehicle`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `vehicle` (
+  `vehicle_id` int NOT NULL AUTO_INCREMENT,
+  `owner_user_id` int NOT NULL,
+  `vehicle_type_id` int NOT NULL,
+  `license_plate` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `brand` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `model` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `color` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `image_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`vehicle_id`),
+  UNIQUE KEY `license_plate` (`license_plate`),
+  KEY `owner_user_id` (`owner_user_id`),
+  KEY `vehicle_type_id` (`vehicle_type_id`),
+  CONSTRAINT `vehicle_ibfk_1` FOREIGN KEY (`owner_user_id`) REFERENCES `users` (`user_id`),
+  CONSTRAINT `vehicle_ibfk_2` FOREIGN KEY (`vehicle_type_id`) REFERENCES `vehicle_type` (`vehicle_type_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `vehicle`
+--
+
+LOCK TABLES `vehicle` WRITE;
+/*!40000 ALTER TABLE `vehicle` DISABLE KEYS */;
+INSERT INTO `vehicle` VALUES (1,4,1,'59F1-12345','Honda','Vision','Black',NULL,1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(2,4,2,'51A-999.99','Toyota','Vios','White',NULL,1,'2026-07-08 23:34:55','2026-08-05 10:29:33'),(3,5,1,'59G2-67890','Yamaha','Janus','Blue',NULL,1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(4,4,1,'30K-550.55','Test','Staff Flow','White',NULL,1,'2026-07-08 23:38:38','2026-07-08 23:38:38'),(5,4,1,'38A-666.66','Test','Staff Flow','White',NULL,1,'2026-07-08 23:38:38','2026-07-08 23:38:38'),(6,6,2,'66AA-123.45','q','q','q',NULL,1,'2026-07-09 00:02:53','2026-07-09 00:02:53'),(7,3,2,'TEST-99-99','Walk-in','Guest','',NULL,1,'2026-07-09 11:32:52','2026-07-09 11:32:52'),(8,4,1,'99A1-111.11','Yamaha','Exciter','Blue',NULL,0,'2026-07-09 11:35:11','2026-07-09 11:35:11'),(9,4,2,'88B9-999.99','Toyota','Camry','Black',NULL,0,'2026-07-09 11:36:33','2026-07-09 11:36:33'),(10,3,2,'FLOW-TEST-01','Walk-in','Guest','',NULL,1,'2026-07-09 11:36:33','2026-07-09 11:36:33'),(11,3,2,'30A-777.77','Walk-in','Guest','',NULL,1,'2026-07-09 12:18:04','2026-07-09 12:18:04'),(16,9,2,'31A-999.99','2','22','2',NULL,1,'2026-08-04 23:07:55','2026-08-05 22:52:54');
+/*!40000 ALTER TABLE `vehicle` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `vehicle_type`
+--
+
+DROP TABLE IF EXISTS `vehicle_type`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `vehicle_type` (
+  `vehicle_type_id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `slot_size` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `hourly_rate` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `daily_rate` decimal(10,2) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`vehicle_type_id`),
+  UNIQUE KEY `name` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `vehicle_type`
+--
+
+LOCK TABLES `vehicle_type` WRITE;
+/*!40000 ALTER TABLE `vehicle_type` DISABLE KEYS */;
+INSERT INTO `vehicle_type` VALUES (1,'MOTORBIKE','Xe máy','SMALL',5000.00,50000.00,1,'2026-07-08 23:34:55','2026-07-08 23:34:55'),(2,'CAR','Ô tô','LARGE',15000.00,150000.00,1,'2026-07-08 23:34:55','2026-07-08 23:34:55');
+/*!40000 ALTER TABLE `vehicle_type` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `zone`
+--
+
+DROP TABLE IF EXISTS `zone`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `zone` (
+  `zone_id` int NOT NULL AUTO_INCREMENT,
+  `floor_id` int NOT NULL,
+  `vehicle_type_id` int NOT NULL,
+  `zone_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`zone_id`),
+  UNIQUE KEY `uk_zone_floor_name` (`floor_id`,`zone_name`),
+  KEY `vehicle_type_id` (`vehicle_type_id`),
+  CONSTRAINT `zone_ibfk_1` FOREIGN KEY (`floor_id`) REFERENCES `floor` (`floor_id`),
+  CONSTRAINT `zone_ibfk_2` FOREIGN KEY (`vehicle_type_id`) REFERENCES `vehicle_type` (`vehicle_type_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=196 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `zone`
+--
+
+LOCK TABLES `zone` WRITE;
+/*!40000 ALTER TABLE `zone` DISABLE KEYS */;
+INSERT INTO `zone` VALUES (61,11,2,'T1-A','Khu A - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(62,11,2,'T1-B','Khu B - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(63,11,2,'T1-C','Khu C - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(64,11,2,'T1-D','Khu D - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(65,11,2,'T1-E','Khu E - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(66,11,2,'T1-F','Khu F - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(67,12,2,'T2-A','Khu A - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(68,12,2,'T2-B','Khu B - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(69,12,2,'T2-C','Khu C - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(70,12,2,'T2-D','Khu D - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(71,12,2,'T2-E','Khu E - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(72,12,2,'T2-F','Khu F - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(85,15,2,'T1-A','Khu A - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(86,15,2,'T1-B','Khu B - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(87,15,2,'T1-C','Khu C - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(88,15,2,'T1-D','Khu D - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(89,15,2,'T1-E','Khu E - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(90,15,2,'T1-F','Khu F - Ô tô tầng 1',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(91,16,2,'T2-A','Khu A - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(92,16,2,'T2-B','Khu B - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(93,16,2,'T2-C','Khu C - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(94,16,2,'T2-D','Khu D - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(95,16,2,'T2-E','Khu E - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(96,16,2,'T2-F','Khu F - Ô tô tầng 2',1,'2026-07-08 23:38:38','2026-07-12 17:27:38'),(169,29,2,'T1-A','Khu A - Ô tô tầng 1',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(170,29,2,'T1-B','Khu B - Ô tô tầng 1',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(171,29,2,'T1-C','Khu C - Ô tô tầng 1',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(172,29,2,'T1-D','Khu D - Ô tô tầng 1',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(173,29,2,'T1-E','Khu E - Ô tô tầng 1',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(174,29,2,'T1-F','Khu F - Ô tô tầng 1',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(175,30,2,'T2-A','Khu A - Ô tô tầng 2',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(176,30,2,'T2-B','Khu B - Ô tô tầng 2',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(177,30,2,'T2-C','Khu C - Ô tô tầng 2',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(178,30,2,'T2-D','Khu D - Ô tô tầng 2',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(179,30,2,'T2-E','Khu E - Ô tô tầng 2',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(180,30,2,'T2-F','Khu F - Ô tô tầng 2',1,'2026-07-12 17:27:38','2026-07-12 17:27:38'),(193,1,2,'A','Zone A - cạnh Cổng 1 (vào)',1,'2026-12-12 16:26:10','2026-12-12 16:26:10'),(194,1,2,'B','Zone B - dọc phía bắc',1,'2026-12-12 16:26:10','2026-12-12 16:26:10'),(195,1,2,'C','Zone C - cạnh Cổng 2 (ra)',1,'2026-12-12 16:26:10','2026-12-12 16:26:10');
+/*!40000 ALTER TABLE `zone` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping routines for database 'parking_seed'
+--
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed

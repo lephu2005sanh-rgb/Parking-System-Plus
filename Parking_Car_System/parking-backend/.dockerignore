@@ -1,0 +1,7 @@
+target/
+uploads/
+db-backups/
+.mvn/wrapper/maven-wrapper.jar
+# bí mật riêng của máy – không đưa vào image
+src/main/resources/application-local.yaml
+src/main/resources/application-local.yml

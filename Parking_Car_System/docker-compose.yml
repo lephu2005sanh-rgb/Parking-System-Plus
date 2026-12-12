@@ -1,0 +1,95 @@
+# ParkSmart – môi trường dev chạy bằng một lệnh:
+#   docker compose up -d          → MySQL (có sẵn dữ liệu demo) + backend + frontend
+#   http://localhost:5173         → web (Vite, sửa code là tự cập nhật)
+#   http://localhost:8080/swagger-ui.html → API
+# Sửa code backend xong: docker compose up -d --build backend
+# Xoá sạch DB để nạp lại dữ liệu demo: docker compose down -v
+# OCR biển số (tùy chọn, image nặng vài GB): docker compose --profile ocr up -d
+#
+# Giá trị bí mật thật (VNPay, mail, OpenAI) đặt trong file .env cạnh file này (xem .env.example).
+# Mật khẩu MySQL và JWT bên dưới chỉ dùng cho container dev, không phải bí mật của máy thật.
+
+name: parksmart
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: parksmart-dev
+      MYSQL_DATABASE: parking_db
+      TZ: Asia/Ho_Chi_Minh
+    # Khớp MySQL cài trên Windows: tên bảng không phân biệt hoa thường, utf8mb4, giờ +07.
+    command: >-
+      --lower-case-table-names=1
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_0900_ai_ci
+      --default-time-zone=+07:00
+    ports:
+      - "3307:3306"   # 3307 để không đụng MySQL đã cài sẵn trên máy (3306)
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pparksmart-dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  backend:
+    build: ./parking-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/parking_db?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: parksmart-dev
+      JWT_SECRET: ${JWT_SECRET:-parksmart-docker-dev-only-jwt-secret-0123456789abcdef0123456789abcdef}
+      APP_FRONTEND_BASE_URL: http://localhost:5173
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost:5173/payment/result}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      CHAT_PROVIDER: ${CHAT_PROVIDER:-ollama}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      CHAT_BASE_URL: ${CHAT_BASE_URL:-http://host.docker.internal:11434}
+      OCR_ENGINE_URL: ${OCR_ENGINE_URL:-http://ocr:8000/recognize}
+      TZ: Asia/Ho_Chi_Minh
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # gọi Ollama chạy trên máy thật
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "[ -x node_modules/.bin/vite ] || npm ci --no-audit --no-fund; npx vite --host 0.0.0.0 --port 5173"
+    depends_on:
+      - backend
+    environment:
+      VITE_PROXY_TARGET: http://backend:8080
+      VITE_POLL: "1"   # thư mục mount từ Windows không phát sự kiện đổi file → dùng polling
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./parking-frontend:/app
+      - frontend-node-modules:/app/node_modules   # node_modules bản Linux, tách khỏi bản Windows
+
+  ocr:
+    profiles: ["ocr"]
+    build: ./ocr-service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ocr-models:/root/.EasyOCR
+
+volumes:
+  db-data:
+  uploads:
+  frontend-node-modules:
+  ocr-models:

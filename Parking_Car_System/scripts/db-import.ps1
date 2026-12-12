@@ -11,7 +11,7 @@ $env:MYSQL_PWD = Get-DbPassword $root
 try {
   $mysql = Get-MysqlBin 'mysql.exe'
   & $mysql -uroot -e "CREATE DATABASE IF NOT EXISTS parking_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-  & $mysql -uroot --default-character-set=utf8mb4 parking_db -e "source $((Resolve-Path $File).Path -replace '\','/')"
+  & $mysql -uroot --default-character-set=utf8mb4 parking_db -e "source $((Resolve-Path $File).Path.Replace([char]92, '/'))"
   if ($LASTEXITCODE -ne 0) { throw "mysql lỗi ($LASTEXITCODE)" }
 } finally { Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue }
 Write-Host 'Đã nhập xong parking_db.'
