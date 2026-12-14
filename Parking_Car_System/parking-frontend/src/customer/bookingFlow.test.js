@@ -69,6 +69,27 @@ describe('bookingFlow', () => {
     expect(flow.getState().active.bookingId).toBe(7);
   });
 
+  it('thanh toán theo cách khách chọn (mặc định quét QR) và nhớ lựa chọn', async () => {
+    const { flow, deps } = setup();
+    expect(flow.getState().payMethod).toBe('VNPAYQR');
+    flow.getState().setPayMethod('INTCARD');
+    flow.getState().setPayMethod('BITCOIN'); // không hợp lệ → bỏ qua
+    flow.getState().pick({ id: 10, code: 'A-01' });
+    await vi.waitFor(() => expect(flow.getState().phase).toBe('ready'));
+    await flow.getState().hold();
+    expect(deps.api.pay).toHaveBeenCalledWith(expect.objectContaining({ bookingId: 7 }), 'INTCARD');
+  });
+
+  it('đang chờ trả phí ra bãi → trả ngay trên thẻ qua VNPay', async () => {
+    const parked = { bookingId: 9, slotCode: 'B-02', status: 'WAITING_PAYMENT' };
+    const payExit = vi.fn(async () => ({ redirectUrl: 'https://vnpay.test/exit' }));
+    const { flow, deps } = setup({ api: { myBookings: vi.fn(async () => [parked]), payExit } });
+    await flow.getState().init();
+    await flow.getState().payExit();
+    expect(payExit).toHaveBeenCalledWith(parked, 'VNPAYQR');
+    expect(deps.redirect).toHaveBeenCalledWith('https://vnpay.test/exit');
+  });
+
   it('bỏ chọn ô giữa chừng → phản hồi báo giá cũ bị bỏ qua', async () => {
     let release;
     const { flow } = setup({ api: { quote: vi.fn(() => new Promise((r) => { release = () => r(QUOTE); })) } });

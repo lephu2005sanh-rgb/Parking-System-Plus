@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useMap, useMapApi } from '../core/MapContext';
 import { TWIN_SLOTS } from '../lot/useLotData';
+import { PAY_METHODS } from '../../customer/bookingFlow';
 import { getBookingFlow, useFlow } from '../../customer/webFlow';
 import { TYPE_LABEL, UNIT_LABEL, countdown, money, parseLocal, when } from '../../customer/format';
 
@@ -36,6 +37,37 @@ function LinkBtn({ children, onClick }) {
     <button type="button" onClick={onClick} style={{ background: 'none', border: 0, padding: 0, color: '#4F46E5', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' }}>
       {children}
     </button>
+  );
+}
+
+/** Cách trả qua VNPay (mặc định quét QR, nhớ lần chọn trước). */
+function PayMethods({ inline = false }) {
+  const method = useFlow((s) => s.payMethod);
+  const f = getBookingFlow().getState();
+  const pick = (on) => ({
+    ...chip(on), padding: '5px 9px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 5,
+  });
+  return (
+    <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+      {inline && <span style={{ fontSize: 11.5, fontWeight: 700, color: INK2, width: 34, flexShrink: 0 }}>Trả</span>}
+      <div role="radiogroup" aria-label="Cách thanh toán" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {PAY_METHODS.map((m) => (
+          <button key={m.key} type="button" role="radio" aria-checked={method === m.key} title={m.hint}
+            style={pick(method === m.key)} onClick={() => f.setPayMethod(m.key)}>
+            {m.key === 'VNPAYQR' && <QrGlyph />}{m.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function QrGlyph() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" />
+      <path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3" />
+    </svg>
   );
 }
 
@@ -194,6 +226,7 @@ function Options({ quote, vehicles }) {
           <button type="button" style={small(false)} onClick={() => f.setUnits(units + 1)}>+</button>
         </div>
       )}
+      {Number(quote.payNow) > 0 && <PayMethods inline />}
     </div>
   );
 }
@@ -239,6 +272,7 @@ export function ActiveBooking({ mobile = false }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {head('CHỜ THANH TOÁN', `Ô ${b.slotCode}`)}
         <div style={note('#FFE9DE', '#7C2D12')}>Thanh toán <b>{money(b.depositAmount)}</b> trong <b>{countdown(left)}</b> để giữ ô, nếu không ô sẽ được nhả.</div>
+        <PayMethods />
         {err}
         <Cta mobile={mobile} disabled={busy || left <= 0} onClick={() => f.pay()}>{phase === 'paying' ? 'Đang mở VNPay…' : `Thanh toán ${money(b.depositAmount)}`}</Cta>
         <LinkBtn onClick={() => f.cancel()}>Huỷ giữ chỗ</LinkBtn>
@@ -262,13 +296,22 @@ export function ActiveBooking({ mobile = false }) {
       </div>
     );
   }
-  // CHECKED_IN / WAITING_PAYMENT
+  if (b.status === 'WAITING_PAYMENT') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {head('CHỜ TRẢ PHÍ RA', `Ô ${b.slotCode}`)}
+        <div style={note('#FFE9DE', '#7C2D12')}>Trả phí gửi xe ngay tại đây (đã trừ tiền trả trước), xong đưa xe qua <b>Cổng 2</b>.</div>
+        <PayMethods />
+        {err}
+        <Cta mobile={mobile} disabled={busy} onClick={() => f.payExit()}>{phase === 'paying' ? 'Đang mở VNPay…' : 'Trả phí gửi xe'}</Cta>
+      </div>
+    );
+  }
+  // CHECKED_IN
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {head('ĐANG ĐỖ', `Ô ${b.slotCode}`)}
-      <div style={note('#DDE4FF', '#28336B')}>
-        {b.status === 'WAITING_PAYMENT' ? 'Đang chờ thanh toán phí gửi xe tại cổng ra.' : <>Gói đến <b>{when(b.bookingEndTime)}</b>. Ra bằng <b>Cổng 2</b>.</>}
-      </div>
+      <div style={note('#DDE4FF', '#28336B')}>Gói đến <b>{when(b.bookingEndTime)}</b>. Ra bằng <b>Cổng 2</b>.</div>
     </div>
   );
 }

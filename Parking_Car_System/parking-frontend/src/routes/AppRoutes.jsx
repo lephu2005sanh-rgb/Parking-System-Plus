@@ -44,6 +44,7 @@ import SystemConfigPage from "../pages/admin/SystemConfigPage";
 import ActivityLogPage from "../pages/admin/ActivityLogPage";
 import PortalSettingsPage from "../pages/user/PortalSettingsPage";
 import PaymentResultPage from "../pages/payment/PaymentResultPage";
+import PaymentMockPage from "../pages/payment/PaymentMockPage";
 
 export default function AppRoutes() {
   return (
@@ -63,6 +64,7 @@ export default function AppRoutes() {
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="/map3d" element={<Suspense fallback={null}><Map3DPage /></Suspense>} />
         <Route path="/payment/result" element={<PaymentResultPage />} />
+        <Route path="/payment/mock" element={<PaymentMockPage />} />
 
         <Route element={<ProtectedRoute allowedRoles={["DRIVER"]} />}>
           <Route path="/account/:tab?" element={<Suspense fallback={null}><AccountPage /></Suspense>} />

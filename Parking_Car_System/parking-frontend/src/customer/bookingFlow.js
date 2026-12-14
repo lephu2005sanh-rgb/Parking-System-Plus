@@ -9,6 +9,13 @@ import { createStore } from 'zustand/vanilla';
 import { errorText } from './customerApi';
 import { toLocal } from './format';
 
+/** Cách trả qua VNPay: quét QR bằng app ngân hàng / ví, thẻ ATM nội địa, thẻ quốc tế. */
+export const PAY_METHODS = [
+  { key: 'VNPAYQR', label: 'Quét QR', hint: 'Quét bằng app ngân hàng hoặc ví điện tử' },
+  { key: 'VNBANK', label: 'Thẻ ATM', hint: 'Thẻ ATM / tài khoản ngân hàng nội địa' },
+  { key: 'INTCARD', label: 'Visa/Master', hint: 'Thẻ quốc tế Visa, Mastercard, JCB' },
+];
+
 /** Booking còn hiệu lực với khách: chờ thanh toán, đã giữ (có QR), đang đỗ. */
 export const OPEN_STATUSES = ['PENDING_PAYMENT', 'CONFIRMED', 'CHECKED_IN', 'WAITING_PAYMENT'];
 
@@ -125,6 +132,7 @@ export function createBookingFlow({ api, auth, redirect, memory }) {
       active: null,        // booking còn hiệu lực của khách (hiện thay cho form)
       pending: null,       // { username, email, devOtp } đang chờ nhập OTP đăng ký
       vehicleTypes: null,
+      payMethod: PAY_METHODS.some((m) => m.key === memory?.get('pk.payMethod')) ? memory.get('pk.payMethod') : 'VNPAYQR',
 
       init: () => loadActive(),
       refresh: () => loadActive(),
@@ -265,12 +273,33 @@ export function createBookingFlow({ api, auth, redirect, memory }) {
         if (!b || b.status !== 'PENDING_PAYMENT') return;
         set({ phase: 'paying', error: null });
         try {
-          const r = await api.pay(b);
+          const r = await api.pay(b, get().payMethod);
           if (r.redirectUrl) { redirect(r.redirectUrl); return; }
           await loadActive();
           set({ phase: 'idle' });
         } catch (err) {
           fail(err, 'Thanh toán chưa thực hiện được.');
+        }
+      },
+
+      setPayMethod: (payMethod) => {
+        if (!PAY_METHODS.some((m) => m.key === payMethod)) return;
+        memory?.set('pk.payMethod', payMethod);
+        set({ payMethod });
+      },
+
+      /** Trả phí gửi xe khi ra bãi (booking ở WAITING_PAYMENT) ngay trên thẻ, không cần qua quầy. */
+      payExit: async () => {
+        const b = get().active;
+        if (!b || b.status !== 'WAITING_PAYMENT') return;
+        set({ phase: 'paying', error: null });
+        try {
+          const r = await api.payExit(b, get().payMethod);
+          if (r.redirectUrl) { redirect(r.redirectUrl); return; }
+          await loadActive();
+          set({ phase: 'idle' });
+        } catch (err) {
+          fail(err, 'Chưa tạo được thanh toán phí gửi xe.');
         }
       },
 

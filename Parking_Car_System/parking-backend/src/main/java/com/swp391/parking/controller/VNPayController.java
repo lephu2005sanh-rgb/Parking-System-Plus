@@ -50,6 +50,7 @@ public class VNPayController {
     @PreAuthorize("hasAnyRole('DRIVER','STAFF','MANAGER','ADMIN')")
     public ResponseEntity<ApiResponse<Map<String, Object>>> createDepositUrl(
             @PathVariable Integer bookingId,
+            @RequestParam(required = false) String method,
             HttpServletRequest request,
             Authentication authentication) {
         boolean isDriver = authentication.getAuthorities().stream()
@@ -84,10 +85,7 @@ public class VNPayController {
                     "Booking này không yêu cầu cọc (depositAmount = 0). Xác nhận miễn phí.");
         }
 
-        if (!vnPayService.isConfigured()) {
-            throw new AppException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Cổng thanh toán VNPay chưa được cấu hình trên máy chủ này.");
-        }
+        requireGateway();
 
         // Extend expiredAt 30 min to give user time to complete VNPay payment
         booking.setExpiredAt(LocalDateTime.now().plusMinutes(30));
@@ -99,30 +97,30 @@ public class VNPayController {
                 payment.getPaymentId(),
                 depositAmount,
                 orderInfo,
-                getClientIp(request)
+                getClientIp(request),
+                method
         );
 
         Map<String, Object> result = new HashMap<>();
         result.put("paymentUrl", paymentUrl);
         result.put("paymentId", payment.getPaymentId());
         result.put("amount", depositAmount);
+        result.put("mock", vnPayService.isMock());
         return ResponseEntity.ok(ApiResponse.success("Tạo URL thanh toán thành công", result));
     }
 
-    @Operation(summary = "Tao URL thanh toan phi do xe qua VNPay")
+    @Operation(summary = "Tao URL thanh toan phi do xe qua VNPay (khach tu tra tai cong ra hoac nhan vien tao)")
     @PostMapping("/create-parking-fee/{sessionId}")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('DRIVER','STAFF','MANAGER','ADMIN')")
     public ResponseEntity<ApiResponse<Map<String, Object>>> createParkingFeeUrl(
             @PathVariable Integer sessionId,
+            @RequestParam(required = false) String method,
             HttpServletRequest request,
             Authentication authentication) {
-        boolean isStaff = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_STAFF"));
-        if (isStaff) {
-            Long userId = userRepository.findByUsername(authentication.getName())
-                    .orElseThrow(() -> new AppException(HttpStatus.UNAUTHORIZED, "User not found"))
-                    .getUserId().longValue();
-            paymentService.enforceSessionBuildingScope(sessionId, userId, true);
+        if (hasRole(authentication, "ROLE_DRIVER")) {
+            paymentService.enforceSessionOwnership(sessionId, currentUserId(authentication));
+        } else if (hasRole(authentication, "ROLE_STAFF")) {
+            paymentService.enforceSessionBuildingScope(sessionId, currentUserId(authentication), true);
         }
 
         PaymentResponse payment = paymentService.createParkingFee(
@@ -151,17 +149,51 @@ public class VNPayController {
             return ResponseEntity.ok(ApiResponse.success("Phí = 0, đã xác nhận tự động", result));
         }
 
+        requireGateway();
         String paymentUrl = vnPayService.createPaymentUrl(
                 payment.getPaymentId(),
                 total,
                 "Phi do xe session #" + sessionId,
-                getClientIp(request)
+                getClientIp(request),
+                method
         );
+        result.put("mock", vnPayService.isMock());
         result.put("paymentUrl", paymentUrl);
         result.put("paymentId", payment.getPaymentId());
         result.put("amount", total);
         result.put("autoConfirmed", false);
         return ResponseEntity.ok(ApiResponse.success("Tạo URL thanh toán thành công", result));
+    }
+
+    @Operation(summary = "Cong thu (chi khi chua co ma merchant va bat app.dev.mock-payment): tra ve URL ket qua nhu VNPay")
+    @PostMapping("/mock/complete")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> completeMock(
+            @RequestParam String txnRef,
+            @RequestParam(defaultValue = "true") boolean success,
+            @RequestParam(required = false) String method,
+            Authentication authentication) {
+        if (!vnPayService.isMock()) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Cổng thử không bật trên máy chủ này");
+        }
+        Integer paymentId;
+        try {
+            paymentId = vnPayService.parsePaymentId(txnRef);
+        } catch (IllegalArgumentException e) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "Mã giao dịch không hợp lệ");
+        }
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy giao dịch"));
+        if (hasRole(authentication, "ROLE_DRIVER")) {
+            paymentService.enforcePaymentOwnership(paymentId, currentUserId(authentication));
+        }
+        String orderInfo = payment.getPaymentType() == Payment.PaymentType.PARKING_FEE
+                ? "Phi do xe session #" + payment.getSessionId()
+                : "Coc booking #" + payment.getBookingId();
+        String url = vnPayService.buildMockReturnUrl(txnRef, payment.getTotalAmount(), orderInfo, method, success);
+        Map<String, Object> result = new HashMap<>();
+        result.put("returnUrl", url);
+        return ResponseEntity.ok(ApiResponse.success("OK", result));
     }
 
     @Operation(summary = "IPN callback tu VNPay")
@@ -233,6 +265,16 @@ public class VNPayController {
             return response;
         }
 
+        // Số tiền VNPay báo về phải khớp số tiền của giao dịch trong DB (VNPay yêu cầu trả mã 04 nếu lệch).
+        BigDecimal expected = payment.getTotalAmount() == null ? BigDecimal.ZERO : payment.getTotalAmount();
+        String vnpAmount = params.get("vnp_Amount");
+        if (vnpAmount == null || expected.multiply(BigDecimal.valueOf(100)).compareTo(new BigDecimal(vnpAmount)) != 0) {
+            log.warn("VNPay {}: amount mismatch for payment #{}: vnp_Amount={}, expected={}", source, paymentId, vnpAmount, expected);
+            response.put("RspCode", "04");
+            response.put("Message", "Invalid Amount");
+            return response;
+        }
+
         if (!"00".equals(responseCode)) {
             log.info("VNPay {}: payment failed, responseCode={}, paymentId={}", source, responseCode, paymentId);
             try {
@@ -261,6 +303,23 @@ public class VNPayController {
         }
 
         return response;
+    }
+
+    private void requireGateway() {
+        if (!vnPayService.isAvailable()) {
+            throw new AppException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Cổng thanh toán VNPay chưa được cấu hình trên máy chủ này.");
+        }
+    }
+
+    private static boolean hasRole(Authentication authentication, String role) {
+        return authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(role));
+    }
+
+    private Long currentUserId(Authentication authentication) {
+        return userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new AppException(HttpStatus.UNAUTHORIZED, "User not found"))
+                .getUserId().longValue();
     }
 
     private String getClientIp(HttpServletRequest request) {

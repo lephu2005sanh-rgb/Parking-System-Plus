@@ -53,11 +53,14 @@ export function createCustomerApi(http) {
     notifications: (userId) => http.get(`/notifications/user/${userId}`).then((r) => unwrap(r, []) || []),
     readNotification: (id) => http.patch(`/notifications/${id}/read`).then((r) => unwrap(r)),
     readAllNotifications: (userId) => http.patch(`/notifications/user/${userId}/read-all`).then((r) => unwrap(r)),
-    /** Thanh toán số tiền trả trước: > 0 → URL VNPay; = 0 → xác nhận luôn (không cần cổng thanh toán). */
-    pay: async (booking) => {
+    /**
+     * Thanh toán số tiền trả trước: > 0 → URL VNPay; = 0 → xác nhận luôn (không cần cổng thanh toán).
+     * @param method 'VNPAYQR' (quét QR) | 'VNBANK' (thẻ ATM) | 'INTCARD' (thẻ quốc tế)
+     */
+    pay: async (booking, method) => {
       const amount = Number(booking.depositAmount || 0);
       if (amount > 0) {
-        const data = unwrap(await http.post(`/payments/vnpay/create-deposit/${booking.bookingId}`));
+        const data = unwrap(await http.post(`/payments/vnpay/create-deposit/${booking.bookingId}`, null, { params: { method } }));
         if (!data?.paymentUrl) throw new Error('Không tạo được liên kết thanh toán VNPay.');
         return { redirectUrl: data.paymentUrl };
       }
@@ -67,5 +70,17 @@ export function createCustomerApi(http) {
       if (dep?.paymentId) await http.put(`/payments/deposit/${dep.paymentId}/confirm`);
       return { confirmed: true };
     },
+    /** Phí gửi xe khi ra bãi (lượt đang chờ thanh toán của booking này): URL VNPay, hoặc 0 đ → tự xác nhận. */
+    payExit: async (booking, method) => {
+      const sessions = unwrap(await http.get('/sessions/my'), []) || [];
+      const s = sessions.find((x) => Number(x.bookingId) === Number(booking.bookingId) && x.status === 'WAITING_PAYMENT');
+      if (!s) throw new Error('Chưa có lượt ra bãi nào chờ thanh toán.');
+      const data = unwrap(await http.post(`/payments/vnpay/create-parking-fee/${s.sessionId}`, null, { params: { method } }));
+      if (data?.paymentUrl) return { redirectUrl: data.paymentUrl };
+      return { confirmed: true };
+    },
+    /** Cổng thử (máy dev chưa có mã VNPay): trả URL kết quả giống VNPay gửi về. */
+    mockComplete: (txnRef, success, method) => http.post('/payments/vnpay/mock/complete', null, { params: { txnRef, success, method } })
+      .then((r) => unwrap(r, {}).returnUrl),
   };
 }

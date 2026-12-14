@@ -50,6 +50,8 @@ services:
       APP_FRONTEND_BASE_URL: http://localhost:5173
       # Chưa điền MAIL_* thì đăng ký vẫn chạy: OTP trả về trong phản hồi (chỉ dành cho container dev này).
       APP_DEV_EXPOSEOTP: "true"
+      # Chưa điền VNPAY_TMN_CODE/HASH_SECRET thì thanh toán đi qua cổng thử (/payment/mock); điền vào là dùng VNPay thật.
+      APP_DEV_MOCKPAYMENT: "true"
       VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
       VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost:5173/payment/result}
