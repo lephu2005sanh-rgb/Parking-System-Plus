@@ -48,15 +48,134 @@ public class BookingServiceImpl implements BookingService {
         LocalDateTime now = LocalDateTime.now();
         expireStaleOpenBookings(now);
 
-        // Load vehicle (BE2) — kiểm tra chủ sở hữu
+        BookingPlan plan = planBooking(currentUserId, request.getVehicleId(), request.getSlotId(),
+                request.getBookingStartTime(), request.getBookingEndTime(),
+                request.getBookingType(), request.getDurationUnits(), now);
+        Vehicle vehicle = plan.vehicle();
+        ParkingSlot slot = plan.slot();
+
+        Booking booking = Booking.builder()
+                .userId(currentUserId)
+                .vehicle(vehicle)
+                .slot(slot)
+                .bookingStartTime(plan.startTime())
+                .bookingEndTime(plan.endTime())
+                .bookingType(plan.bookingType())
+                .reservedAt(now)
+                .expiredAt(plan.expiredAt())
+                .depositAmount(plan.deposit())
+                .status(Booking.BookingStatus.PENDING_PAYMENT)
+                .build();
+
+        booking = bookingRepository.save(booking);
+        log.info("Booking #{} tạo bởi user #{}, deposit={}", booking.getId(), currentUserId, plan.deposit());
+
+        String paymentHint = "HOURLY".equals(plan.bookingType())
+                ? "Vui lòng thanh toán cọc để nhận QR."
+                : "Vui lòng thanh toán phí trọn gói để nhận QR.";
+        notificationService.notify(currentUserId,
+                "Đặt chỗ thành công",
+                "Booking #" + booking.getId() + " cho slot " + slot.getSlotCode() + " đã được tạo. " + paymentHint,
+                "info", "BOOKING", booking.getId().intValue());
+
+        return toResponse(booking);
+    }
+
+    private static final List<String> BOOKING_TYPES = List.of("HOURLY", "DAILY", "WEEKLY", "MONTHLY");
+
+    @Override
+    @Transactional
+    public com.swp391.parking.dto.response.BookingQuoteResponse quoteBooking(
+            Long currentUserId, com.swp391.parking.dto.request.BookingQuoteRequest request) {
+        LocalDateTime now = LocalDateTime.now();
+        expireStaleOpenBookings(now);
+
         Vehicle vehicle = vehicleRepository.findById(request.getVehicleId())
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy xe"));
+        ParkingSlot slot = parkingSlotRepository.findById(request.getSlotId())
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy slot"));
+        Long buildingId = buildingIdOf(slot);
+
+        // Hình thức đặt mà bãi này có bảng giá cho loại xe này (đúng điều kiện createBooking kiểm tra).
+        List<String> availableTypes = vehicle.getVehicleType() == null ? List.of()
+                : BOOKING_TYPES.stream()
+                    .filter(t -> pricingPolicyRepository.existsByVehicleType_IdAndBuilding_IdAndTimeTypeAndIsActiveTrue(
+                            vehicle.getVehicleType().getId(), buildingId, t))
+                    .toList();
+        if (availableTypes.isEmpty()) {
+            throw new AppException(HttpStatus.BAD_REQUEST,
+                    "Bãi này chưa có bảng giá cho loại xe của bạn. Vui lòng liên hệ quản lý bãi.");
+        }
+
+        String requested = request.getBookingType() == null || request.getBookingType().isBlank()
+                ? null : request.getBookingType().toUpperCase();
+        String bookingType = requested != null ? requested
+                : availableTypes.contains("HOURLY") ? "HOURLY" : availableTypes.get(0);
+        Integer units = "HOURLY".equals(bookingType) ? null
+                : (request.getDurationUnits() == null || request.getDurationUnits() < 1 ? 1 : request.getDurationUnits());
+
+        long minAdvanceMinutes = systemConfigService.getLongValue("BOOKING_MIN_ADVANCE_MINUTES", 10);
+        LocalDateTime earliest = now.plusMinutes(minAdvanceMinutes);
+        LocalDateTime start = request.getBookingStartTime();
+        if (start == null) {
+            // Sớm nhất có thể + 5 phút dư, làm tròn lên mốc 5 phút cho dễ đọc.
+            LocalDateTime t = earliest.plusMinutes(5).withSecond(0).withNano(0);
+            int rem = t.getMinute() % 5;
+            start = rem == 0 ? t : t.plusMinutes(5 - rem);
+        }
+
+        BookingPlan plan = planBooking(currentUserId, vehicle.getId(), slot.getId(), start,
+                "HOURLY".equals(bookingType) ? request.getBookingEndTime() : null, bookingType, units, now);
+
+        BigDecimal hourlyRate = null;
+        BigDecimal estimatedFee = plan.deposit();
+        if ("HOURLY".equals(bookingType)) {
+            List<PricingPolicy> active = pricingPolicyRepository
+                    .resolveActiveForBuilding(vehicle.getVehicleType().getId(), buildingId);
+            hourlyRate = feeCalculatorUtil.resolveHourlyRate(active, plan.startTime());
+            estimatedFee = feeCalculatorUtil.calculateSessionFee(plan.startTime(), plan.endTime(), active, hourlyRate);
+        }
+
+        return com.swp391.parking.dto.response.BookingQuoteResponse.builder()
+                .vehicleId(vehicle.getId())
+                .licensePlate(vehicle.getLicensePlate())
+                .slotId(slot.getId())
+                .slotCode(slot.getSlotCode())
+                .zoneName(slot.getZone() != null ? slot.getZone().getName() : null)
+                .buildingName(slot.getZone() != null && slot.getZone().getFloor() != null
+                        && slot.getZone().getFloor().getBuilding() != null
+                        ? slot.getZone().getFloor().getBuilding().getName() : null)
+                .bookingType(plan.bookingType())
+                .durationUnits(units)
+                .bookingStartTime(plan.startTime())
+                .bookingEndTime(plan.endTime())
+                .payNow(plan.deposit())
+                .prepaid(!"HOURLY".equals(plan.bookingType()))
+                .hourlyRate(hourlyRate)
+                .estimatedFee(estimatedFee)
+                .availableTypes(availableTypes)
+                .earliestStart(earliest)
+                .build();
+    }
+
+    /** Kết quả kiểm tra + tính toán chung cho tạo booking và báo giá. */
+    private record BookingPlan(Vehicle vehicle, ParkingSlot slot, String bookingType,
+                               LocalDateTime startTime, LocalDateTime endTime,
+                               LocalDateTime expiredAt, BigDecimal deposit) {}
+
+    /** Toàn bộ quy tắc nghiệp vụ khi đặt chỗ (BR-02/06/11, giá, cọc) — không ghi gì vào DB. */
+    private BookingPlan planBooking(Long currentUserId, Long vehicleId, Long slotId,
+                                    LocalDateTime requestedStart, LocalDateTime requestedEnd,
+                                    String requestedType, Integer units, LocalDateTime now) {
+        // Load vehicle (BE2) — kiểm tra chủ sở hữu
+        Vehicle vehicle = vehicleRepository.findById(vehicleId)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy xe"));
         if (!vehicle.getUserId().equals(currentUserId)) {
             throw new AppException(HttpStatus.FORBIDDEN, "Xe này không thuộc về bạn");
         }
 
         // Load slot (BE2)
-        ParkingSlot slot = parkingSlotRepository.findById(request.getSlotId())
+        ParkingSlot slot = parkingSlotRepository.findById(slotId)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy slot"));
 
         // [BR-02] Loại xe phải match zone — so sánh slotSize
@@ -122,7 +241,7 @@ public class BookingServiceImpl implements BookingService {
                     "Slot " + slot.getSlotCode() + " đã có booking active (#" + b.getId() + ")");
         });
 
-        LocalDateTime startTime = request.getBookingStartTime();
+        LocalDateTime startTime = requestedStart;
         if (startTime == null) {
             throw new AppException(HttpStatus.BAD_REQUEST, "Thieu bookingStartTime");
         }
@@ -136,8 +255,8 @@ public class BookingServiceImpl implements BookingService {
                     "Phải đặt trước ít nhất " + minAdvanceMinutes + " phút.");
         }
 
-        String bookingType = request.getBookingType() != null && !request.getBookingType().isBlank()
-                ? request.getBookingType().toUpperCase() : "HOURLY";
+        String bookingType = requestedType != null && !requestedType.isBlank()
+                ? requestedType.toUpperCase() : "HOURLY";
 
         // Booking chi duoc tao khi Manager cua toa da tu cau hinh gia rieng cho
         // loai xe + hinh thuc dat cho nay — khong co fallback ve gia global.
@@ -149,10 +268,10 @@ public class BookingServiceImpl implements BookingService {
 
         LocalDateTime endTime;
         if ("HOURLY".equals(bookingType)) {
-            endTime = request.getBookingEndTime() != null
-                    ? request.getBookingEndTime() : startTime.plusHours(2);
+            endTime = requestedEnd != null
+                    ? requestedEnd : startTime.plusHours(2);
         } else {
-            Integer durationUnits = request.getDurationUnits();
+            Integer durationUnits = units;
             if (durationUnits == null || durationUnits < 1) {
                 throw new AppException(HttpStatus.BAD_REQUEST,
                         "durationUnits phải >= 1 khi bookingType khác HOURLY");
@@ -188,31 +307,7 @@ public class BookingServiceImpl implements BookingService {
             deposit = calculatePrepayFlatRate(vehicle, bookingType, startTime, endTime, buildingIdOf(slot));
         }
 
-        Booking booking = Booking.builder()
-                .userId(currentUserId)
-                .vehicle(vehicle)
-                .slot(slot)
-                .bookingStartTime(startTime)
-                .bookingEndTime(endTime)
-                .bookingType(bookingType)
-                .reservedAt(now)
-                .expiredAt(expiredAt)
-                .depositAmount(deposit)
-                .status(Booking.BookingStatus.PENDING_PAYMENT)
-                .build();
-
-        booking = bookingRepository.save(booking);
-        log.info("Booking #{} tạo bởi user #{}, deposit={}", booking.getId(), currentUserId, deposit);
-
-        String paymentHint = "HOURLY".equals(bookingType)
-                ? "Vui lòng thanh toán cọc để nhận QR."
-                : "Vui lòng thanh toán phí trọn gói để nhận QR.";
-        notificationService.notify(currentUserId,
-                "Đặt chỗ thành công",
-                "Booking #" + booking.getId() + " cho slot " + slot.getSlotCode() + " đã được tạo. " + paymentHint,
-                "info", "BOOKING", booking.getId().intValue());
-
-        return toResponse(booking);
+        return new BookingPlan(vehicle, slot, bookingType, startTime, endTime, expiredAt, deposit);
     }
 
     @Override

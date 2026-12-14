@@ -45,7 +45,11 @@ export default function PaymentResultPage() {
   const message = VNP_RESPONSE_MESSAGES[responseCode] || VNP_RESPONSE_MESSAGES["99"];
   const amountVnd = amount ? (parseInt(amount, 10) / 100).toLocaleString("vi-VN") : null;
   const isParkingFee = String(orderInfo || "").toLowerCase().includes("session");
-  const successPath = isParkingFee ? "/driver/current-session" : "/driver/bookings";
+  // Đặt chỗ từ bản đồ 3D: thanh toán xong quay lại đúng bãi trên bản đồ (customer/webFlow.js ghi khoá này).
+  const [mapReturn] = useState(() => {
+    try { const v = sessionStorage.getItem("pk.returnTo"); sessionStorage.removeItem("pk.returnTo"); return v; } catch { return null; }
+  });
+  const successPath = isParkingFee ? "/driver/current-session" : mapReturn || "/driver/bookings";
   const targetId = useMemo(() => parseTargetId(orderInfo), [orderInfo]);
 
   useEffect(() => {
@@ -212,7 +216,7 @@ export default function PaymentResultPage() {
             onClick={() => navigate(successPath, { replace: true })}
             className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
           >
-            {isParkingFee ? "Về Phiên đỗ xe hiện tại" : "Về Lịch sử đặt chỗ"}
+            {isParkingFee ? "Về Phiên đỗ xe hiện tại" : mapReturn ? "Về bản đồ" : "Về Lịch sử đặt chỗ"}
           </button>
           <button
             onClick={() => navigate("/driver", { replace: true })}

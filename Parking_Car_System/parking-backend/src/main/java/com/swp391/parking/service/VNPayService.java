@@ -24,6 +24,12 @@ public class VNPayService {
 
     private final VNPayConfig config;
 
+    /** Đã có đủ mã merchant + khoá ký chưa (máy dev thường để trống trong .env). */
+    public boolean isConfigured() {
+        return config.getTmnCode() != null && !config.getTmnCode().isBlank()
+                && config.getHashSecret() != null && !config.getHashSecret().isBlank();
+    }
+
     /**
      * Tạo URL thanh toán VNPay.
      * @param paymentId  ID của Payment record trong DB — dùng làm vnp_TxnRef

@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 // Ban do 3D (FRS-30) tai rieng: three.js chi tai khi mo trang nay, khong lam nang trang khac.
 const Map3DPage = lazy(() => import("../map3d/Map3DPage"));
+const AccountPage = lazy(() => import("../account/AccountPage"));
 import PublicLayout from "../layouts/PublicLayout";
 import PublicSlotListPage from "../pages/public/PublicSlotListPage";
 import LoginPage from "../ui/components/LoginPage";
@@ -44,21 +45,11 @@ import ActivityLogPage from "../pages/admin/ActivityLogPage";
 import PortalSettingsPage from "../pages/user/PortalSettingsPage";
 import PaymentResultPage from "../pages/payment/PaymentResultPage";
 
-// Trang landing cong khai la 1 file HTML doc lap (public/landing.html), khong
-// phai component React — dieu huong thang bang browser navigation thay vi
-// React Router de trinh duyet nap dung file tinh, khong qua SPA shell.
-function StaticLandingRedirect() {
-  useEffect(() => {
-    window.location.replace("/landing.html");
-  }, []);
-  return null;
-}
-
 export default function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<StaticLandingRedirect />} />
+        <Route path="/" element={<Suspense fallback={null}><Map3DPage intro /></Suspense>} />
 
         <Route element={<PublicLayout />}>
           <Route path="/parking-info" element={<Navigate to="/public-slots" replace />} />
@@ -74,8 +65,10 @@ export default function AppRoutes() {
         <Route path="/payment/result" element={<PaymentResultPage />} />
 
         <Route element={<ProtectedRoute allowedRoles={["DRIVER"]} />}>
+          <Route path="/account/:tab?" element={<Suspense fallback={null}><AccountPage /></Suspense>} />
           <Route path="/driver" element={<RolePortalLayout portal="driver" />}>
             <Route index element={<DriverDashboard />} />
+            <Route path="map" element={<Navigate to="/map3d?level=lot" replace />} />
             <Route path="vehicles" element={<MyVehiclesPage />} />
             <Route path="find-parking" element={<DriverFindParkingPage />} />
             <Route path="parking-slots" element={<Navigate to="/driver/find-parking" replace />} />

@@ -1,7 +1,8 @@
 import { useMapApi, useMap } from '../core/MapContext';
 import { availability, REGIONS } from '../model/mapModel';
 import { useCity, useProvinces } from '../model/useMapData';
-import { useLive, userInitials } from './hudText';
+import { useLive } from './hudText';
+import AccountMenu from './AccountMenu';
 import { MobileLotSheet } from './LotHud';
 import { BackIcon, CompassButton, ProvinceRow, StatGrid, StatusChip } from './parts';
 
@@ -16,7 +17,6 @@ export function MobileHeader() {
   const country = useProvinces();
   const city = useCity();
   const live = useLive();
-  const initials = userInitials();
   const twin = city.lots.find((l) => l.twin);
   const hcm = country.list.find((p) => p.city);
 
@@ -56,17 +56,15 @@ export function MobileHeader() {
           {note.dot}{note.text}
         </div>
       </div>
-      {initials && (
-        <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'linear-gradient(135deg,#FF9F43,#FF6B4A)', color: '#FFF7ED', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 13 }}>{initials}</div>
-      )}
+      <AccountMenu size={40} />
     </header>
   );
 }
 
 const HINT = {
-  country: 'Vuốt xoay · chạm tỉnh để xem',
-  map: 'Chạm bãi · thu nhỏ hết về toàn quốc',
-  lot: 'Chạm ô · chạm trống để về · thu nhỏ hết ra bản đồ',
+  country: 'Chạm tỉnh để xem',
+  map: 'Chạm bãi để xem chỗ trống',
+  lot: 'Chạm ô xanh để giữ chỗ',
 };
 
 /** Nút trong vùng 3D (la bàn đáy phải, gợi ý thao tác đáy trái). */

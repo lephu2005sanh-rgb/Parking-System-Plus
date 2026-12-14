@@ -17,6 +17,7 @@ const CONFIG = {
     // top-level, phần còn lại gom vào 1 dropdown "Thêm" duy nhất — khác
     // kiểu "nhiều nhóm dropdown" mà staff/manager/admin vẫn dùng bên dưới.
     topLinks: [
+      { id: "map", label: "Bản đồ 3D" },
       { id: "find-parking", label: "Tìm chỗ đỗ" },
       { id: "booking", label: "Đặt chỗ" },
       { id: "session-history", label: "Lịch sử" },

@@ -88,7 +88,9 @@ public class AuthService {
         userRepository.save(user);
         emailService.sendVerificationOtp(user.getEmail(), user.getUsername(), otp);
 
-        return buildAuthResponse(user, null);
+        AuthResponse response = buildAuthResponse(user, null);
+        if (emailService.isDevOtpMode()) response.setDevOtp(otp);
+        return response;
     }
 
     @Transactional

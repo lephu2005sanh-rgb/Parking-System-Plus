@@ -8,7 +8,7 @@ import './ui/map3d.css';
 import MapCanvas from './core/MapCanvas';
 import { createMapStore } from './core/mapStore';
 import { MapStoreContext, useMap, useMapApi } from './core/MapContext';
-import { deviceFor } from './core/presets';
+import { deviceFor, preset } from './core/presets';
 import { startLiveData } from './data/liveData';
 import provinces from './data/provinces.json';
 import city from './data/city-hcm.json';
@@ -18,6 +18,8 @@ import { CountryPills, CountryScene } from './levels/CountryLevel';
 import { LotPills, LotScene, LotZoneChips } from './levels/LotLevel';
 import { MobileHeader, MobileInSection, MobileSheet } from './ui/MobileHud';
 import WebHud from './ui/WebHud';
+import IntroHud from './ui/IntroHud';
+import { getBookingFlow } from '../customer/webFlow';
 
 // Bản đồ 3 cấp Toàn quốc → TP.HCM → Bãi FPT HCM (FR-30), dựng bằng React Three Fiber theo mockup đã duyệt.
 // Giai đoạn 3: nền vector + khối + nhãn + panel cho cấp Toàn quốc và TP.HCM, số liệu trực tiếp.
@@ -72,18 +74,27 @@ function useFontsReady() {
   return ready;
 }
 
-function Layout() {
+/** Intro: khung 3D né thẻ chữ (app: thẻ ở đáy → 3D chiếm nửa trên) để bãi xoay luôn lộ rõ. */
+function canvasStyle(intro, mobile) {
+  if (intro) return mobile ? { position: 'absolute', top: 70, left: 0, right: 0, height: '52%' } : { position: 'absolute', inset: 0 };
+  return mobile ? { height: 'clamp(300px, 51vh, 430px)', flexShrink: 0 } : { position: 'absolute', inset: 0 };
+}
+
+function Layout({ intro, onStart }) {
   const store = useMapApi();
   const mobile = useMap((s) => s.device) === 'mobile';
   const fontsReady = useFontsReady();
+  // Màn intro: chạm vào bãi cũng là "bắt đầu" (cú chạm đó vẫn chọn ô như bình thường).
+  const startOnTouch = intro ? (e) => { if (!e.target.closest('.pk-intro header, .pk-intro-card')) onStart(); } : undefined;
+  const full = intro || !mobile;
   return (
-    <div className="pk-map pk-sky" style={mobile ? { display: 'flex', flexDirection: 'column' } : undefined}>
-      {mobile ? <MobileHeader /> : null}
+    <div className="pk-map pk-sky" onPointerDownCapture={startOnTouch} style={full ? undefined : { display: 'flex', flexDirection: 'column' }}>
+      {mobile && !intro ? <MobileHeader /> : null}
       <MapCanvas
         store={store}
-        style={mobile ? { height: 'clamp(300px, 51vh, 430px)', flexShrink: 0 } : { position: 'absolute', inset: 0 }}
+        style={canvasStyle(intro, mobile)}
         backdrop={<Backdrop mobile={mobile} />}
-        overlay={(
+        overlay={intro ? null : (
           <div className="pk-overlay">
             <Pills />
             {mobile && <MobileInSection />}
@@ -93,14 +104,15 @@ function Layout() {
       >
         {fontsReady && <Scene />}
       </MapCanvas>
-      {mobile ? <MobileSheet /> : <WebHud />}
+      {intro && <IntroHud onStart={onStart} />}
+      {!intro && (mobile ? <MobileSheet /> : <WebHud />)}
     </div>
   );
 }
 
 /** Mở thẳng một cấp (?level=map|lot): dựng sẵn cấp cha để nút ← / thu nhỏ hết vẫn lùi đúng. */
-function initialFromUrl() {
-  const level = new URLSearchParams(window.location.search).get('level');
+function initialFromUrl(forced) {
+  const level = forced || new URLSearchParams(window.location.search).get('level');
   const hcm = provinces.PROV.findIndex((p) => p.city);
   const toCity = { level: 'country', sel: hcm, focus: { x: provinces.PROV[hcm].x, y: provinces.PROV[hcm].y } };
   // Bãi có mô hình 3D luôn đứng đầu danh sách (mapModel.toLots) → chỉ số 0.
@@ -110,16 +122,46 @@ function initialFromUrl() {
   return {};
 }
 
-export default function Map3DPage() {
-  const store = useMemo(() => createMapStore({ device: deviceFor(window.innerWidth), ...initialFromUrl() }), []);
+/**
+ * @param {object} props
+ * @param {boolean} [props.intro] Trang chủ "/": mở thẳng bãi FPT, camera tự xoay + lớp chữ giới thiệu.
+ */
+export default function Map3DPage({ intro: withIntro = false }) {
+  const store = useMemo(
+    () => {
+      const s = createMapStore({ device: deviceFor(window.innerWidth), ...initialFromUrl(withIntro ? 'lot' : null) });
+      // Intro: mở ở góc nhìn rộng, thấp hơn (thấy cả khu xung quanh + khuôn viên); "Bắt đầu" → bay vào bãi.
+      if (withIntro) {
+        const { device, setView } = s.getState();
+        const wide = preset(device, 'lot');
+        setView({ zoom: device === 'mobile' ? wide.zMin : wide.home.zoom * 0.8, tilt: 42 }, true);
+      }
+      return s;
+    },
+    [withIntro],
+  );
+  const [intro, setIntro] = useState(withIntro);
+  const start = () => {
+    if (!intro) return;
+    setIntro(false);
+    store.getState().resetView();
+  };
   useEffect(() => startLiveData(store, { twinMeta: TWIN_META }), [store]);
+  // Chỗ khách đang giữ/đang đỗ: tải khi mở bản đồ và mỗi khi quay lại tab (vd. sau khi thanh toán).
+  useEffect(() => {
+    const flow = getBookingFlow().getState();
+    flow.init();
+    const onShow = () => { if (document.visibilityState === 'visible') flow.refresh(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, []);
   useEffect(() => {
     document.body.classList.add('pk-map-open');
     return () => document.body.classList.remove('pk-map-open');
   }, []);
   return (
     <MapStoreContext.Provider value={store}>
-      <Layout />
+      <Layout intro={intro} onStart={start} />
     </MapStoreContext.Provider>
   );
 }

@@ -19,8 +19,9 @@ export function userInitials() {
   return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : name.slice(0, 2)).toUpperCase();
 }
 
+/** Ghi nguồn bản đồ (bắt buộc theo giấy phép dữ liệu) — một dòng nhỏ, không giải thích kỹ thuật cho khách. */
 export const ATTRIBUTION = {
-  country: 'Bản đồ 34 tỉnh/thành sau sắp xếp 2025, minh họa (ranh giới dựng từ geoBoundaries) · Bãi ở các tỉnh ngoài TP.HCM là bãi mẫu',
-  map: 'Bản đồ minh họa: đường chính và sông © OpenStreetMap · Vị trí bãi theo dữ liệu hệ thống · Số chỗ trống cập nhật trực tiếp',
-  lot: 'Bãi đỗ chữ ∩, ô chéo 60°: thiết kế dự án · Khu xung quanh chỉ mang tính minh họa (dựa trên © OpenStreetMap, Microsoft Building Footprints)',
+  country: 'Bản đồ minh hoạ · geoBoundaries',
+  map: 'Bản đồ minh hoạ · © OpenStreetMap',
+  lot: 'Bản đồ minh hoạ · © OpenStreetMap · Microsoft',
 };

@@ -42,10 +42,10 @@ const LANE_IN = (() => {
 })();
 const LANE = LANE_IN.slice().reverse().map(PX).map((p) => p.map(r1));
 // ---- Đường công cộng (OSM) trong hệ mới
-const WID = { trunk: 12, primary: 9, primary_link: 6, secondary: 8, tertiary: 8, tertiary_link: 6, residential: 7, unclassified: 6 };
-const FILL = { trunk: '#A3ADDA', primary: '#A9B3DC', primary_link: '#B3BCE1', secondary: '#B3BCE1', tertiary: '#B8C0E3', tertiary_link: '#BCC4E5', residential: '#C3CAE8', unclassified: '#C3CAE8' };
-const RANK = { residential: 0, unclassified: 0, tertiary_link: 1, tertiary: 2, primary_link: 3, secondary: 3, primary: 4, trunk: 5 };
-const R = 290, dM = (p) => Math.hypot(p[0] - CX, p[1] - CY) / SC;
+const WID = { service: 4, living_street: 5, trunk: 12, primary: 9, primary_link: 6, secondary: 8, tertiary: 8, tertiary_link: 6, residential: 7, unclassified: 6 };
+const FILL = { service: '#CDD3EF', living_street: '#C8CFEC', trunk: '#A3ADDA', primary: '#A9B3DC', primary_link: '#B3BCE1', secondary: '#B3BCE1', tertiary: '#B8C0E3', tertiary_link: '#BCC4E5', residential: '#C3CAE8', unclassified: '#C3CAE8' };
+const RANK = { service: -1, living_street: -1, residential: 0, unclassified: 0, tertiary_link: 1, tertiary: 2, primary_link: 3, secondary: 3, primary: 4, trunk: 5 };
+const R = 420, dM = (p) => Math.hypot(p[0] - CX, p[1] - CY) / SC;
 const roads = ROADS.map((e) => ({ t: e.tags.highway, name: e.tags.name || '', pts: e.geometry.map((g) => LL(g.lat, g.lon)) }))
   .filter((w) => WID[w.t] && w.pts.some((p) => dM(p) < R * 1.15)).sort((a, b) => RANK[a.t] - RANK[b.t]);
 function hitDown(x, y0) { // giao điểm gần nhất phía dưới (hướng ra Đường D1)
@@ -124,13 +124,30 @@ const centroid = (pts) => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.r
 const inPoly = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const water = [];
 for (const e of WATER) { const t = e.tags || {}; if (!e.geometry) continue; const pts = e.geometry.map((g) => LL(g.lat, g.lon)); if (t.natural === 'water') water.push({ poly: pts, name: t.name }); else if (t.waterway) water.push({ line: pts, name: t.name, w: t.waterway === 'river' ? 16 : 5 }); }
-const areas = [];
+// Khu đất theo OSM (tông màu như bản đồ nền: trường học tím nhạt, công nghiệp xám tím, cây xanh lục nhạt).
+// Bỏ khu chứa tâm khuôn viên (chính là ĐH FPT – mặt bằng bãi đã vẽ riêng) và sân bóng trong khuôn viên.
+const AREA_FILL = (t) => (t.landuse === 'grass' || t.landuse === 'meadow' || t.natural === 'grassland' || t.leisure === 'park') ? '#CDE8C3'
+  : (t.amenity === 'university' || t.amenity === 'college' || t.amenity === 'school') ? '#E9E3F7'
+  : t.landuse === 'industrial' ? '#E3E6F2'
+  : t.landuse === 'construction' ? '#ECE6DA'
+  : (t.amenity === 'fire_station' || t.amenity === 'hospital') ? '#F4E2E6'
+  : t.leisure === 'swimming_pool' ? '#AFD3F2' : null;
+const areaItems = [];
+const areaNames = [];
+const seen = new Set();
 for (const e of AREA.concat(J('fpt.json'))) {
-  const t = e.tags || {}; if (!e.geometry || t['addr:street']) continue;
+  const t = e.tags || {}; if (!e.geometry || seen.has(e.id)) continue;
+  seen.add(e.id);
   const pts = e.geometry.map((g) => LL(g.lat, g.lon)); if (!pts.some((p) => dM(p) < R)) continue;
-  if (t.landuse === 'grass' || t.landuse === 'meadow') areas.push({ p: pstr(pts), fill: '#CDE8C3' });
-  else if (t.leisure === 'pitch') areas.push({ p: pstr(pts), fill: '#B5E2BC', line: '#EEF1FB' });
+  if (inPoly([CX, CY], pts) || pts.every((p) => inPoly(p, CAMPUS))) continue;
+  const c = centroid(pts);
+  if (t.leisure === 'pitch') { if (!inPoly(c, CAMPUS)) areaItems.push({ a: area(pts), p: pstr(pts), fill: '#B5E2BC', line: '#EEF1FB' }); continue; }
+  const fill = AREA_FILL(t); if (!fill) continue;
+  areaItems.push({ a: area(pts), p: pstr(pts), fill });
+  if (t.name && dM(c) < R * 0.9) areaNames.push({ name: t.name, c });
 }
+// khu lớn vẽ trước, khu nhỏ (sân, hồ bơi, bãi cỏ) đè lên
+const areas = areaItems.sort((a, b) => b.a - a.a);
 const named = OSMB.filter((e) => e.tags.name).map((e) => ({ name: e.tags.name, c: centroid(e.geometry.map((g) => LL(g.lat, g.lon))) }));
 const PAL = [['237,233,254', '204,197,240', '186,178,232'], ['255,232,220', '242,200,180', '232,182,158'], ['221,243,234', '186,226,210', '163,212,192'], ['220,235,255', '186,210,244', '164,193,236']];
 const blds = []; let k = 0;
@@ -143,6 +160,21 @@ for (const ring of MSB) {
   const n = named.find((o) => inPoly(o.c, pts));
   blds.push({ pts, c, h: r(hm * SC), alpha, pal: PAL[k++ % PAL.length], name: n ? n.name : '' });
 }
+// Bổ sung khối nhà OSM mà dữ liệu Microsoft chưa có (không trùng khối nào, không nằm trong khuôn viên).
+for (const e of OSMB) {
+  const pts = e.geometry.map((g) => LL(g.lat, g.lon)); if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
+  if (pts.length < 3) continue;
+  const c = centroid(pts), d = dM(c); if (d > R) continue;
+  if (pts.some((p) => inPoly(p, CAMPUS))) continue;
+  if (blds.some((b) => inPoly(c, b.pts) || inPoly(b.c, pts))) continue;
+  const lv = Number(e.tags['building:levels']);
+  const am2 = area(pts) / (SC * SC), hm = lv ? lv * 3.5 : am2 < 300 ? 7 : am2 < 1500 ? 11 : am2 < 5000 ? 16 : 20;
+  const alpha = d < 140 ? 1 : Math.max(0, 1 - (d - 140) / (R - 140)); if (alpha < 0.08) continue;
+  blds.push({ pts, c, h: r(hm * SC), alpha, pal: PAL[k++ % PAL.length], name: e.tags.name || '' });
+}
+// Tên khu (trường, khu công nghiệp…) như nhãn địa điểm trên bản đồ; bỏ tên trùng với tên toà nhà.
+const placeLabels = [];
+for (const a of areaNames) if (!placeLabels.some((l) => l.name === a.name) && !blds.some((b) => b.name === a.name)) placeLabels.push(a);
 const lab = {};
 for (const w of roads) if (w.name && !/Ngã Tư/.test(w.name)) for (let i = 0; i < w.pts.length - 1; i++) {
   const a = w.pts[i], b = w.pts[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -155,7 +187,7 @@ const ring = roads.filter((w) => /Ngã Tư/.test(w.name)).flatMap((w) => w.pts);
 if (ring.length) { const c = centroid(ring); if (dM(c) < R * 0.9) lab.ring = { x: r(c[0]), y: r(c[1]), a: 0, text: 'VÒNG XOAY' }; }
 for (const w of water) { const pts = (w.poly || w.line).filter((p) => dM(p) < R * 0.85); if (w.name && pts.length > 2 && !lab['w' + w.name]) { const c = pts[r(pts.length / 2)]; lab['w' + w.name] = { x: r(c[0]), y: r(c[1]), a: 0, text: w.name.toUpperCase(), water: true }; } }
 // ---- SVG mặt đất bối cảnh
-const HALF = 3100, K = 3, VB = [CX - HALF, CY - HALF, HALF * 2];
+const HALF = 4400, K = 3, VB = [CX - HALF, CY - HALF, HALF * 2];
 const g = [];
 g.push('<svg width="' + r(VB[2] / K) + '" height="' + r(VB[2] / K) + '" viewBox="' + VB.join(' ') + ' ' + VB[2] + '" style="position: absolute; left: ' + VB[0] + 'px; top: ' + VB[1] + 'px; transform-origin: 0 0; transform: scale(' + K + ')">');
 g.push('<defs><radialGradient id="pkFade" cx="' + CX + '" cy="' + CY + '" r="' + R * SC + '" gradientUnits="userSpaceOnUse"><stop offset="0.45" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#000000"></stop></radialGradient><mask id="pkMask"><rect x="' + VB[0] + '" y="' + VB[1] + '" width="' + VB[2] + '" height="' + VB[2] + '" fill="url(#pkFade)"></rect></mask></defs><g mask="url(#pkMask)">');
@@ -183,8 +215,9 @@ for (const b of blds) {
   });
   const xs = b.pts.map((p) => p[0]), ys = b.pts.map((p) => p[1]), mx = Math.min(...xs), my = Math.min(...ys), w = r(Math.max(...xs) - mx), l = r(Math.max(...ys) - my);
   ctx.push('        <div style="position: absolute; left: ' + r(mx) + 'px; top: ' + r(my) + 'px; width: ' + w + 'px; height: ' + l + 'px; transform: translateZ(' + b.h + 'px)"><svg width="' + w + '" height="' + l + '" viewBox="0 0 ' + w + ' ' + l + '" style="position: absolute; inset: 0; overflow: visible"><polygon points="' + b.pts.map((p) => r(p[0] - mx) + ',' + r(p[1] - my)).join(' ') + '" fill="rgba(' + b.pal[0] + ',' + al + ')" stroke="rgba(238,242,255,' + al + ')" stroke-width="5" stroke-linejoin="round"></polygon></svg></div>');
-  if (b.name) ctx.push('        <div style="position: absolute; left: ' + r(b.c[0]) + 'px; top: ' + r(b.c[1]) + 'px; width: 0; height: 0; transform: translateZ(' + (b.h + 20) + 'px) {{bb}}"><div style="position: absolute; left: 0; bottom: 0; transform: translateX(-50%); padding: 5px 11px; border-radius: 999px; background: rgba(238,242,255,.92); color: #4B5583; font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 14px rgba(31,42,85,.15)">' + b.name + '</div></div>');
+  if (b.name && b.alpha > 0.3) ctx.push('        <div style="position: absolute; left: ' + r(b.c[0]) + 'px; top: ' + r(b.c[1]) + 'px; width: 0; height: 0; transform: translateZ(' + (b.h + 20) + 'px) {{bb}}"><div style="position: absolute; left: 0; bottom: 0; transform: translateX(-50%); padding: 5px 11px; border-radius: 999px; background: rgba(238,242,255,.92); color: #4B5583; font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 14px rgba(31,42,85,.15)">' + b.name + '</div></div>');
 }
+for (const l of placeLabels) ctx.push('        <div style="position: absolute; left: ' + r(l.c[0]) + 'px; top: ' + r(l.c[1]) + 'px; width: 0; height: 0; transform: translateZ(30px) {{bb}}"><div style="position: absolute; left: 0; bottom: 0; transform: translateX(-50%); padding: 5px 11px; border-radius: 999px; background: rgba(238,242,255,.92); color: #4B5583; font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 14px rgba(31,42,85,.15)">' + l.name + '</div></div>');
 ctx.push('      </div>');
 ctx.push('      </sc-if>');
 // ---- Lớp bãi xe (luôn hiện)

@@ -84,6 +84,11 @@ public class VNPayController {
                     "Booking này không yêu cầu cọc (depositAmount = 0). Xác nhận miễn phí.");
         }
 
+        if (!vnPayService.isConfigured()) {
+            throw new AppException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Cổng thanh toán VNPay chưa được cấu hình trên máy chủ này.");
+        }
+
         // Extend expiredAt 30 min to give user time to complete VNPay payment
         booking.setExpiredAt(LocalDateTime.now().plusMinutes(30));
         bookingRepository.save(booking);

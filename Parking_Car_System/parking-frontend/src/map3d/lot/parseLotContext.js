@@ -3,6 +3,7 @@
 // - walls: mỗi <div rotateZ(a) rotateX(90deg)> là một bức tường đứng: từ (left, top) dài `width` theo góc a,
 //   cao `height`, màu rgba (độ mờ đã tính sẵn theo khoảng cách như mockup).
 // - roofs: mỗi <div translateZ(h)> chứa <polygon> là mái ở độ cao h (toạ độ cục bộ + left/top).
+// - labels: nhãn địa điểm (tên toà nhà / trường / khu) – <div translateZ(h) {{bb}}> chứa chữ, như nhãn trên bản đồ.
 
 const NUM = '(-?[\\d.]+)';
 
@@ -27,6 +28,9 @@ export function parseLotContext(html) {
 
   const walls = [];
   const roofs = [];
+  const labels = [];
+  const labelRe = /<div style="position: absolute; left: (-?[\d.]+)px; top: (-?[\d.]+)px; width: 0; height: 0; transform: translateZ\((-?[\d.]+)px\) \{\{bb\}\}"><div[^>]*>([^<]+)<\/div><\/div>/g;
+  for (const m of html.matchAll(labelRe)) labels.push({ x: Number(m[1]), y: Number(m[2]), z: Number(m[3]), name: m[4] });
   const divRe = /<div style="([^"]*)">(?:([\s\S]*?)<\/div>)?/g;
   for (const m of rest.matchAll(divRe)) {
     const style = m[1];
@@ -54,5 +58,5 @@ export function parseLotContext(html) {
   }
   /** Cả khối nằm ở translateZ(-6px) dưới mặt bằng bãi. */
   const base = Number(html.match(new RegExp(`translateZ\\(${NUM}px\\);\\s*transform-style`))?.[1] ?? 0);
-  return { svg, walls, roofs, base };
+  return { svg, walls, roofs, labels, base };
 }

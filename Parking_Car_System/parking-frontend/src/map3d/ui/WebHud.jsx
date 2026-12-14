@@ -1,10 +1,11 @@
 import { useMapApi, useMap } from '../core/MapContext';
 import { availability, REGIONS } from '../model/mapModel';
 import { useCity, useProvinces } from '../model/useMapData';
-import { ATTRIBUTION, useLive, userInitials } from './hudText';
+import { ATTRIBUTION, useLive } from './hudText';
+import AccountMenu from './AccountMenu';
 import { useLotToast } from '../lot/useLotToast';
 import { WebLotCard, WebLotPanel } from './LotHud';
-import { CompassButton, Legend, PinIcon, ProvinceRow, StatGrid, StatusChip } from './parts';
+import { CompassButton, Legend, ProvinceRow, StatGrid, StatusChip } from './parts';
 
 // Bản web – bố cục lấy nguyên từ mockup Main.dc.html: header nổi, panel trái 286 px, thẻ phải 320 px,
 // chú giải đáy giữa, la bàn + zoom đáy phải, ghi chú nguồn đáy trái. Các khối là anh em của vùng 3D
@@ -16,7 +17,6 @@ const cardShadow = '0 24px 60px rgba(79,70,229,.20)';
 function Header({ level }) {
   const store = useMapApi();
   const live = useLive();
-  const initials = userInitials();
   const goTo = (lv) => store.getState().goTo(lv);
   return (
     <header style={{ position: 'absolute', top: 20, left: 24, right: 24, display: 'flex', alignItems: 'center', gap: 14, pointerEvents: 'none' }}>
@@ -41,9 +41,7 @@ function Header({ level }) {
           <span style={{ width: 9, height: 9, borderRadius: '50%', background: live.dot, boxShadow: `0 0 0 4px ${live.ring}` }} />
           {live.text}
         </div>
-        {initials && (
-          <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(135deg,#FF9F43,#FF6B4A)', color: '#FFF7ED', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 14 }}>{initials}</div>
-        )}
+        <AccountMenu size={44} />
       </div>
     </header>
   );
@@ -245,9 +243,8 @@ export default function WebHud() {
       {level === 'map' && <CityCard sel={sel} />}
       {level === 'lot' && <WebLotPanel />}
       {level === 'lot' && <WebLotCard />}
-      <div className="pk-glass" style={{ position: 'absolute', left: 24, bottom: 24, width: 236, padding: '10px 14px', borderRadius: 18, fontSize: 11.5, lineHeight: 1.45, color: '#4B5583', boxShadow: '0 10px 24px rgba(79,70,229,.12)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, color: '#1F2A55' }}><PinIcon />Khu vực xung quanh</div>
-        <div>{ATTRIBUTION[level]}</div>
+      <div style={{ position: 'absolute', left: 26, bottom: 30, fontSize: 11, fontWeight: 600, color: 'rgba(75,85,131,.75)' }}>
+        {ATTRIBUTION[level]}
       </div>
       <ZoomControls />
       <div className="pk-glass" style={{ position: 'absolute', left: '50%', bottom: 24, transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 16, padding: '12px 20px', borderRadius: 999, boxShadow: '0 12px 30px rgba(79,70,229,.15)', whiteSpace: 'nowrap', fontSize: 12.5, fontWeight: 600 }}>

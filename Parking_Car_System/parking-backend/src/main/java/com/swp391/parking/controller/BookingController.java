@@ -42,6 +42,16 @@ public class BookingController {
                 bookingService.createBooking(getCurrentUserId(ud), request)));
     }
 
+    @PostMapping("/quote")
+    @PreAuthorize("hasRole('DRIVER')")
+    @Operation(summary = "Báo giá trước khi giữ chỗ",
+            description = "Kiểm tra điều kiện + trả về số tiền trả ngay, giờ bắt đầu/kết thúc, các hình thức đặt bãi có. Không lưu gì.")
+    public ResponseEntity<ApiResponse<com.swp391.parking.dto.response.BookingQuoteResponse>> quote(
+            @AuthenticationPrincipal UserDetails ud,
+            @Valid @RequestBody com.swp391.parking.dto.request.BookingQuoteRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(bookingService.quoteBooking(getCurrentUserId(ud), request)));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('DRIVER','STAFF','MANAGER','ADMIN')")
     @Operation(summary = "Xem chi tiết booking")

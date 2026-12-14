@@ -2,9 +2,11 @@ import { useCallback } from 'react';
 import { useMapApi, useMap } from '../core/MapContext';
 import Billboard from '../markers/Billboard';
 import LotGround from '../lot/LotGround';
+import LotScenery from '../lot/LotScenery';
 import { GATE_POLE, GATES, LOBBY, LOBBY_POLE } from '../lot/lotLayout';
 import LotRoute, { PIN_TOP } from '../lot/LotRoute';
 import SlotField from '../lot/SlotField';
+import { useLotContext, useShowContext } from '../lot/useLotContext';
 import { TWIN_SLOTS, useLotStats, useSelectedSlot, useSlotStates } from '../lot/useLotData';
 
 // Cấp bãi FPT HCM (FRS-20, FRS-30 mục 5–7): mặt bằng + khu xung quanh, 134 ô với trạng thái trực tiếp,
@@ -21,6 +23,7 @@ export function LotScene() {
   return (
     <>
       <LotGround />
+      <LotScenery />
       <SlotField slots={TWIN_SLOTS} states={states} onPick={onPick} />
       {picked && <LotRoute route={picked.route} pin={[picked.slot.cx, picked.slot.cy]} />}
     </>
@@ -38,10 +41,25 @@ function GatePill({ x, y, ink, bg, dot, arrow, text }) {
   );
 }
 
+/** Tên địa điểm xung quanh (OSM) như nhãn trên bản đồ – chỉ hiện cùng khu xung quanh. */
+function PlaceLabels() {
+  const ctx = useLotContext();
+  const show = useShowContext();
+  if (!ctx || !show) return null;
+  return ctx.labels.map((l) => (
+    <Billboard key={l.name} x={l.x} y={l.y} z={l.z}>
+      <div className="pk-pill" style={{ padding: '4px 10px', border: 'none', background: 'rgba(238,242,255,.9)', color: '#4B5583', fontSize: 12, boxShadow: '0 6px 14px rgba(31,42,85,.14)', cursor: 'default' }}>
+        {l.name.replace(/\s*\(.*\)\s*$/, '')}
+      </div>
+    </Billboard>
+  ));
+}
+
 export function LotPills() {
   const picked = useSelectedSlot();
   return (
     <>
+      <PlaceLabels />
       <GatePill x={GATES[0].pole[0]} y={GATES[0].pole[1]} bg="#FF6B4A" ink="#FFF7ED" dot="#C2410C" arrow="↑" text="Cổng 1 · Vào" />
       <GatePill x={GATES[1].pole[0]} y={GATES[1].pole[1]} bg="#EEF2FF" ink="#1F2A55" dot="#6366F1" arrow="↓" text="Cổng 2 · Ra" />
       <Billboard x={LOBBY.x} y={LOBBY.y} z={LOBBY_POLE}>
@@ -53,7 +71,7 @@ export function LotPills() {
         <Billboard x={picked.slot.cx} y={picked.slot.cy} z={PIN_TOP}>
           <div className="pk-pin">
             <div style={{ fontSize: 15, fontWeight: 800 }}>{picked.info.code}</div>
-            <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.92 }}>≈ {picked.route.distM} m · {picked.info.side}</div>
+            <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.92 }}>Cách cổng {picked.route.distM} m</div>
           </div>
         </Billboard>
       )}

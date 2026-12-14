@@ -80,15 +80,6 @@ export function BackIcon() {
   );
 }
 
-export function PinIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7z" fill="#FF6B4A" />
-      <circle cx="12" cy="9" r="2.6" fill="#FFF7ED" />
-    </svg>
-  );
-}
-
 const dot = (bg, radius = '50%') => <span style={{ width: 12, height: 12, borderRadius: radius, background: bg }} />;
 
 /** Chú giải đáy giữa (bản web) theo cấp. */
@@ -103,10 +94,10 @@ export function Legend({ level }) {
     </>
   );
   if (level === 'country') {
-    return <>{avail}{item(dot('#FF6B4A', 4), 'Có bản đồ chi tiết')}{sep}<span style={{ color: '#4B5583' }}>Kéo xoay · Shift + kéo dời · chạm tỉnh để xem chi tiết</span></>;
+    return <>{avail}{item(dot('#FF6B4A', 4), 'Có bản đồ chi tiết')}{sep}<span style={{ color: '#4B5583' }}>Kéo để xoay · chạm tỉnh để xem</span></>;
   }
   if (level === 'map') {
-    return <>{avail}{sep}<span style={{ color: '#4B5583' }}>Chạm bãi để xem · chạm chỗ trống để bỏ chọn · thu nhỏ hết để về toàn quốc</span></>;
+    return <>{avail}{sep}<span style={{ color: '#4B5583' }}>Chạm vào bãi để xem chỗ trống</span></>;
   }
   const slot = (style, inner) => <span style={{ width: 18, height: 12, borderRadius: 3, boxSizing: 'border-box', display: 'grid', placeItems: 'center', ...style }}>{inner}</span>;
   return (
@@ -123,7 +114,7 @@ export function Legend({ level }) {
         Sạc EV
       </span>
       {sep}
-      <span style={{ color: '#4B5583' }}>Chạm ô để chọn · chạm chỗ trống để về toàn khu · thu nhỏ hết để về TP.HCM</span>
+      <span style={{ color: '#4B5583' }}>Chạm ô xanh để giữ chỗ</span>
     </>
   );
 }

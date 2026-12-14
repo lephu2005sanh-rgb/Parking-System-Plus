@@ -36,6 +36,15 @@ public class EmailService {
     @Value("${spring.mail.username:}")
     private String mailUsername;
 
+    /** Dev (docker-compose): chưa có SMTP thì không chặn đăng ký, trả OTP trong phản hồi để test. Không bật ở production. */
+    @Value("${app.dev.expose-otp:false}")
+    private boolean exposeOtp;
+
+    /** true = không gửi được mail thật và đang cho phép trả OTP ra (chỉ dev). */
+    public boolean isDevOtpMode() {
+        return exposeOtp && !StringUtils.hasText(mailUsername);
+    }
+
     @Value("${app.frontend-base-url:http://localhost:5173}")
     private String frontendBaseUrl;
 
@@ -72,6 +81,7 @@ public class EmailService {
     public void sendVerificationOtp(String to, String username, String otp) {
         if (!StringUtils.hasText(mailUsername)) {
             log.warn("Email is not configured. Verification OTP for {} ({}) is {}", username, to, otp);
+            if (exposeOtp) return;
             throw new AppException(
                     HttpStatus.SERVICE_UNAVAILABLE,
                     "Chưa cấu hình email SMTP nên không gửi được OTP");
