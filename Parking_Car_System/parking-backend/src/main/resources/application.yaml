@@ -73,6 +73,8 @@ jwt:
 
 google:
   client-id: ${GOOGLE_CLIENT_ID:1035279450306-nv8sjrtdev50chrsmrsetmin25o516he.apps.googleusercontent.com}
+  # Bật tính năng tự thêm lịch vào Google Calendar của khách; để trống thì chỉ gửi file lịch qua email.
+  client-secret: ${GOOGLE_CLIENT_SECRET:}
 
 openai:
   # "ollama" runs locally and needs no API key. Set CHAT_PROVIDER=openai to use OpenAI again.

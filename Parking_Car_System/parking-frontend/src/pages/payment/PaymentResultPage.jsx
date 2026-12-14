@@ -204,7 +204,7 @@ export default function PaymentResultPage() {
 
         {isSuccess && !isParkingFee && backendReady && (
           <p className="text-sm text-muted-foreground">
-            Mã QR và lịch hẹn đã gửi vào email của bạn. Gmail/Outlook sẽ tự thêm vào lịch và nhắc trước 30 phút.
+            Mã QR có trong mục Chuyến đi; email và lịch hẹn được gửi theo Cài đặt thông báo của bạn.
           </p>
         )}
 

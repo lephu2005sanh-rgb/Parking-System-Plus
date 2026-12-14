@@ -15,6 +15,7 @@ import Vehicles from './sections/Vehicles';
 import Notifications from './sections/Notifications';
 import Support from './sections/Support';
 import Profile from './sections/Profile';
+import Settings from './sections/Settings';
 
 // Trang Tài khoản của khách (một trang, sidebar dọc trái – nội dung phải) thay cho ~8 trang /driver/* cũ.
 // Đặt chỗ vẫn diễn ra trên bản đồ 3D; trang này để xem lại, quản lý và xử lý sự cố.
@@ -27,6 +28,7 @@ const SECTIONS = [
   { id: 'notifications', label: 'Thông báo', icon: 'bell', el: Notifications },
   { id: 'support', label: 'Hỗ trợ', icon: 'help', el: Support },
   { id: 'profile', label: 'Hồ sơ & bảo mật', icon: 'user', el: Profile },
+  { id: 'settings', label: 'Cài đặt', icon: 'gear', el: Settings },
 ];
 
 function initials(me) {

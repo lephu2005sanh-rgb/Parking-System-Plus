@@ -46,6 +46,12 @@ export function createCustomerApi(http) {
     myPayments: () => http.get('/payments/my').then((r) => unwrap(r, []) || []),
     me: () => http.get('/users/me').then((r) => unwrap(r, {})),
     updateMe: (body) => http.put('/users/me', body).then((r) => unwrap(r, {})),
+    /** Cài đặt thông báo: { emailBooking, emailReceipt, calendarInvite, reminderMinutes }. */
+    notificationSettings: () => http.get('/users/me/notification-settings').then((r) => unwrap(r, {})),
+    saveNotificationSettings: (body) => http.put('/users/me/notification-settings', body).then((r) => unwrap(r, {})),
+    googleCalendar: () => http.get('/users/me/google-calendar').then((r) => unwrap(r, {})),
+    connectGoogleCalendar: (code) => http.post('/users/me/google-calendar', { code }).then((r) => unwrap(r, {})),
+    disconnectGoogleCalendar: () => http.delete('/users/me/google-calendar').then((r) => unwrap(r, {})),
     changePassword: (body) => http.put('/users/me/password', body).then((r) => unwrap(r)),
     removeVehicle: (id) => http.delete(`/vehicles/${id}`).then((r) => unwrap(r)),
     myRequests: () => http.get('/requests/my').then((r) => unwrap(r, []) || []),

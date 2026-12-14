@@ -107,6 +107,13 @@
 			<version>2.3.0</version>
 		</dependency>
 
+		<!-- Tự tạo ảnh QR trong email, không gửi mã QR của khách ra dịch vụ ngoài -->
+		<dependency>
+			<groupId>com.google.zxing</groupId>
+			<artifactId>core</artifactId>
+			<version>3.5.3</version>
+		</dependency>
+
 		<!-- Test -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

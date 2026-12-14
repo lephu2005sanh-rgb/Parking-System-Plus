@@ -2,6 +2,7 @@ import { customerApi as api } from '../../customer/webFlow';
 import { when } from '../../customer/format';
 import { useAccount } from '../useAccountData';
 import { Empty, Head, LoadError, Skeleton } from '../ui';
+import { Link } from 'react-router-dom';
 
 export default function Notifications() {
   const { notifications, loading, errors, reload, setData } = useAccount();
@@ -21,6 +22,7 @@ export default function Notifications() {
     <>
       <Head eyebrow="Hộp thư" title="Thông báo" sub={unread ? `${unread} thông báo chưa đọc` : 'Bạn đã xem hết thông báo.'}>
         {unread > 0 && <button type="button" className="ac-btn ghost sm" onClick={readAll}>Đánh dấu đã đọc tất cả</button>}
+        <Link className="ac-btn ghost sm" to="/account/settings">Cài đặt thông báo</Link>
       </Head>
       <LoadError error={errors.notifications} onRetry={() => reload(['notifications'])} />
       <section className="ac-card ac-fill">

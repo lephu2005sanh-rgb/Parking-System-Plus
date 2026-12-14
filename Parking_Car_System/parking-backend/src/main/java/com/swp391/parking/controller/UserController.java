@@ -4,12 +4,15 @@ import com.swp391.parking.dto.request.ChangePasswordRequest;
 import com.swp391.parking.dto.request.ChangeUserRoleRequest;
 import com.swp391.parking.dto.request.ChangeUserStatusRequest;
 import com.swp391.parking.dto.request.CreateStaffRequest;
+import com.swp391.parking.dto.request.NotificationSettingsRequest;
 import com.swp391.parking.dto.request.UpdateProfileRequest;
 import com.swp391.parking.dto.response.ApiResponse;
+import com.swp391.parking.dto.response.NotificationSettingsResponse;
 import com.swp391.parking.dto.response.UserProfileResponse;
 import com.swp391.parking.dto.response.UserSummaryResponse;
 import com.swp391.parking.exception.AppException;
 import com.swp391.parking.repository.UserRepository;
+import com.swp391.parking.service.NotificationSettingService;
 import com.swp391.parking.service.UserAdminService;
 import com.swp391.parking.service.UserProfileService;
 import com.swp391.parking.service.UserQueryService;
@@ -43,6 +46,7 @@ public class UserController {
     private final UserAdminService userAdminService;
     private final UserProfileService userProfileService;
     private final UserRepository userRepository;
+    private final NotificationSettingService notificationSettingService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
@@ -167,6 +171,22 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(
                 "Cập nhật thông tin thành công",
                 userProfileService.updateMyProfile(authentication.getName(), request)));
+    }
+
+    /** Cài đặt thông báo của chính mình (email xác nhận, biên lai, tự thêm lịch, nhắc trước). */
+    @GetMapping("/me/notification-settings")
+    public ResponseEntity<ApiResponse<NotificationSettingsResponse>> getMyNotificationSettings(Authentication authentication) {
+        return ResponseEntity.ok(ApiResponse.success(
+                NotificationSettingsResponse.of(notificationSettingService.getMine(authentication.getName()))));
+    }
+
+    @PutMapping("/me/notification-settings")
+    public ResponseEntity<ApiResponse<NotificationSettingsResponse>> updateMyNotificationSettings(
+            Authentication authentication,
+            @Valid @RequestBody NotificationSettingsRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Đã lưu cài đặt thông báo",
+                NotificationSettingsResponse.of(notificationSettingService.updateMine(authentication.getName(), request))));
     }
 
     @PostMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -43,6 +43,7 @@ public class VehicleServiceImpl implements VehicleService {
     private final BookingRepository bookingRepo;
     private final ParkingSlotRepository parkingSlotRepo;
     private final ParkingSessionRepository sessionRepo;
+    private final BookingCalendarSync bookingCalendarSync;
 
     @Value("${vehicle.upload-dir:uploads/vehicles}")
     private String uploadDir;
@@ -143,6 +144,9 @@ public class VehicleServiceImpl implements VehicleService {
                         Booking.BookingStatus.CONFIRMED
                 )
         ).ifPresent(booking -> {
+            if (booking.getStatus() == Booking.BookingStatus.CONFIRMED) {
+                bookingCalendarSync.removeCancelledBooking(booking);
+            }
             booking.setStatus(Booking.BookingStatus.CANCELLED);
             ParkingSlot slot = booking.getSlot();
             if (slot != null && slot.getStatus() == ParkingSlot.Status.RESERVED) {

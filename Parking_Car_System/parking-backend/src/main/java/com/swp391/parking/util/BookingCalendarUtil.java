@@ -3,7 +3,6 @@ package com.swp391.parking.util;
 import com.swp391.parking.entity.Booking;
 import com.swp391.parking.entity.ParkingBuilding;
 
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -12,7 +11,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * Lịch hẹn gửi xe cho khách: file .ics (đính kèm email, mở được bằng Google/Outlook/Apple Calendar)
- * và link "Thêm vào Google Calendar". Có nhắc trước 30 phút (FRS-07).
+ * hoặc lời mời lịch (iMIP) để Gmail/Outlook tự thêm vào lịch. Nhắc trước theo cài đặt của khách (FRS-07).
  * Giờ booking lưu theo giờ Việt Nam (DATETIME không mang múi giờ) nên đổi sang UTC khi ghi ra lịch.
  */
 public final class BookingCalendarUtil {
@@ -51,7 +50,12 @@ public final class BookingCalendarUtil {
 
     /** File iCalendar (RFC 5545) một sự kiện, có nhắc trước {@link #REMINDER_MINUTES} phút. */
     public static String toIcs(Event e, LocalDateTime now) {
-        return build(e, now, null, null, null);
+        return toIcs(e, now, REMINDER_MINUTES);
+    }
+
+    /** File lịch thường (METHOD:PUBLISH, không người tham dự): mở là lưu, không có câu hỏi tham gia. */
+    public static String toIcs(Event e, LocalDateTime now, int reminderMinutes) {
+        return build(e, now, null, null, null, reminderMinutes);
     }
 
     /**
@@ -59,12 +63,12 @@ public final class BookingCalendarUtil {
      * khi nhận mail, khách không phải bấm gì. Khách đã thanh toán nên ghi sẵn PARTSTAT=ACCEPTED, không hỏi RSVP.
      */
     public static String toInvite(Event e, LocalDateTime now, String organizerEmail,
-                                  String attendeeEmail, String attendeeName) {
-        return build(e, now, organizerEmail, attendeeEmail, attendeeName);
+                                  String attendeeEmail, String attendeeName, int reminderMinutes) {
+        return build(e, now, organizerEmail, attendeeEmail, attendeeName, reminderMinutes);
     }
 
     private static String build(Event e, LocalDateTime now, String organizerEmail,
-                                String attendeeEmail, String attendeeName) {
+                                String attendeeEmail, String attendeeName, int reminderMinutes) {
         boolean invite = organizerEmail != null && attendeeEmail != null;
         StringBuilder sb = new StringBuilder();
         line(sb, "BEGIN:VCALENDAR");
@@ -88,24 +92,16 @@ public final class BookingCalendarUtil {
             line(sb, "ATTENDEE;CN=" + param(attendeeName != null ? attendeeName : attendeeEmail)
                     + ";ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:" + attendeeEmail);
         }
-        line(sb, "BEGIN:VALARM");
-        line(sb, "ACTION:DISPLAY");
-        line(sb, "DESCRIPTION:" + text(e.title()));
-        line(sb, "TRIGGER:-PT" + REMINDER_MINUTES + "M");
-        line(sb, "END:VALARM");
+        if (reminderMinutes > 0) {
+            line(sb, "BEGIN:VALARM");
+            line(sb, "ACTION:DISPLAY");
+            line(sb, "DESCRIPTION:" + text(e.title()));
+            line(sb, "TRIGGER:-PT" + reminderMinutes + "M");
+            line(sb, "END:VALARM");
+        }
         line(sb, "END:VEVENT");
         line(sb, "END:VCALENDAR");
         return sb.toString();
-    }
-
-    /** Link mở Google Calendar với sự kiện điền sẵn (khách bấm Lưu là xong). */
-    public static String googleCalendarUrl(Event e) {
-        return "https://calendar.google.com/calendar/render?action=TEMPLATE"
-                + "&text=" + enc(e.title())
-                + "&dates=" + utc(e.start()) + "/" + utc(e.end())
-                + "&details=" + enc(e.details())
-                + "&location=" + enc(e.location())
-                + "&ctz=" + enc(PARKING_ZONE.getId());
     }
 
     private static ParkingBuilding buildingOf(Booking b) {
@@ -148,10 +144,6 @@ public final class BookingCalendarUtil {
             i += Character.charCount(cp);
         }
         sb.append("\r\n");
-    }
-
-    private static String enc(String s) {
-        return URLEncoder.encode(s == null ? "" : s, StandardCharsets.UTF_8);
     }
 
     private static String join(String sep, String... parts) {

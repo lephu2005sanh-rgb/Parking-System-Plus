@@ -56,12 +56,13 @@ class BookingCalendarUtilTest {
     }
 
     @Test
-    void googleLinkCarriesSameEvent() {
+    void inviteUsesCustomerReminderOrNone() {
         var e = BookingCalendarUtil.eventFor(booking(), null);
-        String url = BookingCalendarUtil.googleCalendarUrl(e);
-        assertThat(url).startsWith("https://calendar.google.com/calendar/render?action=TEMPLATE")
-                .contains("dates=20261220T013000Z/20261220T040000Z")
-                .contains("ctz=Asia%2FHo_Chi_Minh");
+        LocalDateTime now = LocalDateTime.of(2026, 12, 14, 9, 0);
+        String hour = BookingCalendarUtil.toInvite(e, now, "noreply@x.test", "khach@x.test", "A", 60).replace("\r\n ", "");
+        assertThat(hour).contains("METHOD:REQUEST", "TRIGGER:-PT60M", "mailto:khach@x.test");
+        String none = BookingCalendarUtil.toInvite(e, now, "noreply@x.test", "khach@x.test", "A", 0);
+        assertThat(none).doesNotContain("VALARM");
     }
 
     @Test

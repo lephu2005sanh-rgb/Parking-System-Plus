@@ -38,6 +38,7 @@ public class BookingServiceImpl implements BookingService {
     private final NotificationService notificationService;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final BookingCalendarSync bookingCalendarSync;
     private final SystemConfigService systemConfigService;
     private final PricingPolicyRepository pricingPolicyRepository;
     private final FeeCalculatorUtil feeCalculatorUtil;
@@ -368,7 +369,8 @@ public class BookingServiceImpl implements BookingService {
 
         Booking confirmedBooking = booking;
         userRepository.findById(confirmedBooking.getUserId().intValue())
-                .ifPresent(user -> emailService.sendBookingQrEmail(user, confirmedBooking));
+                .ifPresent(user -> emailService.sendBookingQrEmail(user, confirmedBooking,
+                        bookingCalendarSync.addPaidBooking(user, confirmedBooking)));
 
         return toResponse(booking);
     }
@@ -443,10 +445,14 @@ public class BookingServiceImpl implements BookingService {
             parkingSlotRepository.save(slot);
         }
 
+        boolean wasPaid = booking.getStatus() == Booking.BookingStatus.CONFIRMED;
         booking.setStatus(Booking.BookingStatus.CANCELLED);
         Booking savedBooking = bookingRepository.save(booking);
         if (shouldRefundDeposit) {
             markDepositRefunded(savedBooking);
+        }
+        if (wasPaid) {
+            bookingCalendarSync.removeCancelledBooking(savedBooking);
         }
         return toResponse(savedBooking);
     }
@@ -489,7 +495,8 @@ public class BookingServiceImpl implements BookingService {
         // gui email moi o day.
         Booking regeneratedBooking = booking;
         userRepository.findById(regeneratedBooking.getUserId().intValue())
-                .ifPresent(user -> emailService.sendBookingQrEmail(user, regeneratedBooking));
+                .ifPresent(user -> emailService.sendBookingQrEmail(user, regeneratedBooking,
+                        bookingCalendarSync.addPaidBooking(user, regeneratedBooking)));
 
         return toResponse(booking);
     }

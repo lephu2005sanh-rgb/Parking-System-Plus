@@ -57,6 +57,8 @@ services:
       VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost:5173/payment/result}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      # Client Secret của OAuth client Google (cùng client với đăng nhập Google): bật tự thêm lịch vào Google Calendar của khách.
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       CHAT_PROVIDER: ${CHAT_PROVIDER:-ollama}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       CHAT_BASE_URL: ${CHAT_BASE_URL:-http://host.docker.internal:11434}
