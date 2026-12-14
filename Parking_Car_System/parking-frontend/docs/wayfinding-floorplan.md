@@ -11,7 +11,6 @@ các portal Driver và Staff.
 | `src/config/buildingFloorPlans.js` | **Dữ liệu tọa độ tay** (hand-tuned) cho từng tòa nhà thật: hình dạng nhà, tường, làn xe, vị trí cổng, và khung tọa độ `x/y/w/h` của từng zone. Không chứa logic vẽ. |
 | `src/pages/driver/ParkingFloorPlan.jsx` | **Toàn bộ logic vẽ SVG** — dựng lưới slot trong 1 zone, vẽ zone, vẽ line dẫn đường, legend, panel chi tiết, nút zoom... Đây là file bạn đang mở. |
 | `src/pages/driver/parkingFloorPlanUtils.js` | Hàm tiện ích thuần dữ liệu dùng chung (đọc tên/mã zone-slot, xác định slot nào là "của tôi", tô màu theo trạng thái...). Tách riêng khỏi `.jsx` chỉ để Fast Refresh (HMR) hoạt động đúng — không liên quan tới thuật toán vẽ line. |
-| `src/pages/driver/DriverFindParkingPage.jsx` | Nơi **driver xem sơ đồ + line dẫn đường** khi duyệt bãi ("Tìm chỗ đỗ") hoặc xem chỗ mình đã đặt. |
 | `src/pages/staff/GatePage.jsx` | Nơi **staff xem "Bản đồ bãi"** (không có line dẫn đường vì `session={null}`, chỉ xem layout + trạng thái slot). |
 | `src/pages/public/PublicSlotListPage.jsx` | Trang public xem trước layout (chưa đăng nhập), dùng lại y hệt 2 component trên. |
 
@@ -283,7 +282,7 @@ y = 76 + 8 + 0 + 1×101.52 = 185.52
 API (buildings/floors/zones/slots)
         │
         ▼
-DriverFindParkingPage.jsx / GatePage.jsx / PublicSlotListPage.jsx
+GatePage.jsx / PublicSlotListPage.jsx
         │  gọi getFloorPlan(buildingName, floorNumber)
         ▼
 buildingFloorPlans.js  ──(có layout tay?)──► StaticFloorPlanMap (ParkingFloorPlan.jsx)

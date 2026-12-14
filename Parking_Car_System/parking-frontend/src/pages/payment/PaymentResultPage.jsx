@@ -53,7 +53,7 @@ export default function PaymentResultPage() {
   useEffect(() => {
     try { sessionStorage.removeItem("pk.returnTo"); } catch { /* bỏ qua */ }
   }, []);
-  const successPath = mapReturn || (isParkingFee ? "/driver/current-session" : "/driver/bookings");
+  const successPath = mapReturn || "/account/trips";
   const targetId = useMemo(() => parseTargetId(orderInfo), [orderInfo]);
 
   useEffect(() => {
@@ -202,11 +202,17 @@ export default function PaymentResultPage() {
           </div>
         )}
 
+        {isSuccess && !isParkingFee && backendReady && (
+          <p className="text-sm text-muted-foreground">
+            Mã QR và lịch hẹn đã gửi vào email của bạn. Gmail/Outlook sẽ tự thêm vào lịch và nhắc trước 30 phút.
+          </p>
+        )}
+
         {isSuccess ? (
           <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <LoaderCircle size={14} className="animate-spin" />
             {backendReady
-              ? `Chuyển về ${isParkingFee ? "Phiên đỗ xe hiện tại" : "Lịch sử đặt chỗ"} sau ${countdown}s...`
+              ? `Chuyển về ${mapReturn ? "bản đồ" : "Chuyến đi"} sau ${countdown}s...`
               : (syncMessage || "Đang đợi backend xác nhận giao dịch...")}
           </div>
         ) : (
@@ -220,13 +226,13 @@ export default function PaymentResultPage() {
             onClick={() => navigate(successPath, { replace: true })}
             className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
           >
-            {mapReturn ? "Về bản đồ" : isParkingFee ? "Về Phiên đỗ xe hiện tại" : "Về Lịch sử đặt chỗ"}
+            {mapReturn ? "Về bản đồ" : "Về Chuyến đi"}
           </button>
           <button
-            onClick={() => navigate("/driver", { replace: true })}
+            onClick={() => navigate("/account", { replace: true })}
             className="w-full rounded-xl border border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
           >
-            Về trang chủ
+            Về tài khoản
           </button>
         </div>
       </div>

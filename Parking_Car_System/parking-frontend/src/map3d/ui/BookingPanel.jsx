@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useMap, useMapApi } from '../core/MapContext';
 import { TWIN_SLOTS } from '../lot/useLotData';
 import { PAY_METHODS } from '../../customer/bookingFlow';
+import { bookingEvent, downloadIcs, googleCalendarUrl } from '../../customer/calendar';
 import { getBookingFlow, useFlow } from '../../customer/webFlow';
 import { TYPE_LABEL, UNIT_LABEL, countdown, money, parseLocal, when } from '../../customer/format';
 
@@ -68,6 +69,19 @@ function QrGlyph() {
       <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" />
       <path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3" />
     </svg>
+  );
+}
+
+/** Thêm lịch hẹn vào Google Calendar hoặc tải .ics (Outlook, iPhone); lịch nhắc trước 30 phút. */
+function AddToCalendar({ booking }) {
+  const ev = bookingEvent(booking, window.location.origin);
+  if (!ev) return null;
+  return (
+    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', fontSize: 12 }}>
+      <span style={{ fontWeight: 700, color: INK2 }}>Thêm vào lịch:</span>
+      <a href={googleCalendarUrl(ev)} target="_blank" rel="noreferrer" style={{ ...chip(false), padding: '5px 9px', fontSize: 12, textDecoration: 'none' }}>Google Calendar</a>
+      <button type="button" style={{ ...chip(false), padding: '5px 9px', fontSize: 12 }} onClick={() => downloadIcs(ev, `parksmart-booking-${booking.bookingId}.ics`)}>Outlook / iPhone (.ics)</button>
+    </div>
   );
 }
 
@@ -291,6 +305,7 @@ export function ActiveBooking({ mobile = false }) {
             <span style={{ color: INK2 }}>{when(b.bookingStartTime)} → {when(b.bookingEndTime)}</span>
           </div>
         </div>
+        <AddToCalendar booking={b} />
         {err}
         <LinkBtn onClick={() => f.cancel()}>Huỷ giữ chỗ</LinkBtn>
       </div>

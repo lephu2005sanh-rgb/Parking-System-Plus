@@ -4,6 +4,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { customerApi as api, getBookingFlow } from '../../customer/webFlow';
 import { errorText } from '../../customer/customerApi';
 import { TYPE_LABEL, money, when } from '../../customer/format';
+import { bookingEvent, downloadIcs, googleCalendarUrl } from '../../customer/calendar';
 import { PAY_METHOD, PAY_STATUS, PAY_TYPE, TRIP_GROUP, duration, filterTrips, tripTimeline } from '../../customer/account';
 import { useAccount } from '../useAccountData';
 import { Empty, Head, LoadError, Skeleton, Tag } from '../ui';
@@ -31,6 +32,18 @@ export function TripRow({ trip: t }) {
       </span>
       <span className="ac-row-end">{tripAmount(t)}<Tag tone={t.view.tone}>{t.view.label}</Tag></span>
     </button>
+  );
+}
+
+/** Thêm lịch hẹn vào Google Calendar hoặc tải .ics (Outlook, iPhone); lịch nhắc trước 30 phút. */
+function CalendarButtons({ booking }) {
+  const ev = bookingEvent(booking, window.location.origin);
+  if (!ev) return null;
+  return (
+    <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 12 }}>
+      <a className="ac-btn ghost" href={googleCalendarUrl(ev)} target="_blank" rel="noreferrer">Thêm vào Google Calendar</a>
+      <button type="button" className="ac-btn ghost" onClick={() => downloadIcs(ev, `parksmart-booking-${booking.bookingId}.ics`)}>Tải lịch .ics</button>
+    </div>
   );
 }
 
@@ -119,6 +132,7 @@ function TripDetail({ trip: t }) {
               <h2>Mã vào cổng</h2>
               <div className="ac-qr-box" style={{ display: 'inline-block' }}><QRCodeSVG value={b.qrToken} size={160} level="L" /></div>
               <div style={{ fontSize: 13, color: 'var(--ink2)', marginTop: 10 }}>Đến trước <b>{when(b.expiredAt)}</b> · Cổng 1</div>
+              <CalendarButtons booking={b} />
             </section>
           )}
           <section className="ac-card">

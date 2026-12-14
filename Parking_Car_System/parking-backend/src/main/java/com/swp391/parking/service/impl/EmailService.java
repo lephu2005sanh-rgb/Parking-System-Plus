@@ -5,7 +5,14 @@ import com.swp391.parking.entity.ParkingSession;
 import com.swp391.parking.entity.Payment;
 import com.swp391.parking.entity.User;
 import com.swp391.parking.exception.AppException;
+import com.swp391.parking.util.BookingCalendarUtil;
+import jakarta.activation.DataHandler;
+import jakarta.mail.Message;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
+import jakarta.mail.util.ByteArrayDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -114,7 +121,15 @@ public class EmailService {
         }
 
         try {
-            String bookingsUrl = normalizeBaseUrl(frontendBaseUrl) + "/driver/bookings";
+            String bookingsUrl = normalizeBaseUrl(frontendBaseUrl) + "/account/trips";
+            // Lịch hẹn: file .ics đính kèm (Google/Outlook/Apple Calendar mở được) + nút Google Calendar, nhắc trước 30 phút.
+            BookingCalendarUtil.Event event = calendarEvent(booking, bookingsUrl);
+            String calendarButton = event == null ? "" : """
+                    <a href="%s" style="display:inline-block;background:#1a73e8;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600;margin:0 10px 10px 0">Thêm vào Google Calendar</a>
+                    """.formatted(escape(BookingCalendarUtil.googleCalendarUrl(event)));
+            String calendarNote = event == null ? "" : """
+                    <div style="margin-top:6px;font-size:12px;color:#64748b">Lịch hẹn đã được gửi kèm email này: Gmail/Outlook tự thêm vào lịch của bạn và nhắc trước %d phút. Chưa thấy trong lịch? Bấm nút Google Calendar ở trên hoặc mở file <b>parksmart-booking.ics</b> đính kèm.</div>
+                    """.formatted(BookingCalendarUtil.REMINDER_MINUTES);
             String qrToken = booking.getQrToken();
             String qrImageUrl = qrToken != null ? buildQrImageUrl(qrToken) : null;
             String html = """
@@ -143,7 +158,8 @@ public class EmailService {
                             <div style="font-size:12px;word-break:break-all;color:#0f172a">%s</div>
                           </div>
                           <div style="margin-top:22px">
-                            <a href="%s" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600">Mở lịch sử đặt chỗ</a>
+                            %s<a href="%s" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600;margin:0 10px 10px 0">Xem chuyến đi</a>
+                            %s
                           </div>
                         </div>
                       </div>
@@ -158,10 +174,19 @@ public class EmailService {
                     formatMoney(booking.getDepositAmount()),
                     renderQrBlock(qrImageUrl, "Booking QR"),
                     escape(qrToken),
-                    bookingsUrl
+                    calendarButton,
+                    bookingsUrl,
+                    calendarNote
             );
 
-            sendHtmlEmail(user.getEmail(), "ParkSmart - QR vào bãi cho booking #" + booking.getId(), html);
+            String subject = "ParkSmart - QR vào bãi cho booking #" + booking.getId();
+            if (event == null) {
+                sendHtmlEmail(user.getEmail(), subject, html);
+            } else {
+                String invite = BookingCalendarUtil.toInvite(event, LocalDateTime.now(),
+                        mailUsername, user.getEmail(), user.getFullName());
+                sendCalendarInviteEmail(user.getEmail(), subject, html, invite);
+            }
         } catch (Exception ex) {
             log.warn("Failed to send booking QR email for booking #{} to {}", booking.getId(), user.getEmail(), ex);
         }
@@ -173,8 +198,8 @@ public class EmailService {
         }
 
         try {
-            String paymentsUrl = normalizeBaseUrl(frontendBaseUrl) + "/driver/payments";
-            String currentSessionUrl = normalizeBaseUrl(frontendBaseUrl) + "/driver/current-session";
+            String paymentsUrl = normalizeBaseUrl(frontendBaseUrl) + "/account/payments";
+            String currentSessionUrl = normalizeBaseUrl(frontendBaseUrl) + "/account/trips";
             String html = """
                     <div style="font-family:Arial,sans-serif;background:#f6f8fb;padding:24px;color:#111827">
                       <div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden">
@@ -232,7 +257,7 @@ public class EmailService {
                           </div>
                           <div style="margin-top:22px">
                             <a href="%s" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600;margin-right:10px">Xem lịch sử thanh toán</a>
-                            <a href="%s" style="display:inline-block;background:#e2e8f0;color:#0f172a;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600">Mở current session</a>
+                            <a href="%s" style="display:inline-block;background:#e2e8f0;color:#0f172a;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600">Xem chuyến đi</a>
                           </div>
                         </div>
                       </div>
@@ -263,6 +288,19 @@ public class EmailService {
         }
     }
 
+    /** Lịch hẹn là phần thêm: lỗi dựng lịch thì vẫn gửi email QR, chỉ bỏ phần lịch. */
+    private BookingCalendarUtil.Event calendarEvent(Booking booking, String bookingsUrl) {
+        if (booking.getBookingStartTime() == null) {
+            return null;
+        }
+        try {
+            return BookingCalendarUtil.eventFor(booking, bookingsUrl);
+        } catch (RuntimeException ex) {
+            log.warn("Skip calendar invite for booking #{}", booking.getId(), ex);
+            return null;
+        }
+    }
+
     private boolean canSendBusinessEmail(User user) {
         if (!StringUtils.hasText(mailUsername)) {
             log.warn("Email not configured. Skip business email send.");
@@ -283,6 +321,41 @@ public class EmailService {
         helper.setSubject(subject);
         helper.setText(html, true);
         mailSender.send(mimeMessage);
+    }
+
+    /**
+     * Email kèm lời mời lịch (iMIP): phần text/calendar; method=REQUEST nằm cạnh HTML trong multipart/alternative
+     * để Gmail/Outlook nhận ra và tự thêm sự kiện vào lịch người nhận; thêm bản .ics đính kèm cho app lịch khác.
+     */
+    private void sendCalendarInviteEmail(String to, String subject, String html, String ics) throws Exception {
+        MimeMessage message = mailSender.createMimeMessage();
+        message.setFrom(new InternetAddress(mailUsername, "ParkSmart", StandardCharsets.UTF_8.name()));
+        message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to));
+        message.setSubject(subject, StandardCharsets.UTF_8.name());
+
+        byte[] icsBytes = ics.getBytes(StandardCharsets.UTF_8);
+        MimeBodyPart htmlPart = new MimeBodyPart();
+        htmlPart.setText(html, StandardCharsets.UTF_8.name(), "html");
+        MimeBodyPart calendarPart = new MimeBodyPart();
+        calendarPart.setDataHandler(new DataHandler(new ByteArrayDataSource(icsBytes, "text/calendar; charset=UTF-8; method=REQUEST")));
+        calendarPart.setHeader("Content-Transfer-Encoding", "base64");
+        MimeMultipart alternative = new MimeMultipart("alternative");
+        alternative.addBodyPart(htmlPart);
+        alternative.addBodyPart(calendarPart);
+
+        MimeBodyPart body = new MimeBodyPart();
+        body.setContent(alternative);
+        MimeBodyPart attachment = new MimeBodyPart();
+        attachment.setDataHandler(new DataHandler(new ByteArrayDataSource(icsBytes, "application/ics")));
+        attachment.setHeader("Content-Transfer-Encoding", "base64");
+        attachment.setFileName("parksmart-booking.ics");
+        MimeMultipart mixed = new MimeMultipart("mixed");
+        mixed.addBodyPart(body);
+        mixed.addBodyPart(attachment);
+
+        message.setContent(mixed);
+        message.saveChanges();
+        mailSender.send(message);
     }
 
     private String renderQrBlock(String qrImageUrl, String alt) {

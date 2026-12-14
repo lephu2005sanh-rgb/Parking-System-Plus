@@ -6,62 +6,8 @@ import { unwrapApiData } from "../../utils/api";
 import { useTheme } from "../../utils/theme";
 import "../../assets/css/landing.css";
 import "../../assets/css/dashboard.css";
-import "../../styles/driverTheme.css";
 
 const CONFIG = {
-  driver: {
-    basePath: "/driver",
-    role: "driver",
-    label: "Cổng Tài xế",
-    // Nav phẳng theo thiết kế Claude Design: vài link chính hiện thẳng ở
-    // top-level, phần còn lại gom vào 1 dropdown "Thêm" duy nhất — khác
-    // kiểu "nhiều nhóm dropdown" mà staff/manager/admin vẫn dùng bên dưới.
-    topLinks: [
-      { id: "map", label: "Bản đồ 3D" },
-      { id: "find-parking", label: "Tìm chỗ đỗ" },
-      { id: "booking", label: "Đặt chỗ" },
-      { id: "session-history", label: "Lịch sử" },
-    ],
-    moreGroup: {
-      label: "Thêm",
-      items: [
-        { id: "payments", label: "Thanh toán" },
-        { id: "vehicles", label: "Xe của tôi" },
-        { id: "bookings", label: "Lịch sử đặt chỗ" },
-        { id: "requests", label: "Yêu cầu hỗ trợ" },
-        // "Ho so" da co san trong dropdown avatar user (goc phai) — bo o day
-        // de tranh trung lap trong menu "Them".
-      ],
-    },
-    menuGroups: [
-      { label: "Tổng quan", items: [{ id: "overview", label: "Trang chủ" }] },
-      {
-        label: "Đỗ xe",
-        items: [
-          { id: "find-parking", label: "Tìm chỗ đỗ" },
-          { id: "booking", label: "Đặt chỗ" },
-          { id: "current-session", label: "Phiên hiện tại" },
-        ],
-      },
-      {
-        label: "Hồ sơ",
-        items: [
-          { id: "bookings", label: "Lịch sử đặt" },
-          { id: "session-history", label: "Lịch sử đỗ xe" },
-          { id: "payments", label: "Thanh toán" },
-          { id: "vehicles", label: "Xe của tôi" },
-        ],
-      },
-      {
-        label: "Tài khoản",
-        items: [
-          { id: "requests", label: "Yêu cầu hỗ trợ" },
-          { id: "notifications", label: "Thông báo" },
-          { id: "profile", label: "Hồ sơ" },
-        ],
-      },
-    ],
-  },
   staff: {
     basePath: "/staff",
     role: "staff",
@@ -141,19 +87,10 @@ const CONFIG = {
 };
 
 const ROLE_COLORS = {
-  driver: "#3b82f6",
   staff: "#10b981",
   manager: "#8b5cf6",
   admin: "#ef4444",
 };
-
-const DRIVER_MOBILE_NAV_ITEMS = [
-  { id: "overview", label: "Trang chủ" },
-  { id: "booking", label: "Đặt chỗ" },
-  { id: "current-session", label: "Phiên xe" },
-  { id: "find-parking", label: "Bản đồ" },
-  { id: "profile", label: "Tôi" },
-];
 
 function initialsFromName(name) {
   const parts = String(name || "U").trim().split(/\s+/);
@@ -191,15 +128,12 @@ export default function RolePortalLayout({ portal }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [toasts, setToasts] = useState([]);
   const navRef = useRef(null);
-  const seenNotificationIds = useRef(null);
 
   const currentPage = location.pathname.replace(`${config.basePath}/`, "").replace(config.basePath, "") || "overview";
   const pageKey = currentPage === "/" || currentPage === "" ? "overview" : currentPage;
   const flatMenuItems = useMemo(() => config.menuGroups.flatMap((group) => group.items), [config.menuGroups]);
   const mobileTitle = flatMenuItems.find((item) => item.id === pageKey)?.label || "Trang chủ";
-  const isDriverPortal = portal === "driver";
   const unreadCount = notifications.filter((notification) => !notification.isRead).length;
   const todayNotifications = useMemo(() => {
     const todayKey = new Date().toDateString();
@@ -220,24 +154,6 @@ export default function RolePortalLayout({ portal }) {
           const list = unwrapApiData(response.data, []);
           setNotifications(list);
 
-          // Toast cho thong bao chua doc MOI xuat hien so voi lan poll truoc
-          // (khong toast nguyen backlog cu luc vua vao trang) — dung ref Set
-          // de khong can them notifications vao dependency array cua effect.
-          const unreadIds = list.filter((n) => !n.isRead).map((n) => n.notificationId);
-          if (seenNotificationIds.current === null) {
-            seenNotificationIds.current = new Set(unreadIds);
-          } else {
-            const freshOnes = list.filter(
-              (n) => !n.isRead && !seenNotificationIds.current.has(n.notificationId)
-            );
-            if (freshOnes.length) {
-              setToasts((prev) => [
-                ...prev,
-                ...freshOnes.map((n) => ({ id: n.notificationId, title: n.title, body: n.body })),
-              ]);
-            }
-            unreadIds.forEach((id) => seenNotificationIds.current.add(id));
-          }
         }
       } catch {
         if (!cancelled) {
@@ -268,28 +184,6 @@ export default function RolePortalLayout({ portal }) {
     document.addEventListener("click", handleOutsideClick);
     return () => document.removeEventListener("click", handleOutsideClick);
   }, []);
-
-  // Nav Driver la fixed + trong suot phu len video hero (xem driverTheme.css),
-  // chi dac lai khi cuon qua khoi hero — toggle truc tiep class tren DOM node
-  // (khong qua state) de tranh re-render moi lan scroll.
-  useEffect(() => {
-    if (!toasts.length) return;
-    const latestId = toasts[toasts.length - 1].id;
-    const timeoutId = setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== latestId));
-    }, 6000);
-    return () => clearTimeout(timeoutId);
-  }, [toasts]);
-
-  useEffect(() => {
-    if (portal !== "driver") return;
-    const handleScroll = () => {
-      navRef.current?.classList.toggle("nav-scrolled", window.scrollY > 32);
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [portal]);
 
   useEffect(() => {
     setOpenDropdown(null);
@@ -323,8 +217,6 @@ export default function RolePortalLayout({ portal }) {
 
   return (
     <div className={`ps-landing dash-shell portal-${portal} ${themeClass}`} style={{ minHeight: "100dvh", background: "var(--bg)" }}>
-      {isDriverPortal && <div className="dash-grid-bg" aria-hidden="true" />}
-      <div className={isDriverPortal ? "dash-flex-shell" : ""}>
       <nav className="dash-nav" ref={navRef}>
         <div className="dash-nav-inner">
           <a
@@ -335,20 +227,14 @@ export default function RolePortalLayout({ portal }) {
               navigate(config.basePath);
             }}
           >
-            {portal === "driver" ? (
-              <span className="nav-logo-mark nav-logo-mark-flat">
-                <span /><span /><span /><span />
-              </span>
-            ) : (
-              <span className="nav-logo-mark">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                </svg>
-              </span>
-            )}
+            <span className="nav-logo-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </span>
             <span>ParkSmart</span>
           </a>
 
@@ -357,64 +243,7 @@ export default function RolePortalLayout({ portal }) {
           </div>
 
           <div className="dash-nav-menu">
-            {config.topLinks ? (
-              <>
-                {config.topLinks.map((item) => (
-                  <a
-                    key={item.id}
-                    href="/"
-                    className={`nav-flat ${pageKey === item.id ? "active" : ""}`}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      goTo(item.id);
-                    }}
-                  >
-                    {item.label}
-                  </a>
-                ))}
-                {(() => {
-                  const group = config.moreGroup;
-                  const isOpen = openDropdown === 0;
-                  const hasActive = group.items.some((item) => pageKey === item.id);
-
-                  return (
-                    <button
-                      type="button"
-                      className={`dash-nav-item ${isOpen ? "open" : ""} ${hasActive ? "active" : ""}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setOpenDropdown(isOpen ? null : 0);
-                        setUserMenuOpen(false);
-                        setNotifOpen(false);
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      {group.label}
-                      <svg className="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                      <div className="dash-dropdown">
-                        {group.items.map((item) => (
-                          <a
-                            key={item.id}
-                            href="/"
-                            onClick={(event) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              goTo(item.id);
-                            }}
-                            style={pageKey === item.id ? { color: "var(--accent)", fontWeight: 600 } : {}}
-                          >
-                            {item.label}
-                          </a>
-                        ))}
-                      </div>
-                    </button>
-                  );
-                })()}
-              </>
-            ) : (
-              config.menuGroups
+            {config.menuGroups
                 .filter((group) => !(group.items.length === 1 && group.items[0].id === "overview"))
                 .map((group, index) => {
                   const isOpen = openDropdown === index;
@@ -470,8 +299,7 @@ export default function RolePortalLayout({ portal }) {
                       </div>
                     </button>
                   );
-                })
-            )}
+                })}
           </div>
 
           <div className="dash-nav-right">
@@ -649,28 +477,15 @@ export default function RolePortalLayout({ portal }) {
                     left: "auto",
                   }}
                 >
-                  {portal === "driver" && (
-                    <a
-                      href="/"
-                      onClick={(event) => {
-                        event.preventDefault();
-                        goTo("profile");
-                      }}
-                    >
-                      Hồ sơ
-                    </a>
-                  )}
-                  {portal !== "driver" && (
-                    <a
-                      href="/"
-                      onClick={(event) => {
-                        event.preventDefault();
-                        goTo("settings");
-                      }}
-                    >
-                      Cài đặt
-                    </a>
-                  )}
+                  <a
+                    href="/"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      goTo("settings");
+                    }}
+                  >
+                    Cài đặt
+                  </a>
                   <div className="dash-dropdown-divider" />
                   <a
                     href="/"
@@ -721,11 +536,9 @@ export default function RolePortalLayout({ portal }) {
                   <span>{role}</span>
                 </div>
               </div>
-              {portal !== "driver" && (
-                <button type="button" className="dash-mobile-secondary" onClick={() => goTo("settings")}>
-                  Cài đặt
-                </button>
-              )}
+              <button type="button" className="dash-mobile-secondary" onClick={() => goTo("settings")}>
+                Cài đặt
+              </button>
               <button type="button" className="dash-mobile-danger" onClick={handleLogout}>
                 Đăng xuất
               </button>
@@ -734,53 +547,10 @@ export default function RolePortalLayout({ portal }) {
         </div>
       </nav>
 
-      <div className={`dashboard-content ${isDriverPortal ? "dashboard-content-has-mobile-nav" : ""}`}>
+      <div className="dashboard-content">
         <Outlet />
       </div>
 
-      {/* Footer nam NGOAI .dashboard-content (khong bi gioi han max-width
-          1240px cua no) — la element thuong trong luong trang (khong fixed),
-          chi xuat hien khi cuon toi cuoi trang, nhung rong full nhu nav. */}
-      {isDriverPortal && (
-        <footer className="dash-footer">
-          <span className="dash-footer-copy">© 2026 PARKSMART — Hệ thống đỗ xe thông minh</span>
-          <div className="dash-footer-links">
-            <a href="/" onClick={(event) => { event.preventDefault(); goTo("requests"); }}>Hỗ trợ</a>
-            <a href="/" onClick={(event) => { event.preventDefault(); goTo("notifications"); }}>Thông báo</a>
-            <a href="/" onClick={(event) => { event.preventDefault(); goTo("profile"); }}>Hồ sơ</a>
-          </div>
-        </footer>
-      )}
-      </div>
-
-      {isDriverPortal && (
-        <div className="dash-mobile-bottom-nav">
-          {DRIVER_MOBILE_NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`dash-mobile-bottom-item ${pageKey === item.id ? "active" : ""}`}
-              onClick={() => goTo(item.id)}
-            >
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {isDriverPortal && toasts.length > 0 && (
-        <div className="dash-toast-stack">
-          {toasts.map((t) => (
-            <div key={t.id} className="dash-toast">
-              <span className="dash-toast-dot" />
-              <span className="dash-toast-text">{t.title}{t.body ? ` — ${t.body}` : ""}</span>
-              <button type="button" aria-label="Đóng" onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}>
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

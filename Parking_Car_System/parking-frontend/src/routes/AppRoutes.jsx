@@ -12,17 +12,6 @@ import VerifyEmailPage from "../ui/components/VerifyEmailPage";
 import ForgotPasswordPage from "../ui/components/ForgotPasswordPage";
 import UnauthorizedPage from "../pages/auth/UnauthorizedPage";
 import RolePortalLayout from "../ui/components/RolePortalLayout";
-import DriverDashboard from "../pages/driver/DriverDashboard";
-import DriverNotificationPage from "../pages/driver/DriverNotificationPage";
-import DriverFindParkingPage from "../pages/driver/DriverFindParkingPage";
-import MyVehiclesPage from "../pages/driver/MyVehiclesPage";
-import BookingPage from "../pages/driver/BookingPage";
-import BookingHistoryPage from "../pages/driver/BookingHistoryPage";
-import CurrentSessionPage from "../pages/driver/CurrentSessionPage";
-import PaymentHistoryPage from "../pages/driver/PaymentHistoryPage";
-import ParkingSessionHistoryPage from "../pages/driver/ParkingSessionHistoryPage";
-import RequestCenterPage from "../pages/driver/RequestCenterPage";
-import DriverProfilePage from "../pages/driver/DriverProfilePage";
 import StaffDashboard from "../pages/staff/StaffDashboard";
 import StaffNotificationPage from "../pages/staff/StaffNotificationPage";
 import UnifiedQrScanPage from "../pages/staff/UnifiedQrScanPage";
@@ -46,6 +35,26 @@ import PortalSettingsPage from "../pages/user/PortalSettingsPage";
 import PaymentResultPage from "../pages/payment/PaymentResultPage";
 import PaymentMockPage from "../pages/payment/PaymentMockPage";
 
+const MAP_LOT = "/map3d?level=lot";
+const DRIVER_REDIRECTS = {
+  map: MAP_LOT,
+  "find-parking": MAP_LOT,
+  "parking-slots": MAP_LOT,
+  "find-building": MAP_LOT,
+  "parking-map": MAP_LOT,
+  booking: MAP_LOT,
+  "package-booking": MAP_LOT,
+  bookings: "/account/trips",
+  "current-session": "/account/trips",
+  "session-history": "/account/trips",
+  payments: "/account/payments",
+  vehicles: "/account/vehicles",
+  requests: "/account/support",
+  notifications: "/account/notifications",
+  profile: "/account/profile",
+  settings: "/account/profile",
+};
+
 export default function AppRoutes() {
   return (
     <BrowserRouter>
@@ -68,28 +77,13 @@ export default function AppRoutes() {
 
         <Route element={<ProtectedRoute allowedRoles={["DRIVER"]} />}>
           <Route path="/account/:tab?" element={<Suspense fallback={null}><AccountPage /></Suspense>} />
-          <Route path="/driver" element={<RolePortalLayout portal="driver" />}>
-            <Route index element={<DriverDashboard />} />
-            <Route path="map" element={<Navigate to="/map3d?level=lot" replace />} />
-            <Route path="vehicles" element={<MyVehiclesPage />} />
-            <Route path="find-parking" element={<DriverFindParkingPage />} />
-            <Route path="parking-slots" element={<Navigate to="/driver/find-parking" replace />} />
-            <Route path="find-building" element={<Navigate to="/driver/find-parking" replace />} />
-            <Route path="booking" element={<BookingPage />} />
-            <Route path="package-booking" element={<Navigate to="/driver/booking" replace />} />
-            <Route path="bookings" element={<BookingHistoryPage />} />
-            <Route path="current-session" element={<CurrentSessionPage />} />
-            <Route path="parking-map" element={<Navigate to="/driver/find-parking" replace />} />
-            <Route path="payments" element={<PaymentHistoryPage />} />
-            <Route path="session-history" element={<ParkingSessionHistoryPage />} />
-            <Route path="requests" element={<RequestCenterPage />} />
-            <Route path="notifications" element={<DriverNotificationPage />} />
-            <Route path="profile" element={<DriverProfilePage />} />
-            {/* Cai dat rieng cho driver da gop het vao trang Ho so (avatar,
-                thong tin ca nhan, doi mat khau, thong bao) — giu redirect
-                thay vi xoa han de khong vo link cu da bookmark. */}
-            <Route path="settings" element={<Navigate to="/driver/profile" replace />} />
-          </Route>
+          {/* Cổng /driver cũ đã gộp vào /account (xem lại, quản lý) và bản đồ 3D (đặt chỗ);
+              giữ redirect để link cũ / bookmark / email cũ không vỡ. */}
+          <Route path="/driver" element={<Navigate to="/account" replace />} />
+          {Object.entries(DRIVER_REDIRECTS).map(([from, to]) => (
+            <Route key={from} path={`/driver/${from}`} element={<Navigate to={to} replace />} />
+          ))}
+          <Route path="/driver/*" element={<Navigate to="/account" replace />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["STAFF", "MANAGER", "ADMIN"]} />}>

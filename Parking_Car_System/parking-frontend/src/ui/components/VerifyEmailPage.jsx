@@ -38,7 +38,7 @@ function saveAuth(data) {
       ? "/manager"
       : role.includes("STAFF")
         ? "/staff"
-        : "/driver";
+        : "/account";
 }
 
 export default function VerifyEmailPage() {

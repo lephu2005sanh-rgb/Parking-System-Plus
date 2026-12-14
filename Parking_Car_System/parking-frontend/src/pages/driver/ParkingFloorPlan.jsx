@@ -455,7 +455,7 @@ export function DetailPanel({ slot, st, session, zone, floor, building }) {
             </div>
           ))}
         </div>
-        {st === "available" && <button type="button" onClick={() => navigate("/driver/booking", { state: bookingState })}
+        {st === "available" && <button type="button" onClick={() => navigate("/map3d?level=lot", { state: bookingState })}
           className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2 text-sm font-bold text-white transition hover:bg-emerald-700 active:scale-[0.98]">
           Đặt chỗ này<ChevronRight size={14} /></button>}
         {mine && <div className="mt-4 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 p-3 text-center">

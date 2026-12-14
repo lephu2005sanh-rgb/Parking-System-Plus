@@ -17,7 +17,7 @@ function routeForRole(rawRole) {
       ? "/manager"
       : role.includes("STAFF")
         ? "/staff"
-        : "/driver";
+        : "/account";
 }
 
 function saveAuthData(data) {
