@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 // Ban do 3D (FRS-30) tai rieng: three.js chi tai khi mo trang nay, khong lam nang trang khac.
 const Map3DPage = lazy(() => import("../map3d/Map3DPage"));
+const LotPreviewPage = lazy(() => import("../map3d/generator/LotPreviewPage"));
 const AccountPage = lazy(() => import("../account/AccountPage"));
 import PublicLayout from "../layouts/PublicLayout";
 import PublicSlotListPage from "../pages/public/PublicSlotListPage";
@@ -82,6 +83,7 @@ export default function AppRoutes() {
         <Route path="/forgot-password" element={<ForgotPasswordPage variant="customer" />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="/map3d" element={<Suspense fallback={null}><Map3DPage /></Suspense>} />
+        <Route path="/map3d/preview" element={<Suspense fallback={null}><LotPreviewPage /></Suspense>} />
         <Route path="/payment/result" element={<PaymentResultPage />} />
         <Route path="/payment/mock" element={<PaymentMockPage />} />
 
