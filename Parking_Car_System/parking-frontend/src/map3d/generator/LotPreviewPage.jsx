@@ -1,11 +1,14 @@
-// Trang xem thử bãi đỗ 3D sinh từ mẫu (route /map3d/preview).
-// Không gọi API: kích thước ô/làn là số mặc định phổ biến, trạng thái ô là dữ liệu giả có seed cố định.
-// Đây là "sơ đồ minh hoạ", không phải bản vẽ thật của bãi nào.
+// Trang xem thử bãi đỗ 3D (route /map3d/preview):
+//  - 3 bãi seed chưa có 3D (Bến Bạch Đằng, Lê Văn Tám, Tân Sơn Nhất) – bố cục theo sơ đồ 2D, đủ 2 tầng,
+//    mã ô khớp DB (T1-A-01 …);
+//  - bãi mẫu tự sinh từ kích thước + kiểu đỗ.
+// Không gọi API: kích thước là ước lượng, trạng thái ô là dữ liệu giả có seed cố định → "sơ đồ minh hoạ".
 import { useMemo, useState } from 'react';
 import { Shape } from 'three';
 import { Canvas } from '@react-three/fiber';
 import { Billboard, OrbitControls, Text } from '@react-three/drei';
 import { LAYOUT_PRESETS, generateLot } from './lotGenerator';
+import { BUILDING_LAYOUTS, FLOOR_HEIGHT, buildBuilding } from './buildingLayouts';
 import { CARS, ST } from '../lot/lotModel';
 import { MAP_FONT_800 } from '../ground/fonts';
 
@@ -90,13 +93,18 @@ function Arrow({ x, z, rot }) {
   );
 }
 
-function LotScene({ lot, selected, onSelect }) {
-  const { length, depth } = lot.size;
+const GATE_COLORS = { in: '#16A34A', out: '#DC2626', ramp: '#0284C7' };
+const CONTEXT_COLORS = { water: '#93C5FD', park: '#86EFAC', road: '#9CA3AF' };
+const CONTEXT_INK = { water: '#1E3A8A', park: '#14532D', road: '#F8FAFC' };
+const EXPLODE_GAP = 10; // m – khoảng tách tầng khi xem "Cả 2 tầng"
+
+/** Một tầng bãi: mặt nhựa, mũi tên chiều chạy, ô, nhãn, cổng. Nâng lên `lift` m. */
+function FloorLayer({ lot, size, lift, selected, onSelect, raised }) {
+  const { length, depth } = size;
   // Mét → đơn vị three 1:1, tâm bãi ở gốc; y (sâu vào trong) → −z, đường nằm phía camera (+z).
   const toWorld = (x, y) => [x - length / 2, depth / 2 - y];
 
   const statuses = useMemo(() => lot.slots.map((s) => mockStatus(s.code)), [lot]);
-
   const shape = useMemo(
     () => polygonShape(lot.outline.map(([x, y]) => [x - length / 2, depth / 2 - y])),
     [lot.outline, length, depth],
@@ -112,6 +120,7 @@ function LotScene({ lot, selected, onSelect }) {
       }
     }
     for (const e of lot.endLanes) {
+      if (!e.dir) continue;
       const xc = (e.x0 + e.x1) / 2;
       for (let y = 6; y < depth - 3; y += 12) {
         const [wx, wz] = toWorld(xc, y);
@@ -120,24 +129,33 @@ function LotScene({ lot, selected, onSelect }) {
     }
   }
 
+  // Bãi seed có vị trí nhãn từng khu; bãi tự sinh ghi tên khu ở đầu làn.
+  const zoneLabels = lot.zones.some((z) => z.label)
+    ? lot.zones.map((z) => ({ key: z.zone, text: z.zone, pos: z.label, size: 1.3, anchor: 'center' }))
+    : lot.aisles.map((a) => ({ key: a.zone, text: `Khu ${a.zone}`, pos: { x: a.x0 + 2.5, y: (a.y0 + a.y1) / 2 }, size: 2, anchor: 'left' }));
+
+  const corners = [[0, 0], [length, 0], [length, depth], [0, depth]];
+
   return (
-    <>
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[40, 80, 50]} intensity={1.1} castShadow />
-      {/* nền xung quanh + đường phía trước */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
-        <planeGeometry args={[length * 4, depth * 6]} />
-        <meshStandardMaterial color="#D9E7D3" />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, depth / 2 + 7]}>
-        <planeGeometry args={[length + 80, 10]} />
-        <meshStandardMaterial color="#9CA3AF" />
-      </mesh>
-      <Text font={MAP_FONT_800} fontSize={2.2} color="#F8FAFC" position={[0, 0, depth / 2 + 7]}
-        rotation={[-Math.PI / 2, 0, 0]}>
-        ĐƯỜNG (minh hoạ)
-      </Text>
-      {/* mặt nhựa trong ranh giới */}
+    <group position={[0, lift, 0]}>
+      {raised && (
+        <>
+          {/* sàn bê tông + cột đỡ để thấy là tầng trên */}
+          <mesh position={[0, -0.25, 0]}>
+            <boxGeometry args={[length + 1, 0.4, depth + 1]} />
+            <meshStandardMaterial color="#CBD5E1" />
+          </mesh>
+          {corners.map(([x, y]) => {
+            const [wx, wz] = toWorld(x, y);
+            return (
+              <mesh key={`c${x}${y}`} position={[wx, -lift / 2, wz]}>
+                <boxGeometry args={[0.6, lift, 0.6]} />
+                <meshStandardMaterial color="#94A3B8" />
+              </mesh>
+            );
+          })}
+        </>
+      )}
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <shapeGeometry args={[shape]} />
         <meshStandardMaterial color="#4B5563" />
@@ -148,30 +166,79 @@ function LotScene({ lot, selected, onSelect }) {
           selected={selected === s.code} onSelect={onSelect} toWorld={toWorld} />
       ))}
       {lot.slots.map((s, i) => <SlotLabel key={`t${s.code}`} slot={s} status={statuses[i]} toWorld={toWorld} />)}
-      {lot.aisles.map((a) => {
-        const [wx, wz] = toWorld(a.x0 + 2.5, (a.y0 + a.y1) / 2);
+      {zoneLabels.map((l) => {
+        const [wx, wz] = toWorld(l.pos.x, l.pos.y);
         return (
-          <Text key={`z${a.zone}`} font={MAP_FONT_800} fontSize={2} color="#FFFFFF" position={[wx, 0.06, wz]}
-            rotation={[-Math.PI / 2, 0, 0]} anchorX="left">
-            {`Khu ${a.zone}`}
+          <Text key={`z${l.key}`} font={MAP_FONT_800} fontSize={l.size} color="#FFFFFF" position={[wx, 0.06, wz]}
+            rotation={[-Math.PI / 2, 0, 0]} anchorX={l.anchor} anchorY="middle">
+            {l.text}
           </Text>
         );
       })}
       {lot.gates.map((g) => {
         const [wx, wz] = toWorld(g.x, g.y);
-        const color = g.kind === 'in' ? '#16A34A' : '#DC2626';
+        const color = GATE_COLORS[g.kind];
         return (
-          <group key={g.kind} position={[wx, 0, wz]}>
-            <mesh position={[-3, 1.2, 0]}><boxGeometry args={[0.4, 2.4, 0.4]} /><meshStandardMaterial color={color} /></mesh>
-            <mesh position={[0, 2.2, 0]}><boxGeometry args={[6.4, 0.25, 0.25]} /><meshStandardMaterial color={color} /></mesh>
+          <group key={g.kind + g.x} position={[wx, 0, wz]}>
+            {g.kind === 'ramp' ? (
+              <mesh position={[0, 0.6, 0]} rotation={[0, 0, 0.18]}>
+                <boxGeometry args={[6, 0.3, 4.5]} />
+                <meshStandardMaterial color={color} transparent opacity={0.8} />
+              </mesh>
+            ) : (
+              <>
+                <mesh position={[-3, 1.2, 0]}><boxGeometry args={[0.4, 2.4, 0.4]} /><meshStandardMaterial color={color} /></mesh>
+                <mesh position={[0, 2.2, 0]}><boxGeometry args={[6.4, 0.25, 0.25]} /><meshStandardMaterial color={color} /></mesh>
+              </>
+            )}
             <Billboard position={[0, 4, 0]}>
-              <Text font={MAP_FONT_800} fontSize={2.2} color={color} outlineWidth={0.15} outlineColor="#fff">
+              <Text font={MAP_FONT_800} fontSize={2} color={color} outlineWidth={0.14} outlineColor="#fff">
                 {g.label}
               </Text>
             </Billboard>
           </group>
         );
       })}
+    </group>
+  );
+}
+
+/** Nền, cảnh xung quanh và các tầng. */
+function SiteScene({ size, context, floors, selected, onSelect }) {
+  const { length, depth } = size;
+  const toWorld = (x, y) => [x - length / 2, depth / 2 - y];
+  return (
+    <>
+      <ambientLight intensity={0.75} />
+      <directionalLight position={[40, 80, 50]} intensity={1.1} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
+        <planeGeometry args={[length * 4, depth * 8]} />
+        <meshStandardMaterial color="#D9E7D3" />
+      </mesh>
+      {context.map((c, i) => {
+        const [wx, wz] = toWorld((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2);
+        const w = c.x1 - c.x0;
+        const h = c.y1 - c.y0;
+        const vertical = h > w;
+        return (
+          <group key={`ctx${i}`}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[wx, -0.03, wz]}>
+              <planeGeometry args={[w, h]} />
+              <meshStandardMaterial color={CONTEXT_COLORS[c.kind]} />
+            </mesh>
+            {c.label && (
+              <Text font={MAP_FONT_800} fontSize={Math.min(2.4, Math.min(w, h) * 0.3)} color={CONTEXT_INK[c.kind]}
+                position={[wx, 0, wz]} rotation={[-Math.PI / 2, 0, vertical ? Math.PI / 2 : 0]}>
+                {c.label}
+              </Text>
+            )}
+          </group>
+        );
+      })}
+      {floors.map((f) => (
+        <FloorLayer key={f.key} lot={f.lot} size={size} lift={f.lift} raised={f.lift > 0}
+          selected={selected} onSelect={onSelect} />
+      ))}
     </>
   );
 }
@@ -194,62 +261,113 @@ function NumberField({ label, value, step = 0.1, min, onChange }) {
   );
 }
 
+const DEFAULT_CONTEXT = (L) => [{ kind: 'road', label: 'ĐƯỜNG (minh hoạ)', x0: -40, x1: L + 40, y0: -12, y1: -2 }];
+
 export default function LotPreviewPage() {
   const params = new URLSearchParams(window.location.search);
-  const [sampleKey, setSampleKey] = useState(params.get('lot') in SAMPLE_LOTS ? params.get('lot') : 'rect');
+  const initial = params.get('lot');
+  const [source, setSource] = useState(
+    initial in BUILDING_LAYOUTS || initial in SAMPLE_LOTS ? initial : 'BACHDANG',
+  );
   const [presetKey, setPresetKey] = useState(params.get('layout') in LAYOUT_PRESETS ? params.get('layout') : 'perpendicular');
   const [dims, setDims] = useState(() => ({ ...LAYOUT_PRESETS[presetKey] }));
+  const [floorView, setFloorView] = useState(params.get('floor') || '1');
   const [selected, setSelected] = useState(null);
 
-  const sample = SAMPLE_LOTS[sampleKey];
-  const lot = useMemo(() => generateLot({ ...sample, ...dims }), [sample, dims]);
-  const sel = lot.slots.find((s) => s.code === selected);
+  const isBuilding = source in BUILDING_LAYOUTS;
+  const building = useMemo(() => (isBuilding ? buildBuilding(source) : null), [isBuilding, source]);
+  const sampleLot = useMemo(
+    () => (isBuilding ? null : generateLot({ ...SAMPLE_LOTS[source], ...dims })),
+    [isBuilding, source, dims],
+  );
 
-  const counts = lot.slots.reduce((acc, s) => {
+  const size = isBuilding ? building.size : sampleLot.size;
+  const context = isBuilding ? building.context : DEFAULT_CONTEXT(size.length);
+  const allFloors = isBuilding ? building.floors : [{ ...sampleLot, floor: 1 }];
+  const shown = isBuilding && floorView !== 'all'
+    ? allFloors.filter((f) => String(f.floor) === floorView)
+    : allFloors;
+  const floors = shown.map((f) => ({
+    key: `f${f.floor}`,
+    lot: f,
+    lift: floorView === 'all' ? (f.floor - 1) * (FLOOR_HEIGHT + EXPLODE_GAP) : 0,
+  }));
+
+  const visibleSlots = shown.flatMap((f) => f.slots);
+  const counts = visibleSlots.reduce((acc, s) => {
     const k = mockStatus(s.code);
     acc[k] = (acc[k] || 0) + 1;
     return acc;
   }, {});
+  const sel = visibleSlots.find((s) => s.code === selected);
 
-  const camDist = Math.max(lot.size.length, lot.size.depth) * 1.05;
+  const camDist = Math.max(size.length, size.depth * 1.6) * (floorView === 'all' ? 1.45 : 1.05);
+  const choose = (v) => { setSource(v); setSelected(null); };
 
   return (
     <div className="lp-root">
       <style>{CSS}</style>
       <aside className="lp-panel">
-        <h1>Xem thử bãi 3D sinh từ mẫu</h1>
-        <p className="lp-note">Sơ đồ minh hoạ – không phải bản vẽ thật. Kích thước ô, làn là số mặc định phổ biến
-          (chưa đối chiếu QCVN 13:2018/BXD); trạng thái ô là dữ liệu giả.</p>
+        <h1>Xem thử bãi đỗ 3D</h1>
+        <p className="lp-note">
+          Sơ đồ minh hoạ – không phải bản vẽ thật.
+          {isBuilding
+            ? ' Số tầng, khu, mã ô khớp dữ liệu seed; cách xếp khu theo sơ đồ 2D hiện có; kích thước ước lượng theo ô 2,5 × 5 m.'
+            : ' Kích thước ô, làn là số mặc định phổ biến (chưa đối chiếu QCVN 13:2018/BXD).'}
+          {' '}Trạng thái ô là dữ liệu giả.
+        </p>
 
         <label className="lp-field">
-          <span>Bãi mẫu</span>
-          <select value={sampleKey} onChange={(e) => { setSampleKey(e.target.value); setSelected(null); }}>
-            {Object.entries(SAMPLE_LOTS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+          <span>Bãi</span>
+          <select value={source} onChange={(e) => choose(e.target.value)}>
+            <optgroup label="Bãi seed chưa có 3D">
+              {Object.entries(BUILDING_LAYOUTS).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
+            </optgroup>
+            <optgroup label="Bãi mẫu tự sinh">
+              {Object.entries(SAMPLE_LOTS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+            </optgroup>
           </select>
         </label>
-        <label className="lp-field">
-          <span>Kiểu đỗ</span>
-          <select value={presetKey} onChange={(e) => {
-            setPresetKey(e.target.value);
-            setDims({ ...LAYOUT_PRESETS[e.target.value] });
-            setSelected(null);
-          }}>
-            {Object.keys(LAYOUT_PRESETS).map((k) => <option key={k} value={k}>{PRESET_LABELS[k] || k}</option>)}
-          </select>
-        </label>
-        <div className="lp-grid">
-          <NumberField label="Rộng ô (m)" value={dims.stallW} min={2} onChange={(v) => setDims((d) => ({ ...d, stallW: v }))} />
-          <NumberField label="Dài ô (m)" value={dims.stallL} min={4} onChange={(v) => setDims((d) => ({ ...d, stallL: v }))} />
-          <NumberField label="Làn xe (m)" value={dims.aisle} min={3} onChange={(v) => setDims((d) => ({ ...d, aisle: v }))} />
-          <NumberField label="Góc (°)" value={dims.angle} step={15} min={0} onChange={(v) => setDims((d) => ({ ...d, angle: v }))} />
-        </div>
+
+        {isBuilding ? (
+          <>
+            <p className="lp-desc">{building.note}</p>
+            <div className="lp-tabs" role="tablist">
+              {[['1', 'Tầng 1'], ['2', 'Tầng 2'], ['all', 'Cả 2 tầng']].map(([v, l]) => (
+                <button key={v} type="button" className={floorView === v ? 'on' : ''}
+                  onClick={() => { setFloorView(v); setSelected(null); }}>{l}</button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <label className="lp-field">
+              <span>Kiểu đỗ</span>
+              <select value={presetKey} onChange={(e) => {
+                setPresetKey(e.target.value);
+                setDims({ ...LAYOUT_PRESETS[e.target.value] });
+                setSelected(null);
+              }}>
+                {Object.keys(LAYOUT_PRESETS).map((k) => <option key={k} value={k}>{PRESET_LABELS[k] || k}</option>)}
+              </select>
+            </label>
+            <div className="lp-grid">
+              <NumberField label="Rộng ô (m)" value={dims.stallW} min={2} onChange={(v) => setDims((d) => ({ ...d, stallW: v }))} />
+              <NumberField label="Dài ô (m)" value={dims.stallL} min={4} onChange={(v) => setDims((d) => ({ ...d, stallL: v }))} />
+              <NumberField label="Làn xe (m)" value={dims.aisle} min={3} onChange={(v) => setDims((d) => ({ ...d, aisle: v }))} />
+              <NumberField label="Góc (°)" value={dims.angle} step={15} min={0} onChange={(v) => setDims((d) => ({ ...d, angle: v }))} />
+            </div>
+          </>
+        )}
 
         <div className="lp-stats">
-          <div><b>{lot.stats.total}</b><span>ô đỗ</span></div>
-          <div><b>{lot.stats.zones}</b><span>khu</span></div>
-          <div><b>{lot.stats.areaPerSlot ?? '–'}</b><span>m²/ô</span></div>
+          <div><b>{visibleSlots.length}</b><span>ô đỗ</span></div>
+          <div><b>{shown.reduce((n, f) => n + f.zones.length, 0)}</b><span>khu</span></div>
+          <div><b>{isBuilding ? `${Math.round(size.length)}×${Math.round(size.depth)}` : (sampleLot.stats.areaPerSlot ?? '–')}</b>
+            <span>{isBuilding ? 'm / tầng' : 'm²/ô'}</span></div>
         </div>
-        <p className="lp-flow">{lot.oneWay ? 'Lưu thông 1 chiều: vào cổng trái, ra cổng phải.' : 'Lưu thông 2 chiều, vào/ra chung một cổng.'}</p>
+        <p className="lp-flow">{shown[0].oneWay ? 'Lưu thông 1 chiều: vào cổng trái, ra cổng phải.' : 'Lưu thông 2 chiều.'}
+          {isBuilding && ' Tầng 2 lên bằng ramp.'}</p>
 
         <ul className="lp-legend">
           {['A', 'R', 'H', 'O', 'M'].map((k) => (
@@ -266,11 +384,13 @@ export default function LotPreviewPage() {
       </aside>
 
       <div className="lp-canvas">
-        <Canvas shadows key={sampleKey} camera={{ position: [0, camDist * 0.95, camDist * 0.7], fov: 45 }}
+        <Canvas key={`${source}-${floorView}`}
+          camera={{ position: [0, camDist * (floorView === 'all' ? 0.8 : 0.95), camDist * 0.7], fov: 45 }}
           onPointerMissed={() => setSelected(null)}>
           <color attach="background" args={['#EEF2F7']} />
-          <LotScene lot={lot} selected={selected} onSelect={setSelected} />
-          <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.2} />
+          <SiteScene size={size} context={context} floors={floors} selected={selected} onSelect={setSelected} />
+          <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.2}
+            target={[0, floorView === 'all' ? (FLOOR_HEIGHT + EXPLODE_GAP) / 2 : 0, 0]} />
         </Canvas>
       </div>
     </div>
@@ -289,6 +409,10 @@ const CSS = `
 .lp-stats div{background:#f1f5f9;border-radius:10px;padding:8px;text-align:center}
 .lp-stats b{display:block;font-size:20px}
 .lp-stats span{font-size:11px;color:#64748b}
+.lp-desc{font-size:12px;line-height:1.45;color:#475569;margin:0 0 10px}
+.lp-tabs{display:flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:4px;margin-bottom:12px}
+.lp-tabs button{flex:1;border:0;background:transparent;border-radius:7px;padding:7px 4px;font-size:13px;color:#475569;cursor:pointer}
+.lp-tabs button.on{background:#fff;color:#0f172a;font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.12)}
 .lp-flow{font-size:12px;color:#334155;margin:0 0 10px}
 .lp-legend{list-style:none;padding:0;margin:0 0 12px;font-size:13px}
 .lp-legend li{display:flex;align-items:center;gap:8px;padding:3px 0}
