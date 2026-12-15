@@ -589,4 +589,10 @@ const CSS = `
 .lp-hint{font-size:11px;line-height:1.45;color:#64748b;margin:0 0 10px}
 .lp-export{display:block;width:100%;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:8px;font-size:13px;color:#0f172a;cursor:pointer;margin-bottom:10px}
 .lp-canvas{flex:1;min-width:0}
+@media (max-width:760px){
+  .lp-root{flex-direction:column}
+  .lp-canvas{order:-1;flex:none;height:56vh;height:56dvh;touch-action:none}
+  .lp-panel{width:auto;flex:1;min-height:0;border-right:0;border-top:1px solid #e2e8f0;padding:14px 16px}
+  .lp-panel h1{display:none}
+}
 `;
