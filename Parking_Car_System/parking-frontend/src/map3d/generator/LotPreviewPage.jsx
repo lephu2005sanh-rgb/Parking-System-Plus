@@ -11,7 +11,10 @@ import { LAYOUT_PRESETS, generateLot } from './lotGenerator';
 import { BUILDING_LAYOUTS, FLOOR_HEIGHT, buildBuilding } from './buildingLayouts';
 import { CARS, ST } from '../lot/lotModel';
 import { MAP_FONT_800 } from '../ground/fonts';
-import { CarFleet, Curb, GateModel, LampPosts, LaneMarkings, Structure, Surroundings, WheelStops } from './PreviewScenery';
+import {
+  CarFleet, Crosswalks, Curb, District, GateModel, LampPosts, LaneMarkings, LotProps, Structure, Surroundings, WheelStops,
+} from './PreviewScenery';
+import { districtArea, extendContext } from './district';
 
 /** Bãi mẫu. Kích thước ước lượng cho có hình dạng, không đo từ bãi thật. */
 const SAMPLE_LOTS = {
@@ -161,6 +164,7 @@ function FloorLayer({ lot, size, lift, selected, onSelect, raised, multiStorey }
       <CarFleet cars={cars} />
       {!raised && <LampPosts size={size} toWorld={toWorld} skip={lot.gates} />}
       {multiStorey && <Structure lot={lot} toWorld={toWorld} parapet={raised} />}
+      {!raised && <LotProps lot={lot} toWorld={toWorld} />}
       {arrows}
       {lot.slots.map((s, i) => (
         <Slot key={s.code} slot={s} status={statuses[i]}
@@ -195,8 +199,10 @@ function FloorLayer({ lot, size, lift, selected, onSelect, raised, multiStorey }
 }
 
 /** Nền, cảnh xung quanh và các tầng. */
-function SiteScene({ size, context, floors, selected, onSelect, multiStorey }) {
+function SiteScene({ size, context: baseContext, floors, selected, onSelect, multiStorey }) {
   const { length, depth } = size;
+  const area = useMemo(() => districtArea(length, depth), [length, depth]);
+  const context = useMemo(() => extendContext(baseContext, area), [baseContext, area]);
   const toWorld = (x, y) => [x - length / 2, depth / 2 - y];
   const span = Math.max(length, depth) * 1.4;
   const gates = floors[0]?.lot.gates || [];
@@ -208,10 +214,12 @@ function SiteScene({ size, context, floors, selected, onSelect, multiStorey }) {
         shadow-camera-left={-span} shadow-camera-right={span} shadow-camera-top={span} shadow-camera-bottom={-span}
         shadow-camera-far={span * 3} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
-        <planeGeometry args={[length * 5, depth * 10 + 200]} />
+        <planeGeometry args={[area.x1 - area.x0 + 600, area.y1 - area.y0 + 600]} />
         <meshStandardMaterial color="#B7CFA5" roughness={1} />
       </mesh>
       <Surroundings context={context} size={size} toWorld={toWorld} gates={gates} />
+      <District size={size} context={context} area={area} toWorld={toWorld} />
+      <Crosswalks gates={gates} context={context} depth={depth} toWorld={toWorld} />
       {context.filter((c) => c.label).map((c, i) => {
         const [wx, wz] = toWorld((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2);
         const w = c.x1 - c.x0;
@@ -251,9 +259,8 @@ function NumberField({ label, value, step = 0.1, min, onChange }) {
   );
 }
 
-const DEFAULT_CONTEXT = (L, D) => [
+const DEFAULT_CONTEXT = (L) => [
   { kind: 'road', label: 'ĐƯỜNG (minh hoạ)', x0: -40, x1: L + 40, y0: -12, y1: -2 },
-  { kind: 'city', x0: -30, x1: L + 30, y0: D + 6, y1: D + 24 },
 ];
 
 export default function LotPreviewPage() {
@@ -275,7 +282,11 @@ export default function LotPreviewPage() {
   );
 
   const size = isBuilding ? building.size : sampleLot.size;
-  const context = isBuilding ? building.context : DEFAULT_CONTEXT(size.length, size.depth);
+  const sampleLength = sampleLot?.size.length;
+  const context = useMemo(
+    () => (isBuilding ? building.context : DEFAULT_CONTEXT(sampleLength)),
+    [isBuilding, building, sampleLength],
+  );
   const allFloors = isBuilding ? building.floors : [{ ...sampleLot, floor: 1 }];
   const shown = isBuilding && floorView !== 'all'
     ? allFloors.filter((f) => String(f.floor) === floorView)
@@ -381,10 +392,10 @@ export default function LotPreviewPage() {
           camera={{ position: [0, camDist * (floorView === 'all' ? 0.8 : 0.95), camDist * 0.7], fov: 45 }}
           onPointerMissed={() => setSelected(null)}>
           <color attach="background" args={['#CFE3F5']} />
-          <fog attach="fog" args={['#CFE3F5', camDist * 1.6, camDist * 4]} />
+          <fog attach="fog" args={['#CFE3F5', camDist * 1.4, camDist * 1.4 + 260]} />
           <SiteScene size={size} context={context} floors={floors} selected={selected} onSelect={setSelected}
             multiStorey={isBuilding} />
-          <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.2}
+          <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.2} maxDistance={camDist * 3.2} minDistance={8}
             target={[0, floorView === 'all' ? (FLOOR_HEIGHT + EXPLODE_GAP) / 2 : 0, 0]} />
         </Canvas>
       </div>

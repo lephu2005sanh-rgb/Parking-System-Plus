@@ -2,9 +2,12 @@
 // barie, cột/lan can tầng trên, đường có vạch, vỉa hè, nhà phố, bờ kè sông, nhà ga.
 // Vật lặp nhiều (bánh xe, cây, cột đèn…) dùng drei <Instances> để giữ số lần vẽ thấp.
 // Toạ độ: mét theo khung của lotGenerator (x dọc bãi, y vào sâu); `toWorld(x, y)` → [X, Z] của three.
-import { useMemo } from 'react';
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
-import { Instance, Instances } from '@react-three/drei';
+import { useEffect, useMemo } from 'react';
+import { BoxGeometry, CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Instance, Instances, Text } from '@react-three/drei';
+import { MAP_FONT_800 } from '../ground/fonts';
+import { districtLayout } from './district';
 
 const noRaycast = () => null;
 
@@ -162,6 +165,14 @@ export function LampPosts({ size, toWorld, skip = [] }) {
         })}
       </Instances>
       <Instances limit={n}>
+        <boxGeometry args={[0.3, 0.22, 0.45]} />
+        <meshStandardMaterial color="#1F2937" />
+        {pts.map((p, i) => {
+          const [x, z] = toWorld(p.x, p.y);
+          return <Instance key={i} position={[x + 0.25, 5.1, z]} />;
+        })}
+      </Instances>
+      <Instances limit={n}>
         <boxGeometry args={[1.1, 0.16, 0.4]} />
         <meshStandardMaterial color="#F8FAFC" emissive="#FEF3C7" emissiveIntensity={0.9} />
         {pts.map((p, i) => {
@@ -202,6 +213,14 @@ export function Structure({ lot, toWorld, parapet }) {
         {cols.map(([x, y], i) => {
           const [wx, wz] = toWorld(x, y);
           return <Instance key={i} position={[wx, 1.7, wz]} />;
+        })}
+      </Instances>
+      <Instances limit={Math.max(cols.length, 1)}>
+        <boxGeometry args={[0.35, 0.55, 0.2]} />
+        <meshStandardMaterial color="#DC2626" />
+        {cols.map(([x, y], i) => {
+          const [wx, wz] = toWorld(x, y);
+          return <Instance key={i} position={[wx, 1.3, wz + 0.45]} />;
         })}
       </Instances>
       {rails.map((r, i) => {
@@ -543,5 +562,190 @@ export function Surroundings({ context, size, toWorld, gates }) {
       })}
       <Trees points={trees} toWorld={toWorld} />
     </>
+  );
+}
+
+/* ───────────────────────── Tiện ích trong bãi ───────────────────────── */
+
+/**
+ * Biển P ở cổng vào, gờ giảm tốc sau cổng, thùng rác cạnh chòi gác, trụ sạc xe điện ở 2 ô cuối mỗi khu
+ * cuối cùng (minh hoạ ô ưu tiên EV).
+ */
+export function LotProps({ lot, toWorld }) {
+  const { depth: D } = lot.size;
+  const gates = lot.gates.filter((g) => g.kind !== 'ramp');
+  const lastZone = lot.slots.length ? lot.slots[lot.slots.length - 1].zone : null;
+  const ev = lot.slots.filter((s) => s.zone === lastZone).slice(-2);
+  return (
+    <group raycast={noRaycast}>
+      {gates.map((g) => {
+        const out = g.y <= D / 2 ? -1 : 1; // phía ra đường
+        const [bx, bz] = toWorld(g.x, g.y - out * 5);
+        const [px, pz] = toWorld(g.x + 4.2, g.y + out * 0.6);
+        const [tx, tz] = toWorld(g.x - 6.2, g.y);
+        return (
+          <group key={`${g.kind}${g.x}`}>
+            <mesh position={[bx, 0.08, bz]}>
+              <boxGeometry args={[5.5, 0.12, 0.5]} />
+              <meshStandardMaterial color="#FACC15" />
+            </mesh>
+            {g.kind === 'in' && (
+              <group position={[px, 0, pz]}>
+                <mesh position={[0, 1.6, 0]}><cylinderGeometry args={[0.06, 0.06, 3.2, 6]} /><meshStandardMaterial color="#64748B" /></mesh>
+                <mesh position={[0, 3.3, 0]}><boxGeometry args={[1.2, 1.2, 0.08]} /><meshStandardMaterial color="#1D4ED8" /></mesh>
+                <Text font={MAP_FONT_800} fontSize={0.95} color="#FFFFFF" position={[0, 3.3, 0.05]}>P</Text>
+                <Text font={MAP_FONT_800} fontSize={0.95} color="#FFFFFF" position={[0, 3.3, -0.05]} rotation={[0, Math.PI, 0]}>P</Text>
+              </group>
+            )}
+            {[0, 0.7].map((dx) => (
+              <mesh key={dx} position={[tx + dx, 0.45, tz]}>
+                <cylinderGeometry args={[0.28, 0.24, 0.9, 10]} />
+                <meshStandardMaterial color={dx ? '#16A34A' : '#F59E0B'} />
+              </mesh>
+            ))}
+          </group>
+        );
+      })}
+      {ev.map((sl) => {
+        const d = sl.l / 2 - 0.25;
+        const [x, z] = toWorld(sl.x + Math.cos(sl.heading) * d, sl.y + Math.sin(sl.heading) * d);
+        return (
+          <group key={`ev${sl.code}`} position={[x, 0, z]} rotation={[0, sl.heading, 0]}>
+            <mesh position={[0, 0.7, 0]} castShadow><boxGeometry args={[0.3, 1.4, 0.5]} /><meshStandardMaterial color="#F8FAFC" /></mesh>
+            <mesh position={[-0.16, 1, 0]}><boxGeometry args={[0.04, 0.4, 0.36]} /><meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={0.6} /></mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+/** Vạch qua đường trước mỗi cổng, cắt ngang đường chính gần nhất phía ngoài cổng. */
+export function Crosswalks({ gates, context, depth, toWorld }) {
+  const stripes = [];
+  for (const g of gates) {
+    if (g.kind === 'ramp') continue;
+    const out = g.y <= depth / 2 ? -1 : 1;
+    const roads = context.filter((c) => c.kind === 'road' && (out < 0 ? c.y1 <= g.y + 0.5 : c.y0 >= g.y - 0.5));
+    if (!roads.length) continue;
+    const road = roads.reduce((a, b) => (Math.abs((a.y0 + a.y1) / 2 - g.y) < Math.abs((b.y0 + b.y1) / 2 - g.y) ? a : b));
+    for (let k = 0; k < 7; k++) stripes.push({ x: g.x - 3 + k, y: (road.y0 + road.y1) / 2, len: road.y1 - road.y0 - 1.2, key: `${g.kind}${k}` });
+  }
+  return (
+    <Instances limit={Math.max(stripes.length, 1)} raycast={noRaycast}>
+      <planeGeometry args={[0.5, 1]} />
+      <meshStandardMaterial color="#F8FAFC" />
+      {stripes.map((st) => {
+        const [x, z] = toWorld(st.x, st.y);
+        return <Instance key={st.key} position={[x, -0.005, z]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, st.len, 1]} />;
+      })}
+    </Instances>
+  );
+}
+
+/* ───────────────────────── Khu phố tới rìa khu vực ───────────────────────── */
+
+const MODULE = 3.2; // m mỗi ô cửa sổ
+
+/** Gộp mọi khối nhà cùng bảng màu thành 1 hình học (UV theo mét để cửa sổ không bị kéo giãn). */
+function mergeTowers(list, toWorld) {
+  if (!list.length) return null;
+  const geos = list.map((b) => {
+    const g = new BoxGeometry(b.w, b.h, b.d);
+    const uv = g.attributes.uv;
+    for (let f = 0; f < 6; f++) {
+      for (let k = 0; k < 4; k++) {
+        const i = f * 4 + k;
+        if (f === 2 || f === 3) {
+          uv.setXY(i, 0.01, 0.01); // mái / đáy: màu nền
+        } else {
+          const across = f < 2 ? b.d : b.w;
+          uv.setXY(i, (uv.getX(i) * across) / MODULE / 4, (uv.getY(i) * b.h) / MODULE / 4);
+        }
+      }
+    }
+    const [x, z] = toWorld(b.x, b.y);
+    g.translate(x, b.h / 2, z);
+    return g;
+  });
+  const merged = mergeGeometries(geos);
+  geos.forEach((g) => g.dispose());
+  return merged;
+}
+
+function mergeRoofs(list, toWorld) {
+  if (!list.length) return null;
+  const geos = list.map((b) => {
+    const g = new BoxGeometry(b.w + 0.4, 0.6, b.d + 0.4);
+    const [x, z] = toWorld(b.x, b.y);
+    g.translate(x, b.h + 0.3, z);
+    return g;
+  });
+  const merged = mergeGeometries(geos);
+  geos.forEach((g) => g.dispose());
+  return merged;
+}
+
+export function District({ size, context, area, toWorld }) {
+  const { length: L, depth: D } = size;
+  const plan = useMemo(() => districtLayout({ L, D, context, area }), [L, D, context, area]);
+  const textures = useMemo(() => FACADES.map(([b, l]) => windowTexture(b, l)), []);
+  const towers = useMemo(
+    () => FACADES.map((_, k) => mergeTowers(plan.buildings.filter((b) => b.pal === k), toWorld)),
+    [plan], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const roofs = useMemo(() => mergeRoofs(plan.buildings, toWorld), [plan]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => {
+    towers.forEach((g) => g?.dispose());
+    roofs?.dispose();
+  }, [towers, roofs]);
+  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
+  const trees = useMemo(() => {
+    const r = rng(L * 7 + D * 3 + 1);
+    return plan.trees.map((t) => treeAt(r, t.x, t.y, 0.8));
+  }, [plan, L, D]);
+
+  const rect = (q) => {
+    const [x, z] = toWorld((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2);
+    return { x, z, w: q.x1 - q.x0, d: q.y1 - q.y0 };
+  };
+  return (
+    <group raycast={noRaycast}>
+      <Instances limit={Math.max(plan.roads.length, 1)} receiveShadow>
+        <planeGeometry args={[1, 1]} />
+        <meshStandardMaterial color="#3F4652" roughness={0.95} />
+        {plan.roads.map((q, i) => {
+          const o = rect(q);
+          return <Instance key={i} position={[o.x, -0.02, o.z]} rotation={[-Math.PI / 2, 0, 0]} scale={[o.w, o.d, 1]} />;
+        })}
+      </Instances>
+      <Instances limit={Math.max(plan.sidewalks.length, 1)} receiveShadow>
+        <boxGeometry args={[1, 0.15, 1]} />
+        <meshStandardMaterial color="#D6D3D1" roughness={0.9} />
+        {plan.sidewalks.map((q, i) => {
+          const o = rect(q);
+          return <Instance key={i} position={[o.x, 0.075, o.z]} scale={[o.w, 1, o.d]} />;
+        })}
+      </Instances>
+      <Instances limit={Math.max(plan.plazas.length, 1)}>
+        <boxGeometry args={[1, 0.18, 1]} />
+        <meshStandardMaterial color="#86C27A" roughness={1} />
+        {plan.plazas.map((q, i) => {
+          const o = rect(q);
+          return <Instance key={i} position={[o.x, 0.09, o.z]} scale={[o.w, 1, o.d]} />;
+        })}
+      </Instances>
+      {towers.map((g, k) => g && (
+        <mesh key={k} geometry={g} castShadow receiveShadow>
+          <meshStandardMaterial map={textures[k]} roughness={0.8} />
+        </mesh>
+      ))}
+      {roofs && (
+        <mesh geometry={roofs}>
+          <meshStandardMaterial color="#94A3B8" roughness={0.9} />
+        </mesh>
+      )}
+      <Trees points={trees} toWorld={toWorld} />
+    </group>
   );
 }
