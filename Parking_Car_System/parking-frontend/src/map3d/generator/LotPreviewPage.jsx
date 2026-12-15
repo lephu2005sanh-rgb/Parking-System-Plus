@@ -2,10 +2,11 @@
 //  - 3 bãi seed chưa có 3D (Bến Bạch Đằng, Lê Văn Tám, Tân Sơn Nhất) – bố cục theo sơ đồ 2D, đủ 2 tầng,
 //    mã ô khớp DB (T1-A-01 …);
 //  - bãi mẫu tự sinh từ kích thước + kiểu đỗ;
-//  - bản vẽ CAD (.dxf) người dùng tải lên → dựng 3D; xuất ngược bãi đang xem ra DXF.
+//  - bản vẽ CAD (.dxf) người dùng tải lên → dựng 3D; xuất ngược bãi đang xem ra DXF;
+//  - ?floorId=…: bản vẽ admin đã nhập cho tầng đó (GET /floors/{id}/layout) + trạng thái ô thật của toà nhà.
 // Có bảng đối chiếu QCVN 13:2018/BXD (chỉ điều 2.2.1.25 đã kiểm được văn bản; phần làn xe là khuyến nghị).
 // Không gọi API: kích thước là ước lượng, trạng thái ô là dữ liệu giả có seed cố định → "sơ đồ minh hoạ".
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Shape } from 'three';
 import { Canvas } from '@react-three/fiber';
 import { Billboard, OrbitControls, Text } from '@react-three/drei';
@@ -13,6 +14,9 @@ import { LAYOUT_PRESETS, generateLot, slotCorners } from './lotGenerator';
 import { BUILDING_LAYOUTS, FLOOR_HEIGHT, buildBuilding } from './buildingLayouts';
 import { checkStandards } from './standards';
 import { lotFromDxf, lotToDxf } from './dxf';
+import { lotFromStoredLayout, sampleDxf } from './cadImport';
+import axiosClient from '../../api/axiosClient';
+import { STATE_OF } from '../lot/lotModel';
 import { CARS, ST } from '../lot/lotModel';
 import { MAP_FONT_800 } from '../ground/fonts';
 import {
@@ -31,16 +35,6 @@ const SAMPLE_LOTS = {
   },
   narrow: { label: 'Bãi mẫu hẹp dọc đường 120 × 22 m', length: 120, depth: 22 },
 };
-
-// Bản vẽ mẫu để thử chức năng đọc CAD khi chưa có file: bãi chữ L đỗ chéo 60°, ghi ra DXF rồi đọc lại.
-let sampleDxf;
-function getSampleDxf() {
-  sampleDxf ??= lotToDxf(generateLot({
-    length: 72, depth: 46, ...LAYOUT_PRESETS.angled60, accessible: 2,
-    outline: [[0, 0], [72, 0], [72, 24], [44, 24], [44, 46], [0, 46]],
-  }), slotCorners);
-  return sampleDxf;
-}
 
 const CHECK_ICON = { ok: '✓', error: '✕', advice: '!' };
 
@@ -125,12 +119,12 @@ const CONTEXT_INK = { water: '#E0F2FE', park: '#14532D', road: '#F1F5F9' };
 const EXPLODE_GAP = 10; // m – khoảng tách tầng khi xem "Cả 2 tầng"
 
 /** Một tầng bãi: mặt nhựa, mũi tên chiều chạy, ô, nhãn, cổng. Nâng lên `lift` m. */
-function FloorLayer({ lot, size, lift, selected, onSelect, raised, multiStorey }) {
+function FloorLayer({ lot, size, lift, selected, onSelect, raised, multiStorey, statusOf = mockStatus }) {
   const { length, depth } = size;
   // Mét → đơn vị three 1:1, tâm bãi ở gốc; y (sâu vào trong) → −z, đường nằm phía camera (+z).
   const toWorld = (x, y) => [x - length / 2, depth / 2 - y];
 
-  const statuses = useMemo(() => lot.slots.map((s) => mockStatus(s.code)), [lot]);
+  const statuses = useMemo(() => lot.slots.map((s) => statusOf(s.code)), [lot, statusOf]);
   const shape = useMemo(
     () => polygonShape(lot.outline.map(([x, y]) => [x - length / 2, depth / 2 - y])),
     [lot.outline, length, depth],
@@ -235,7 +229,7 @@ function FloorLayer({ lot, size, lift, selected, onSelect, raised, multiStorey }
 }
 
 /** Nền, cảnh xung quanh và các tầng. */
-function SiteScene({ size, context: baseContext, floors, selected, onSelect, multiStorey }) {
+function SiteScene({ size, context: baseContext, floors, selected, onSelect, multiStorey, statusOf }) {
   const { length, depth } = size;
   const area = useMemo(() => districtArea(length, depth), [length, depth]);
   const context = useMemo(() => extendContext(baseContext, area), [baseContext, area]);
@@ -271,7 +265,7 @@ function SiteScene({ size, context: baseContext, floors, selected, onSelect, mul
       })}
       {floors.map((f) => (
         <FloorLayer key={f.key} lot={f.lot} size={size} lift={f.lift} raised={f.lift > 0}
-          multiStorey={multiStorey} selected={selected} onSelect={onSelect} />
+          multiStorey={multiStorey} selected={selected} onSelect={onSelect} statusOf={statusOf} />
       ))}
     </>
   );
@@ -295,6 +289,39 @@ function NumberField({ label, value, step = 0.1, min, onChange }) {
   );
 }
 
+const EMPTY_LOT = {
+  outline: [[0, 0], [40, 0], [40, 20], [0, 20]], size: { length: 40, depth: 20 }, oneWay: false,
+  aisles: [], endLanes: [], gates: [], slots: [], zones: [], stats: { total: 0, zones: 0, areaPerSlot: null },
+};
+
+/** Bản vẽ admin đã nhập cho một tầng + trạng thái ô thật của toà nhà (làm mới 30 s/lần). */
+function useSavedFloor(floorId) {
+  const [state, setState] = useState({ loading: Boolean(floorId) });
+  useEffect(() => {
+    if (!floorId) return undefined;
+    let alive = true;
+    let timer;
+    axiosClient.get(`/floors/${floorId}/layout`)
+      .then((res) => {
+        const info = res.data?.data;
+        if (!alive) return;
+        setState({ info, lot: lotFromStoredLayout(info.layout), live: null });
+        const refresh = () => axiosClient.get(`/buildings/${info.buildingId}/slots`)
+          .then((r) => {
+            if (!alive) return;
+            const live = new Map((r.data?.data || []).map((x) => [x.code, STATE_OF[x.status] || 'M']));
+            setState((st) => ({ ...st, live }));
+          })
+          .catch(() => {});
+        refresh();
+        timer = setInterval(refresh, 30000);
+      })
+      .catch((err) => alive && setState({ error: err.response?.data?.message || 'Không tải được bản vẽ của tầng này' }));
+    return () => { alive = false; clearInterval(timer); };
+  }, [floorId]);
+  return state;
+}
+
 const DEFAULT_CONTEXT = (L) => [
   { kind: 'road', label: 'ĐƯỜNG (minh hoạ)', x0: -40, x1: L + 40, y0: -12, y1: -2 },
 ];
@@ -302,10 +329,13 @@ const DEFAULT_CONTEXT = (L) => [
 export default function LotPreviewPage() {
   const params = new URLSearchParams(window.location.search);
   const initial = params.get('lot');
+  const floorIdParam = params.get('floorId');
   const [source, setSource] = useState(
-    initial in BUILDING_LAYOUTS || initial in SAMPLE_LOTS || initial === 'cad' ? initial : 'BACHDANG',
+    floorIdParam ? 'saved'
+      : initial in BUILDING_LAYOUTS || initial in SAMPLE_LOTS || initial === 'cad' ? initial : 'BACHDANG',
   );
-  const [cad, setCad] = useState(() => ({ name: 'Bản vẽ mẫu (tự sinh).dxf', text: getSampleDxf() }));
+  const saved = useSavedFloor(floorIdParam);
+  const [cad, setCad] = useState(() => ({ name: 'Bản vẽ mẫu (tự sinh).dxf', text: sampleDxf() }));
   const [presetKey, setPresetKey] = useState(params.get('layout') in LAYOUT_PRESETS ? params.get('layout') : 'perpendicular');
   const [dims, setDims] = useState(() => ({ ...LAYOUT_PRESETS[presetKey], accessible: 2 }));
   const [floorView, setFloorView] = useState(params.get('floor') || '1');
@@ -313,6 +343,7 @@ export default function LotPreviewPage() {
 
   const isBuilding = source in BUILDING_LAYOUTS;
   const isCad = source === 'cad';
+  const isSaved = source === 'saved';
   const building = useMemo(() => (isBuilding ? buildBuilding(source) : null), [isBuilding, source]);
   const cadResult = useMemo(() => {
     if (!isCad) return null;
@@ -320,14 +351,20 @@ export default function LotPreviewPage() {
       return lotFromDxf(cad.text);
     } catch (err) {
       // Bản vẽ lỗi thì vẫn dựng bãi mẫu để trang không trống
-      return { error: err.message, lot: lotFromDxf(getSampleDxf()).lot };
+      return { error: err.message, lot: lotFromDxf(sampleDxf()).lot };
     }
   }, [isCad, cad]);
   const generated = useMemo(
-    () => (isBuilding || isCad ? null : generateLot({ ...SAMPLE_LOTS[source], ...dims })),
-    [isBuilding, isCad, source, dims],
+    () => (isBuilding || isCad || isSaved ? null : generateLot({ ...SAMPLE_LOTS[source], ...dims })),
+    [isBuilding, isCad, isSaved, source, dims],
   );
-  const sampleLot = isCad ? cadResult.lot : generated;
+  const sampleLot = isSaved ? (saved.lot || EMPTY_LOT) : isCad ? cadResult.lot : generated;
+  // Bản vẽ đã lưu: trạng thái thật (L = đang tải, ô không có trong DB = M); còn lại: dữ liệu giả
+  const live = saved.live;
+  const statusOf = useMemo(
+    () => (isSaved ? (code) => (live ? live.get(code) ?? 'M' : 'L') : mockStatus),
+    [isSaved, live],
+  );
 
   const size = isBuilding ? building.size : sampleLot.size;
   const sampleLength = sampleLot?.size.length;
@@ -347,14 +384,14 @@ export default function LotPreviewPage() {
 
   const visibleSlots = shown.flatMap((f) => f.slots);
   const counts = visibleSlots.reduce((acc, s) => {
-    const k = mockStatus(s.code);
+    const k = statusOf(s.code);
     acc[k] = (acc[k] || 0) + 1;
     return acc;
   }, {});
   const sel = visibleSlots.find((s) => s.code === selected);
 
   // Bãi seed và bãi tự sinh dùng một cỡ ô cho cả bãi; bản vẽ CAD thì kiểm từng ô.
-  const checks = isCad
+  const checks = isCad || isSaved
     ? checkStandards({}, visibleSlots)
     : checkStandards(isBuilding ? { stallW: 2.5, stallL: 5, aisle: 6, angle: 90 } : dims, visibleSlots);
 
@@ -381,13 +418,15 @@ export default function LotPreviewPage() {
       <aside className="lp-panel">
         <h1>Xem thử bãi đỗ 3D</h1>
         <p className="lp-note">
-          Sơ đồ minh hoạ – không phải bản vẽ thật.
-          {isCad
+          {isSaved ? 'Mặt bằng theo bản vẽ CAD.' : 'Sơ đồ minh hoạ – không phải bản vẽ thật.'}
+          {isSaved
+            ? ' Admin đã nhập cho tầng này; trạng thái ô lấy từ hệ thống (làm mới 30 giây/lần).'
+            : isCad
             ? ' Bãi dựng từ bản vẽ DXF: ranh giới, vị trí và kích thước ô lấy đúng theo file.'
             : isBuilding
             ? ' Số tầng, khu, mã ô khớp dữ liệu seed; cách xếp khu theo sơ đồ 2D hiện có; kích thước ước lượng theo ô 2,5 × 5 m.'
             : ' Ô theo mức tối thiểu 5 × 2,3 m của QCVN 13:2018/BXD; bề rộng làn là số khuyến nghị thường gặp.'}
-          {' '}Trạng thái ô là dữ liệu giả.
+          {!isSaved && ' Trạng thái ô là dữ liệu giả.'}
         </p>
 
         <label className="lp-field">
@@ -400,18 +439,25 @@ export default function LotPreviewPage() {
               {Object.entries(SAMPLE_LOTS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </optgroup>
             <optgroup label="Bản vẽ CAD">
+              {floorIdParam && <option value="saved">Bản vẽ đã nhập của tầng #{floorIdParam}</option>}
               <option value="cad">Đọc từ file .dxf</option>
             </optgroup>
           </select>
         </label>
 
-        {isCad ? (
+        {isSaved ? (
+          <p className="lp-desc">
+            {saved.error ? <span className="lp-err">{saved.error}</span>
+              : saved.info ? <><b>{saved.info.floorName}</b> · {saved.info.sourceName || 'bản vẽ CAD'} · {saved.info.slotCount} ô</>
+                : 'Đang tải bản vẽ…'}
+          </p>
+        ) : isCad ? (
           <div className="lp-cad">
             <label className="lp-file">
               <input type="file" accept=".dxf" onChange={onFile} />
               <span>Chọn file .dxf…</span>
             </label>
-            <button type="button" className="lp-link" onClick={() => { setCad({ name: 'Bản vẽ mẫu (tự sinh).dxf', text: getSampleDxf() }); setSelected(null); }}>
+            <button type="button" className="lp-link" onClick={() => { setCad({ name: 'Bản vẽ mẫu (tự sinh).dxf', text: sampleDxf() }); setSelected(null); }}>
               Dùng bản vẽ mẫu
             </button>
             <p className="lp-desc"><b>{cad.name}</b><br />
@@ -480,7 +526,7 @@ export default function LotPreviewPage() {
 
         {sel && (
           <div className="lp-sel">
-            Ô <b>{sel.code}</b> · khu {sel.zone} · {ST[mockStatus(sel.code)].name}
+            Ô <b>{sel.code}</b> · khu {sel.zone} · {ST[statusOf(sel.code)].name}
           </div>
         )}
         <button type="button" className="lp-export" onClick={exportDxf}>Tải bản vẽ DXF</button>
@@ -488,13 +534,13 @@ export default function LotPreviewPage() {
       </aside>
 
       <div className="lp-canvas">
-        <Canvas key={`${source}-${floorView}-${isCad ? cad.name : ''}`} shadows
+        <Canvas key={`${source}-${floorView}-${isCad ? cad.name : ''}-${isSaved && saved.lot ? 'ok' : ''}`} shadows
           camera={{ position: [0, camDist * (floorView === 'all' ? 0.8 : 0.95), camDist * 0.7], fov: 45 }}
           onPointerMissed={() => setSelected(null)}>
           <color attach="background" args={['#CFE3F5']} />
           <fog attach="fog" args={['#CFE3F5', camDist * 1.4, camDist * 1.4 + 260]} />
           <SiteScene size={size} context={context} floors={floors} selected={selected} onSelect={setSelected}
-            multiStorey={isBuilding} />
+            multiStorey={isBuilding} statusOf={statusOf} />
           <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.2} maxDistance={camDist * 3.2} minDistance={8}
             target={[0, floorView === 'all' ? (FLOOR_HEIGHT + EXPLODE_GAP) / 2 : 0, 0]} />
         </Canvas>

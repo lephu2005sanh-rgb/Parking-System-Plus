@@ -8,3 +8,10 @@ export const floorApi = {
   update: (id, data) => axiosClient.put(`/floors/${id}`, data),
   delete: (id) => axiosClient.delete(`/floors/${id}`),
 };
+
+/** Bản vẽ mặt bằng tầng (nhập từ CAD DXF). Xem: công khai; nhập / gỡ: ADMIN. */
+export const floorLayoutApi = {
+  get: (floorId) => axiosClient.get(`/floors/${floorId}/layout`),
+  import: (floorId, data) => axiosClient.post(`/floors/${floorId}/layout`, data),
+  remove: (floorId) => axiosClient.delete(`/floors/${floorId}/layout`),
+};

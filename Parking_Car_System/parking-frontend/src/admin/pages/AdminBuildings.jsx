@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Building2, Plus, Power, RefreshCw, Search, UserCog } from "lucide-react";
+import { Building2, FileUp, Plus, Power, RefreshCw, Search, UserCog } from "lucide-react";
 import { adminBuildingApi } from "../../api/admin/catalogApi";
 import { userApi } from "../../api/admin/userApi";
 import { useToast } from "../../ui/components/Toast";
@@ -7,6 +7,7 @@ import { useConfirm } from "../../ui/components/ConfirmDialog";
 import { Alert, Avatar, Badge, Bar, Card, Drawer, Empty, Field, PageHead, Select, SkeletonRows } from "../AdminUi";
 import { apiError, initials, matches, normRole, unwrap } from "../adminKit";
 import { hm } from "../opsKit";
+import { CadImportDrawer, View3dLink } from "./AdminCadImport";
 
 const BLANK = { name: "", address: "", phone: "", email: "", openTime: "06:00", closeTime: "22:00", latitude: "", longitude: "", description: "" };
 
@@ -148,6 +149,8 @@ export default function AdminBuildings() {
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [assignFor, setAssignFor] = useState(null);
+  const [cadFor, setCadFor] = useState(null);
+  const [imported, setImported] = useState(null); // { name, floorId } – lần nhập bản vẽ gần nhất
   const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
@@ -212,7 +215,7 @@ export default function AdminBuildings() {
 
   return (
     <>
-      <PageHead title="Bãi xe" subtitle="Mở bãi mới, ngừng hoặc mở lại, gán quản lý phụ trách. Tầng, chỗ đỗ, cổng, giá do quản lý bãi thiết lập.">
+      <PageHead title="Bãi xe" subtitle="Mở bãi mới, nhập mặt bằng từ bản vẽ CAD, ngừng hoặc mở lại, gán quản lý phụ trách. Cổng, giá do quản lý bãi thiết lập.">
         <button type="button" className="ad-btn icon" onClick={reload} aria-label="Tải lại" disabled={loading}>
           <RefreshCw size={16} />
         </button>
@@ -222,6 +225,15 @@ export default function AdminBuildings() {
       </PageHead>
 
       {error && <div style={{ marginBottom: 16 }}><Alert>{error}</Alert></div>}
+      {imported && (
+        <div style={{ marginBottom: 16 }}>
+          <Alert tone="info">
+            <span style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              Đã nhập bản vẽ cho {imported.name}. <View3dLink floorId={imported.floorId} />
+            </span>
+          </Alert>
+        </div>
+      )}
       {!loading && noManager > 0 && (
         <div style={{ marginBottom: 16 }}>
           <Alert tone="warn">{noManager} bãi đang hoạt động chưa có quản lý phụ trách.</Alert>
@@ -291,6 +303,10 @@ export default function AdminBuildings() {
                       </td>
                       <td className="right">
                         <div className="ad-actions">
+                          <button type="button" className="ad-btn sm" onClick={() => setCadFor(b)} disabled={!b.isActive}
+                            title="Tạo tầng / khu / ô từ bản vẽ CAD (.dxf)">
+                            <FileUp size={14} /> Bản vẽ CAD
+                          </button>
                           <button type="button" className="ad-btn sm" onClick={() => setAssignFor(b)} disabled={!b.isActive}>
                             <UserCog size={14} /> Gán quản lý
                           </button>
@@ -316,6 +332,13 @@ export default function AdminBuildings() {
       </Card>
 
       {creating && <CreateBuildingDrawer onClose={() => setCreating(false)} onCreated={() => { setCreating(false); reload(); }} />}
+      {cadFor && (
+        <CadImportDrawer
+          building={cadFor}
+          onClose={() => setCadFor(null)}
+          onDone={(floorId) => { setImported({ name: cadFor.name, floorId }); setCadFor(null); reload(); }}
+        />
+      )}
       {assignFor && (
         <AssignManagerDrawer
           building={assignFor}

@@ -88,6 +88,7 @@ public class SecurityConfig {
                         .requestMatchers("/ws", "/ws/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/vehicle-types/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/floors/building/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/floors/*/layout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/zones/floor/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/gates/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/slots/zone/**").permitAll()

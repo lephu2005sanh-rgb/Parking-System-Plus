@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Ban, ChevronRight, Edit2, Plus,
+  Ban, Box, ChevronRight, Edit2, Plus,
   Search, X,
 } from "lucide-react";
 import { buildingApi } from "../../api/manager/buildingApi";
-import { floorApi } from "../../api/manager/floorApi";
+import { floorApi, floorLayoutApi } from "../../api/manager/floorApi";
 import { zoneApi } from "../../api/manager/zoneApi";
 import { parkingSlotApi } from "../../api/manager/parkingSlotApi";
 import { vehicleTypeApi } from "../../api/manager/vehicleTypeApi";
@@ -86,6 +86,8 @@ export default function ParkingStructurePage() {
   const [zoneModal, setZoneModal] = useState(null);
   const [slotModal, setSlotModal] = useState(null);
   const [gateModal, setGateModal] = useState(null);
+  // Bản vẽ CAD đã nhập của tầng đang xem (null = chưa có)
+  const [layoutByFloor, setLayoutByFloor] = useState({ floorId: null, data: null });
 
   useEffect(() => {
     void loadAll();
@@ -173,6 +175,22 @@ export default function ParkingStructurePage() {
   }, [buildingFloors, selectedFloorId]);
 
   const selectedFloor = buildingFloors.find((f) => String(f.id) === String(resolvedFloorId));
+
+  // Bản vẽ CAD do admin nhập (trang Admin → Bãi xe); quản lý chỉ xem 3D.
+  function loadFloorLayout(floorId) {
+    return floorLayoutApi.get(floorId)
+      .then((res) => ({ floorId, data: unwrapApiData(res.data, null) }))
+      .catch(() => ({ floorId, data: null })); // 404 = tầng chưa có bản vẽ
+  }
+
+  useEffect(() => {
+    if (!resolvedFloorId) return undefined;
+    let alive = true;
+    loadFloorLayout(resolvedFloorId).then((v) => { if (alive) setLayoutByFloor(v); });
+    return () => { alive = false; };
+  }, [resolvedFloorId]);
+  const floorLayout = layoutByFloor.floorId === resolvedFloorId ? layoutByFloor.data : null;
+
 
   const buildingGates = useMemo(
     () => gates
@@ -667,6 +685,15 @@ export default function ParkingStructurePage() {
             <div className="border-t border-border p-5">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-foreground">Zone — {selectedFloor?.label} {selectedFloor?.name}</h3>
+                <div className="flex items-center gap-2">
+                  {floorLayout && (
+                    <a href={`/map3d/preview?floorId=${resolvedFloorId}`} target="_blank" rel="noreferrer"
+                      className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-primary hover:bg-primary/5"
+                      title={`Bản vẽ: ${floorLayout.sourceName || "CAD"} · ${floorLayout.slotCount} ô`}>
+                      <Box size={13} /> Xem 3D theo bản vẽ
+                    </a>
+                  )}
+                </div>
               </div>
               {floorZones.length === 0 ? (
                 <ManagerEmptyState title="Chưa có zone" description="Zone được cấu hình sẵn theo hệ thống — liên hệ đội kỹ thuật nếu chưa thấy zone nào." />
