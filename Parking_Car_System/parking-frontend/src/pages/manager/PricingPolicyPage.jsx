@@ -288,7 +288,7 @@ export default function PricingPolicyPage() {
                   <div className="flex gap-2">
                     <ManagerSecondaryButton type="button" onClick={() => handleEdit(item)}>Sửa</ManagerSecondaryButton>
                     {item.isActive && (
-                      <ManagerSecondaryButton type="button" className="border-rose-200 text-rose-600 hover:bg-rose-50" onClick={() => handleDeactivate(item.policyId)}>Tắt</ManagerSecondaryButton>
+                      <ManagerSecondaryButton type="button" className="danger" onClick={() => handleDeactivate(item.policyId)}>Tắt</ManagerSecondaryButton>
                     )}
                   </div>
                 </ManagerCell>

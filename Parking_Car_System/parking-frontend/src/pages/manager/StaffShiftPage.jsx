@@ -616,7 +616,7 @@ export default function StaffShiftPage() {
                 <div className="flex gap-3">
                   <ManagerPrimaryButton type="submit" className="flex-1" disabled={!canAssign}>{editingId ? "Lưu thay đổi" : "Gán ca làm"}</ManagerPrimaryButton>
                   {editingId ? (
-                    <ManagerSecondaryButton type="button" className="border-amber-200 text-amber-600 hover:bg-amber-50" onClick={() => handleDelete(editingId)}>Bỏ phân ca</ManagerSecondaryButton>
+                    <ManagerSecondaryButton type="button" className="danger" onClick={() => handleDelete(editingId)}>Bỏ phân ca</ManagerSecondaryButton>
                   ) : null}
                   <ManagerSecondaryButton type="button" className="flex-1" onClick={handleCloseModal}>Hủy</ManagerSecondaryButton>
                 </div>

@@ -335,7 +335,7 @@ body.ad-page .pk-chat-panel { display: none !important; }
 
 /* ── Empty / loading / alert ─────────────────────────────── */
 .ad-empty { padding: 44px 20px; text-align: center; color: var(--ad-ink-3); }
-.ad-empty svg { color: #c3c6d6; margin-bottom: 10px; }
+.ad-empty svg { color: #c3c6d6; margin: 0 auto 10px; display: block; }
 .ad-empty b { display: block; color: var(--ad-ink-2); font-size: 14px; margin-bottom: 4px; }
 .ad-skel { background: linear-gradient(90deg, #f0f1f6 25%, #f7f8fb 50%, #f0f1f6 75%); background-size: 200% 100%; animation: ad-shimmer 1.2s infinite; border-radius: 8px; }
 @keyframes ad-shimmer { to { background-position: -200% 0; } }
@@ -720,3 +720,65 @@ input.ad-input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 .ad-portal-content thead th:first-child, .ad-portal-content tbody td:first-child { border-radius: 10px 0 0 10px; }
 .ad-portal-content thead th:last-child, .ad-portal-content tbody td:last-child { border-radius: 0 10px 10px 0; }
 .ad-portal-content tbody tr:hover td { background: #f7f8fc; }
+
+/* ── Bộ component dùng chung cho trang quản lý / nhân viên (ManagerUi, StaffUi) ─────────── */
+.ad-kpi-ic.red { background: var(--ad-bad-soft); color: var(--ad-bad); }
+.ad-kpi-ic.slate { background: #f0f1f6; color: var(--ad-ink-2); }
+.ad-kpi-ic.sm { width: 28px; height: 28px; border-radius: 8px; }
+
+.ad-statbar { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.ad-stat {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px;
+  font: inherit; text-align: left; color: var(--ad-ink);
+}
+button.ad-stat { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+button.ad-stat:hover { border-color: #cfd2e2; box-shadow: 0 6px 20px rgba(22, 26, 46, .07); }
+.ad-stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ad-stat-top span { font-size: 12.5px; font-weight: 500; color: var(--ad-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-stat > b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.ad-stat > small { font-size: 12px; color: var(--ad-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-stat > b.tone-violet { color: var(--ad-brand-2); }
+.ad-stat > b.tone-sky { color: var(--ad-info); }
+.ad-stat > b.tone-green { color: var(--ad-ok); }
+.ad-stat > b.tone-amber { color: var(--ad-warn); }
+.ad-stat > b.tone-red { color: var(--ad-bad); }
+
+.ad-card-head { flex-wrap: wrap; }
+.ad-card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ad-card-btn { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.ad-card-btn > .ad-card { transition: border-color .15s, box-shadow .15s; }
+.ad-card-btn:hover > .ad-card { border-color: #cfd2e2; box-shadow: 0 6px 20px rgba(22, 26, 46, .07); }
+
+.ad-table tbody tr.on td { background: var(--ad-brand-soft); }
+.ad-table tbody tr.filler:hover td { background: transparent; }
+
+.ad-empty.ok svg { color: var(--ad-ok); }
+.ad-btn > svg { flex: none; }
+
+/* Ô nhập của bộ component cũ: khung giống .ad-input, khoảng đệm để trong layer để class Tailwind (pl-10…) vẫn thắng */
+.ad-kin {
+  min-height: 38px; border: 1px solid var(--ad-line); border-radius: 10px;
+  background-color: #fff; color: var(--ad-ink); font: inherit; font-size: 13.5px; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.ad-kin:focus { border-color: var(--ad-brand); box-shadow: 0 0 0 3px rgba(79, 70, 229, .14); }
+.ad-kin::placeholder { color: var(--ad-ink-3); }
+.ad-kin:disabled { background: #f6f7fb; color: var(--ad-ink-3); cursor: not-allowed; }
+@layer base {
+  .ad-kin { padding: 0 12px; }
+  .ad-kin.ad-kin-area { min-height: 90px; padding: 9px 12px; resize: vertical; }
+  .ad-portal-content input:not([type]):not(.ad-input) { padding: 0 12px; }
+}
+.ad-portal-content input:not([type]):not(.ad-input) {
+  min-height: 38px; border: 1px solid var(--ad-line); border-radius: 10px;
+  background-color: #fff; color: var(--ad-ink); font: inherit; font-size: 13.5px; outline: none;
+}
+
+/* Thẻ Tailwind còn sót trong trang cũ: bo góc + bóng giống .ad-card */
+.ad-portal-content .rounded-3xl.border.bg-card { border-radius: var(--ad-radius); border-color: var(--ad-line); box-shadow: var(--ad-shadow); }
+
+/* Bo góc Tailwind trong trang cũ về cùng thang với admin (10–14px) */
+.ad-portal-content .rounded-2xl { border-radius: 12px; }
+.ad-portal-content .rounded-3xl { border-radius: var(--ad-radius); }
+.ad-portal-content .shadow-2xl.rounded-3xl { border-radius: 16px; }
+.ad-portal-content .border-dashed.border-border { border-color: #dcdeea; }

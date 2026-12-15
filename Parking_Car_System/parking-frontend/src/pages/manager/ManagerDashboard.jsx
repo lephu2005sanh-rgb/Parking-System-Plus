@@ -3,7 +3,7 @@ import { dashboardApi } from "../../api/manager/dashboardApi";
 import { reportApi } from "../../api/manager/reportApi";
 import { staffShiftApi } from "../../api/manager/staffShiftApi";
 import { notificationApi } from "../../api/notificationApi";
-import { getUserId } from "../../utils/auth";
+import { getAssignedBuildingName, getUserId } from "../../utils/auth";
 import { unwrapApiData } from "../../utils/api";
 import {
   Bar,
@@ -18,7 +18,7 @@ import {
   YAxis,
   Legend,
 } from "recharts";
-import { ManagerStatBar } from "../../ui/components/manager/ManagerUi";
+import { ManagerPageHeader, ManagerStatBar } from "../../ui/components/manager/ManagerUi";
 
 function asArray(payload) {
   if (Array.isArray(payload)) return payload;
@@ -169,6 +169,10 @@ export default function ManagerDashboard() {
 
   return (
     <div className="space-y-5">
+      <ManagerPageHeader
+        title="Trang chủ"
+        description={`Tình hình vận hành${getAssignedBuildingName() ? ` của ${getAssignedBuildingName()}` : " bãi xe"}`}
+      />
       <ManagerStatBar items={stats} />
 
       <div className="grid lg:grid-cols-[1fr_380px] gap-5">

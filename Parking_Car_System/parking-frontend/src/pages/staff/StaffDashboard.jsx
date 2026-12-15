@@ -7,11 +7,11 @@ import { requestApi } from "../../api/driver/requestApi";
 import { ocrApi } from "../../api/staff/ocrApi";
 import { exceptionApi } from "../../api/staff/exceptionApi";
 import { sessionApi } from "../../api/staff/sessionApi";
-import { getUserId } from "../../utils/auth";
+import { getAssignedBuildingName, getUserId } from "../../utils/auth";
 import { unwrapApiData } from "../../utils/api";
 import { vehicleTypeApi } from "../../api/manager/vehicleTypeApi";
 import { formatStaffCurrency, formatStaffDateTime } from "./staffPortalState";
-import { StaffEmptyState, StaffPageSection, StaffStatBar, StaffStatusBadge } from "./StaffUi";
+import { StaffEmptyState, StaffPageHeader, StaffPageSection, StaffStatBar, StaffStatusBadge } from "./StaffUi";
 
 function formatElapsed(entryTime) {
   if (!entryTime) return "--";
@@ -203,8 +203,12 @@ export default function StaffDashboard() {
 
   return (
     <div className="space-y-5">
+      <StaffPageHeader
+        title="Trang chủ"
+        description={`Tình hình ca trực${getAssignedBuildingName() ? ` tại ${getAssignedBuildingName()}` : ""}`}
+      />
       {error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200">
+        <div className="ad-alert error">
           {error}
         </div>
       ) : null}

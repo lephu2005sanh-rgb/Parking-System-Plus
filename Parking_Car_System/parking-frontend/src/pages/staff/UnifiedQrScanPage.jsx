@@ -894,10 +894,10 @@ export default function UnifiedScanPage() {
                         </StaffSelect>
                       </div>
 
-                      {error && <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200">{error}</div>}
+                      {error && <div className="ad-alert error">{error}</div>}
 
                       {isConfirmedBooking && !qrToken.trim() && (
-                        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
+                        <div className="ad-alert warn">
                           Không có QR — hệ thống sẽ dùng <strong>Staff Override</strong>: xe vào không cần QR, booking vẫn được liên kết. Khi ra, staff quét/nhập biển số như bình thường, không cần QR.
                         </div>
                       )}
@@ -1061,7 +1061,7 @@ export default function UnifiedScanPage() {
               </div>
 
               <form onSubmit={handleLowConfidenceConfirm} className="space-y-4">
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
+                <div className="ad-alert warn">
                   OCR phát hiện <span className="font-semibold">{pendingLowConfidenceScan.detectedPlate || "UNKNOWN"}</span> với độ tin cậy
                   {" "}
                   <span className="font-semibold">{Math.round((pendingLowConfidenceScan.plateConfidenceScore || 0) * 100)}%</span>.
@@ -1084,7 +1084,7 @@ export default function UnifiedScanPage() {
                 </div>
 
                 {lowConfidenceError && (
-                  <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200">
+                  <div className="ad-alert error">
                     {lowConfidenceError}
                   </div>
                 )}
@@ -1182,7 +1182,7 @@ export default function UnifiedScanPage() {
               )}
 
               {manualEntryError && (
-                <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200">
+                <div className="ad-alert error">
                   {manualEntryError}
                 </div>
               )}

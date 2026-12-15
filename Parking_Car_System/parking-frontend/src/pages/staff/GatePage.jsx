@@ -172,7 +172,7 @@ export default function MapPage() {
   return (
     <div className="space-y-5">
       {loadError && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
+        <div className="ad-alert warn">
           {loadError}
         </div>
       )}
