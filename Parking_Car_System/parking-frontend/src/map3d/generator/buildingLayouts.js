@@ -100,7 +100,7 @@ function bulge(length, depth, { left = 0, front = 0 }) {
 
 /**
  * context: vật thể xung quanh để nhận ra bãi (sông, công viên, đường) – toạ độ cùng khung (m).
- * kind: water | park | road. Chỉ mang tính minh hoạ.
+ * kind: water | park | road | city (dãy nhà) | terminal (nhà ga). Chỉ mang tính minh hoạ.
  */
 export const BUILDING_LAYOUTS = {
   BACHDANG: {
@@ -122,6 +122,8 @@ export const BUILDING_LAYOUTS = {
     context: (L, D) => [
       { kind: 'water', label: 'SÔNG SÀI GÒN', x0: -20, x1: L + 20, y0: D + 4, y1: D + 34 },
       { kind: 'road', label: 'ĐƯỜNG TÔN ĐỨC THẮNG', x0: -20, x1: L + 20, y0: -12, y1: -2 },
+      { kind: 'city', x0: -75, x1: -24, y0: -2, y1: D + 30, tall: 1.4 },
+      { kind: 'city', x0: L + 24, x1: L + 75, y0: -2, y1: D + 30, tall: 1.4 },
     ],
   },
   LEVANTAM: {
@@ -148,6 +150,8 @@ export const BUILDING_LAYOUTS = {
       { kind: 'park', label: 'CÔNG VIÊN LÊ VĂN TÁM', x0: -34, x1: -6, y0: -4, y1: D + 4 },
       { kind: 'road', label: 'ĐƯỜNG HAI BÀ TRƯNG', x0: -40, x1: L + 20, y0: -12, y1: -2 },
       { kind: 'road', label: '', x0: -40, x1: L + 20, y0: D + 2, y1: D + 9 },
+      { kind: 'city', x0: -40, x1: L + 30, y0: D + 12, y1: D + 30 },
+      { kind: 'city', x0: L + 26, x1: L + 60, y0: -2, y1: D, tall: 0.8 },
     ],
   },
   TSN: {
@@ -170,6 +174,7 @@ export const BUILDING_LAYOUTS = {
     context: (L, D) => [
       { kind: 'road', label: 'LÀN ĐÓN / TRẢ KHÁCH', x0: -20, x1: L + 20, y0: -14, y1: -5 },
       { kind: 'road', label: 'ĐƯỜNG TRƯỜNG SƠN — SÂN BAY', x0: -20, x1: L + 20, y0: D + 3, y1: D + 13 },
+      { kind: 'terminal', x0: -10, x1: L + 10, y0: D + 18, y1: D + 40 },
     ],
   },
 };

@@ -11,6 +11,7 @@ import { LAYOUT_PRESETS, generateLot } from './lotGenerator';
 import { BUILDING_LAYOUTS, FLOOR_HEIGHT, buildBuilding } from './buildingLayouts';
 import { CARS, ST } from '../lot/lotModel';
 import { MAP_FONT_800 } from '../ground/fonts';
+import { CarFleet, Curb, GateModel, LampPosts, LaneMarkings, Structure, Surroundings, WheelStops } from './PreviewScenery';
 
 /** Bãi mẫu. Kích thước ước lượng cho có hình dạng, không đo từ bãi thật. */
 const SAMPLE_LOTS = {
@@ -43,7 +44,7 @@ function mockStatus(code) {
   return 'A';
 }
 
-function Slot({ slot, status, carColor, selected, onSelect, toWorld }) {
+function Slot({ slot, status, selected, onSelect, toWorld }) {
   const [x, z] = toWorld(slot.x, slot.y);
   const st = ST[status];
   return (
@@ -57,18 +58,6 @@ function Slot({ slot, status, carColor, selected, onSelect, toWorld }) {
         <boxGeometry args={[slot.l - 0.24, 0.02, slot.w - 0.24]} />
         <meshStandardMaterial color={st.bg} />
       </mesh>
-      {status === 'O' && carColor && (
-        <group position={[0.15, 0, 0]}>
-          <mesh position={[0, 0.55, 0]} castShadow>
-            <boxGeometry args={[4.3, 0.7, 1.8]} />
-            <meshStandardMaterial color={carColor[2]} />
-          </mesh>
-          <mesh position={[-0.2, 1.15, 0]} castShadow>
-            <boxGeometry args={[2.3, 0.55, 1.6]} />
-            <meshStandardMaterial color={carColor[0]} />
-          </mesh>
-        </group>
-      )}
     </group>
   );
 }
@@ -94,12 +83,11 @@ function Arrow({ x, z, rot }) {
 }
 
 const GATE_COLORS = { in: '#16A34A', out: '#DC2626', ramp: '#0284C7' };
-const CONTEXT_COLORS = { water: '#93C5FD', park: '#86EFAC', road: '#9CA3AF' };
-const CONTEXT_INK = { water: '#1E3A8A', park: '#14532D', road: '#F8FAFC' };
+const CONTEXT_INK = { water: '#E0F2FE', park: '#14532D', road: '#F1F5F9' };
 const EXPLODE_GAP = 10; // m – khoảng tách tầng khi xem "Cả 2 tầng"
 
 /** Một tầng bãi: mặt nhựa, mũi tên chiều chạy, ô, nhãn, cổng. Nâng lên `lift` m. */
-function FloorLayer({ lot, size, lift, selected, onSelect, raised }) {
+function FloorLayer({ lot, size, lift, selected, onSelect, raised, multiStorey }) {
   const { length, depth } = size;
   // Mét → đơn vị three 1:1, tâm bãi ở gốc; y (sâu vào trong) → −z, đường nằm phía camera (+z).
   const toWorld = (x, y) => [x - length / 2, depth / 2 - y];
@@ -136,6 +124,13 @@ function FloorLayer({ lot, size, lift, selected, onSelect, raised }) {
 
   const corners = [[0, 0], [length, 0], [length, depth], [0, depth]];
 
+  // Xe đỗ đầu vào trong, lùi 0,15 m về phía tường.
+  const cars = useMemo(() => lot.slots.flatMap((s, i) => {
+    if (statuses[i] !== 'O') return [];
+    const [x, z] = toWorld(s.x + Math.cos(s.heading) * 0.15, s.y + Math.sin(s.heading) * 0.15);
+    return [{ x, z, rot: s.heading, color: CARS[(i * 3) % CARS.length] }];
+  }), [lot, statuses]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <group position={[0, lift, 0]}>
       {raised && (
@@ -156,13 +151,19 @@ function FloorLayer({ lot, size, lift, selected, onSelect, raised }) {
           })}
         </>
       )}
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <shapeGeometry args={[shape]} />
-        <meshStandardMaterial color="#4B5563" />
+        <meshStandardMaterial color="#4B5563" roughness={0.95} />
       </mesh>
+      <Curb outline={lot.outline} toWorld={toWorld} />
+      <LaneMarkings lot={lot} toWorld={toWorld} />
+      <WheelStops slots={lot.slots} toWorld={toWorld} />
+      <CarFleet cars={cars} />
+      {!raised && <LampPosts size={size} toWorld={toWorld} skip={lot.gates} />}
+      {multiStorey && <Structure lot={lot} toWorld={toWorld} parapet={raised} />}
       {arrows}
       {lot.slots.map((s, i) => (
-        <Slot key={s.code} slot={s} status={statuses[i]} carColor={CARS[(i * 3) % CARS.length]}
+        <Slot key={s.code} slot={s} status={statuses[i]}
           selected={selected === s.code} onSelect={onSelect} toWorld={toWorld} />
       ))}
       {lot.slots.map((s, i) => <SlotLabel key={`t${s.code}`} slot={s} status={statuses[i]} toWorld={toWorld} />)}
@@ -180,18 +181,8 @@ function FloorLayer({ lot, size, lift, selected, onSelect, raised }) {
         const color = GATE_COLORS[g.kind];
         return (
           <group key={g.kind + g.x} position={[wx, 0, wz]}>
-            {g.kind === 'ramp' ? (
-              <mesh position={[0, 0.6, 0]} rotation={[0, 0, 0.18]}>
-                <boxGeometry args={[6, 0.3, 4.5]} />
-                <meshStandardMaterial color={color} transparent opacity={0.8} />
-              </mesh>
-            ) : (
-              <>
-                <mesh position={[-3, 1.2, 0]}><boxGeometry args={[0.4, 2.4, 0.4]} /><meshStandardMaterial color={color} /></mesh>
-                <mesh position={[0, 2.2, 0]}><boxGeometry args={[6.4, 0.25, 0.25]} /><meshStandardMaterial color={color} /></mesh>
-              </>
-            )}
-            <Billboard position={[0, 4, 0]}>
+            <GateModel kind={g.kind} color={color} />
+            <Billboard position={[0, 4.6, 0]}>
               <Text font={MAP_FONT_800} fontSize={2} color={color} outlineWidth={0.14} outlineColor="#fff">
                 {g.label}
               </Text>
@@ -204,40 +195,39 @@ function FloorLayer({ lot, size, lift, selected, onSelect, raised }) {
 }
 
 /** Nền, cảnh xung quanh và các tầng. */
-function SiteScene({ size, context, floors, selected, onSelect }) {
+function SiteScene({ size, context, floors, selected, onSelect, multiStorey }) {
   const { length, depth } = size;
   const toWorld = (x, y) => [x - length / 2, depth / 2 - y];
+  const span = Math.max(length, depth) * 1.4;
+  const gates = floors[0]?.lot.gates || [];
   return (
     <>
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[40, 80, 50]} intensity={1.1} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
-        <planeGeometry args={[length * 4, depth * 8]} />
-        <meshStandardMaterial color="#D9E7D3" />
+      <hemisphereLight args={['#E0F2FE', '#A3B18A', 0.75]} />
+      <directionalLight position={[span * 0.45, span * 0.8, span * 0.35]} intensity={1.6} castShadow
+        shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}
+        shadow-camera-left={-span} shadow-camera-right={span} shadow-camera-top={span} shadow-camera-bottom={-span}
+        shadow-camera-far={span * 3} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
+        <planeGeometry args={[length * 5, depth * 10 + 200]} />
+        <meshStandardMaterial color="#B7CFA5" roughness={1} />
       </mesh>
-      {context.map((c, i) => {
+      <Surroundings context={context} size={size} toWorld={toWorld} gates={gates} />
+      {context.filter((c) => c.label).map((c, i) => {
         const [wx, wz] = toWorld((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2);
         const w = c.x1 - c.x0;
         const h = c.y1 - c.y0;
         const vertical = h > w;
         return (
-          <group key={`ctx${i}`}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[wx, -0.03, wz]}>
-              <planeGeometry args={[w, h]} />
-              <meshStandardMaterial color={CONTEXT_COLORS[c.kind]} />
-            </mesh>
-            {c.label && (
-              <Text font={MAP_FONT_800} fontSize={Math.min(2.4, Math.min(w, h) * 0.3)} color={CONTEXT_INK[c.kind]}
-                position={[wx, 0, wz]} rotation={[-Math.PI / 2, 0, vertical ? Math.PI / 2 : 0]}>
-                {c.label}
-              </Text>
-            )}
-          </group>
+          <Text key={`lbl${i}`} font={MAP_FONT_800} fontSize={Math.min(2.4, Math.min(w, h) * 0.28)}
+            color={CONTEXT_INK[c.kind]} position={[wx, 0.02, wz]}
+            rotation={[-Math.PI / 2, 0, vertical ? Math.PI / 2 : 0]}>
+            {c.label}
+          </Text>
         );
       })}
       {floors.map((f) => (
         <FloorLayer key={f.key} lot={f.lot} size={size} lift={f.lift} raised={f.lift > 0}
-          selected={selected} onSelect={onSelect} />
+          multiStorey={multiStorey} selected={selected} onSelect={onSelect} />
       ))}
     </>
   );
@@ -261,7 +251,10 @@ function NumberField({ label, value, step = 0.1, min, onChange }) {
   );
 }
 
-const DEFAULT_CONTEXT = (L) => [{ kind: 'road', label: 'ĐƯỜNG (minh hoạ)', x0: -40, x1: L + 40, y0: -12, y1: -2 }];
+const DEFAULT_CONTEXT = (L, D) => [
+  { kind: 'road', label: 'ĐƯỜNG (minh hoạ)', x0: -40, x1: L + 40, y0: -12, y1: -2 },
+  { kind: 'city', x0: -30, x1: L + 30, y0: D + 6, y1: D + 24 },
+];
 
 export default function LotPreviewPage() {
   const params = new URLSearchParams(window.location.search);
@@ -282,7 +275,7 @@ export default function LotPreviewPage() {
   );
 
   const size = isBuilding ? building.size : sampleLot.size;
-  const context = isBuilding ? building.context : DEFAULT_CONTEXT(size.length);
+  const context = isBuilding ? building.context : DEFAULT_CONTEXT(size.length, size.depth);
   const allFloors = isBuilding ? building.floors : [{ ...sampleLot, floor: 1 }];
   const shown = isBuilding && floorView !== 'all'
     ? allFloors.filter((f) => String(f.floor) === floorView)
@@ -384,11 +377,13 @@ export default function LotPreviewPage() {
       </aside>
 
       <div className="lp-canvas">
-        <Canvas key={`${source}-${floorView}`}
+        <Canvas key={`${source}-${floorView}`} shadows
           camera={{ position: [0, camDist * (floorView === 'all' ? 0.8 : 0.95), camDist * 0.7], fov: 45 }}
           onPointerMissed={() => setSelected(null)}>
-          <color attach="background" args={['#EEF2F7']} />
-          <SiteScene size={size} context={context} floors={floors} selected={selected} onSelect={setSelected} />
+          <color attach="background" args={['#CFE3F5']} />
+          <fog attach="fog" args={['#CFE3F5', camDist * 1.6, camDist * 4]} />
+          <SiteScene size={size} context={context} floors={floors} selected={selected} onSelect={setSelected}
+            multiStorey={isBuilding} />
           <OrbitControls makeDefault maxPolarAngle={Math.PI / 2.2}
             target={[0, floorView === 'all' ? (FLOOR_HEIGHT + EXPLODE_GAP) / 2 : 0, 0]} />
         </Canvas>
