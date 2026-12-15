@@ -134,7 +134,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-exit", roles = "STAFF")
+    @WithMockUser(username = "staff-exit", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void exitShouldKeepSlotOccupiedUntilParkingFeeIsPaid() throws Exception {
         User staff = createUser("staff-exit", Role.RoleName.STAFF);
         ParkingBuilding building = createBuilding("Exit Tower");
@@ -190,7 +190,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-walkin-lifecycle", roles = "STAFF")
+    @WithMockUser(username = "staff-walkin-lifecycle", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void walkInLifecycleShouldReachCompletedWithoutBookingOrQr() throws Exception {
         User staff = createUser("staff-walkin-lifecycle", Role.RoleName.STAFF);
         ParkingBuilding building = createBuilding("WalkIn Tower");
@@ -275,7 +275,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-pricing-blocks", roles = "STAFF")
+    @WithMockUser(username = "staff-pricing-blocks", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void parkingFeeShouldUseGracePeriodThirtyMinuteBlocksAndWindowSplit() throws Exception {
         User staff = createUser("staff-pricing-blocks", Role.RoleName.STAFF);
         ParkingBuilding building = createBuilding("Pricing Tower");
@@ -336,7 +336,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-daily-prepaid", roles = "STAFF")
+    @WithMockUser(username = "staff-daily-prepaid", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void dailyPrepaidBookingShouldNotChargeAgainAtExitWhenPackageRateChanged() throws Exception {
         User staff = createUser("staff-daily-prepaid", Role.RoleName.STAFF);
         User driver = createUser("driver-daily-prepaid", Role.RoleName.DRIVER);
@@ -412,7 +412,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-plate-scan", roles = "STAFF")
+    @WithMockUser(username = "staff-plate-scan", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void plateVariantsShouldFindConfirmedBookingAndPreventWalkInDuplicate() throws Exception {
         User staff = createUser("staff-plate-scan", Role.RoleName.STAFF);
         User driver = createUser("driver-plate-scan", Role.RoleName.DRIVER);
@@ -466,7 +466,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-plate-entry", roles = "STAFF")
+    @WithMockUser(username = "staff-plate-entry", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void bookingEntryAndSessionLookupShouldUseCanonicalPlateComparison() throws Exception {
         User staff = createUser("staff-plate-entry", Role.RoleName.STAFF);
         User driver = createUser("driver-plate-entry", Role.RoleName.DRIVER);
@@ -545,7 +545,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-normal-booking", roles = "STAFF")
+    @WithMockUser(username = "staff-normal-booking", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void normalBookingEntryAndExitShouldStillWorkWithExactPlate() throws Exception {
         User staff = createUser("staff-normal-booking", Role.RoleName.STAFF);
         User driver = createUser("driver-normal-booking", Role.RoleName.DRIVER);
@@ -640,7 +640,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-exception-close", roles = "STAFF")
+    @WithMockUser(username = "staff-exception-close", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void exceptionLifecycleShouldRequireResolvedBeforeClose() throws Exception {
         User staff = createUser("staff-exception-close", Role.RoleName.STAFF);
         assignBuilding(staff, createBuilding("Exception Close Tower"));
@@ -745,7 +745,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-ocr-review", roles = "STAFF")
+    @WithMockUser(username = "staff-ocr-review", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void lowConfidenceScanShouldEnterManualReviewAndBeStaffApproved() throws Exception {
         User staff = createUser("staff-ocr-review", Role.RoleName.STAFF);
         ParkingBuilding building = createBuilding("OCR Review Tower");
@@ -796,7 +796,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-ocr-failed", roles = "STAFF")
+    @WithMockUser(username = "staff-ocr-failed", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void failedScanShouldBeStoredAndSkippedFromPendingReviewQueue() throws Exception {
         ParkingBuilding building = createBuilding("OCR Failed Tower");
         Gate gate = createGate(building, "OCR-FAIL", Gate.GateType.ENTRY);
@@ -829,7 +829,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-ocr-correct-after-auto", roles = "STAFF")
+    @WithMockUser(username = "staff-ocr-correct-after-auto", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void autoApprovedScanShouldBecomeCorrectedAfterApprovalWhenStaffChangesPlate() throws Exception {
         User staff = createUser("staff-ocr-correct-after-auto", Role.RoleName.STAFF);
         ParkingBuilding building = createBuilding("OCR Auto Tower");
@@ -867,7 +867,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-payment-failed", roles = "STAFF")
+    @WithMockUser(username = "staff-payment-failed", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void pendingDepositShouldBeMarkableAsFailedAndAllowRecreate() throws Exception {
         User driver = createUser("driver-payment-failed", Role.RoleName.DRIVER);
         User staff = createUser("staff-payment-failed", Role.RoleName.STAFF);
@@ -930,7 +930,7 @@ class Be3FlowIntegrationTest extends AbstractIntegrationTestSupport {
     }
 
     @Test
-    @WithMockUser(username = "staff-payment-refund", roles = "STAFF")
+    @WithMockUser(username = "staff-payment-refund", authorities = {"ROLE_STAFF", "PERM_GATE_OPERATE", "PERM_COLLECT_PAYMENT", "PERM_REFUND", "PERM_HANDLE_EXCEPTION", "PERM_HANDLE_REQUEST"})
     void paidDepositShouldBeRefundableAfterBookingCancelled() throws Exception {
         User driver = createUser("driver-payment-refund", Role.RoleName.DRIVER);
         User staff = createUser("staff-payment-refund", Role.RoleName.STAFF);

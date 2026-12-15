@@ -25,6 +25,8 @@ import {
 import { notificationApi } from "../../api/notificationApi";
 import { getAssignedBuildingName, getUserId, getUsername } from "../../utils/auth";
 import { unwrapApiData } from "../../utils/api";
+import { staffPermissionApi } from "../../api/staffPermissionApi";
+import { storeStaffPermissions, useStaffPermissions } from "../../utils/staffPermissions";
 import "../../assets/css/admin.css";
 
 const CONFIG = {
@@ -37,16 +39,16 @@ const CONFIG = {
       {
         group: "Vận hành",
         items: [
-          { id: "scan", label: "Quét vé / biển số", icon: ScanLine },
+          { id: "scan", label: "Quét vé / biển số", icon: ScanLine, perm: "GATE_OPERATE" },
           { id: "gate", label: "Bản đồ bãi", icon: Map },
           { id: "sessions", label: "Phiên đỗ xe", icon: ListOrdered },
-          { id: "payments", label: "Thanh toán", icon: CreditCard },
+          { id: "payments", label: "Thanh toán", icon: CreditCard, perm: "COLLECT_PAYMENT" },
         ],
       },
       {
         group: "Xử lý",
         items: [
-          { id: "exceptions", label: "Ngoại lệ", icon: AlertTriangle },
+          { id: "exceptions", label: "Ngoại lệ", icon: AlertTriangle, perm: "HANDLE_EXCEPTION" },
           { id: "floor-occupancy", label: "Lấp đầy theo tầng", icon: Layers },
           { id: "notifications", label: "Thông báo & Yêu cầu", icon: Bell, unread: true },
         ],
@@ -128,6 +130,20 @@ export default function RolePortalLayout({ portal }) {
   const notifRef = useRef(null);
 
   const crumb = crumbFor(config, pathname);
+  const { can } = useStaffPermissions();
+
+  // Quyền phụ của tài khoản (nhân viên có thể bị tắt bớt việc). Tải lại khi đổi trang để
+  // quản lý vừa bật/tắt thì menu cập nhật theo mà không cần đăng nhập lại.
+  useEffect(() => {
+    let alive = true;
+    staffPermissionApi
+      .mine()
+      .then((r) => alive && storeStaffPermissions(unwrapApiData(r.data, {})))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [pathname]);
 
   useEffect(() => {
     document.title = crumb.label ? `${crumb.label} · ParkSmart ${config.label}` : `ParkSmart ${config.label}`;
@@ -248,7 +264,7 @@ export default function RolePortalLayout({ portal }) {
             <div key={g.group} className="ad-nav-group">
               <span>{g.group}</span>
               {g.items
-                .filter((i) => !i.hidden)
+                .filter((i) => !i.hidden && (!i.perm || can(i.perm)))
                 .map(({ id, label, icon: Icon, unread: showUnread }) => (
                   <NavLink key={id || "home"} to={pathFor(config.basePath, id)} end={!id}>
                     <Icon size={18} />

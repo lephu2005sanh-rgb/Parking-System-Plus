@@ -13,6 +13,7 @@ import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import UnauthorizedPage from "../pages/auth/UnauthorizedPage";
 import StaffLoginPage from "../pages/auth/StaffLoginPage";
 import RolePortalLayout from "../ui/components/RolePortalLayout";
+import RequireStaffPermission from "../ui/components/RequireStaffPermission";
 import StaffDashboard from "../pages/staff/StaffDashboard";
 import StaffNotificationPage from "../pages/staff/StaffNotificationPage";
 import UnifiedQrScanPage from "../pages/staff/UnifiedQrScanPage";
@@ -99,16 +100,16 @@ export default function AppRoutes() {
           <Route path="/staff" element={<RolePortalLayout portal="staff" />}>
             <Route index element={<StaffDashboard />} />
             <Route path="gate" element={<StaffGatePage />} />
-            <Route path="scan" element={<UnifiedQrScanPage />} />
+            <Route path="scan" element={<RequireStaffPermission perm="GATE_OPERATE"><UnifiedQrScanPage /></RequireStaffPermission>} />
             <Route path="entry" element={<StaffGatePage />} />
             <Route path="exit" element={<StaffGatePage />} />
             <Route path="qr" element={<Navigate to="/staff/entry" replace />} />
             <Route path="ocr" element={<Navigate to="/staff/entry" replace />} />
             <Route path="ocr-correction" element={<Navigate to="/staff/exceptions" replace />} />
             <Route path="sessions" element={<ParkingSessionPage />} />
-            <Route path="payments" element={<PaymentProcessingPage />} />
+            <Route path="payments" element={<RequireStaffPermission perm="COLLECT_PAYMENT"><PaymentProcessingPage /></RequireStaffPermission>} />
             <Route path="requests" element={<Navigate to="/staff/notifications?tab=requests" replace />} />
-            <Route path="exceptions" element={<ExceptionCasePage />} />
+            <Route path="exceptions" element={<RequireStaffPermission perm="HANDLE_EXCEPTION"><ExceptionCasePage /></RequireStaffPermission>} />
             <Route path="floor-occupancy" element={<FloorOccupancyPage />} />
             <Route path="notifications" element={<StaffNotificationPage />} />
             <Route path="settings" element={<AdminAccount />} />

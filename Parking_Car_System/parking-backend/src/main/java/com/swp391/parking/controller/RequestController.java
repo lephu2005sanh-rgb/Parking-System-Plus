@@ -94,7 +94,7 @@ public class RequestController {
 
     @Operation(summary = "Assign staff to request")
     @PutMapping("/{requestId}/assign")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_HANDLE_REQUEST')")
     public ResponseEntity<ApiResponse<RequestResponse>> assignStaff(
             @PathVariable Integer requestId,
             @RequestParam Integer staffId,
@@ -111,7 +111,7 @@ public class RequestController {
 
     @Operation(summary = "Resolve request")
     @PutMapping("/{requestId}/resolve")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_HANDLE_REQUEST')")
     public ResponseEntity<ApiResponse<RequestResponse>> resolveRequest(
             @PathVariable Integer requestId,
             Authentication authentication) {
@@ -123,7 +123,7 @@ public class RequestController {
 
     @Operation(summary = "Close request")
     @PutMapping("/{requestId}/close")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_HANDLE_REQUEST')")
     public ResponseEntity<ApiResponse<RequestResponse>> closeRequest(
             @PathVariable Integer requestId,
             Authentication authentication) {

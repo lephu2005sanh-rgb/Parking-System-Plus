@@ -27,7 +27,7 @@ public class ExceptionCaseController {
     private final UserRepository userRepository;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_HANDLE_EXCEPTION')")
     public ResponseEntity<ApiResponse<ExceptionCaseResponse>> create(
             @Valid @RequestBody CreateExceptionCaseRequest request) {
         return ResponseEntity.ok(ApiResponse.success("Exception case created", exceptionCaseService.createExceptionCase(request)));
@@ -84,7 +84,7 @@ public class ExceptionCaseController {
     }
 
     @PutMapping("/{id}/assign")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_HANDLE_EXCEPTION')")
     public ResponseEntity<ApiResponse<ExceptionCaseResponse>> assign(
             @PathVariable Integer id,
             @RequestParam Integer staffId,
@@ -99,7 +99,7 @@ public class ExceptionCaseController {
     }
 
     @PutMapping("/{id}/resolve")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_HANDLE_EXCEPTION')")
     public ResponseEntity<ApiResponse<ExceptionCaseResponse>> resolve(
             @PathVariable Integer id,
             Authentication authentication) {
@@ -109,7 +109,7 @@ public class ExceptionCaseController {
     }
 
     @PutMapping("/{id}/close")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_HANDLE_EXCEPTION')")
     public ResponseEntity<ApiResponse<ExceptionCaseResponse>> close(
             @PathVariable Integer id,
             Authentication authentication) {

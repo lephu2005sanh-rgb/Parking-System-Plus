@@ -33,7 +33,7 @@ public class OcrController {
     private final UserRepository userRepository;
 
     @PostMapping("/scan")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_GATE_OPERATE')")
     @Operation(summary = "Tạo OCR scan",
             description = "confidence ≥ 0.85 → AUTO_APPROVED | < 0.85 → MANUAL_REVIEW | null plate → FAILED")
     public ResponseEntity<ApiResponse<OcrScanResponse>> scan(
@@ -42,7 +42,7 @@ public class OcrController {
     }
 
     @PostMapping(value = "/scan-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_GATE_OPERATE')")
     @Operation(summary = "Upload anh bien so va tao OCR scan")
     public ResponseEntity<ApiResponse<OcrScanResponse>> scanImage(
             @RequestPart("image") MultipartFile image,
@@ -66,7 +66,7 @@ public class OcrController {
     }
 
     @PutMapping("/{scanId}/review")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_HANDLE_EXCEPTION')")
     @Operation(summary = "Staff approve / correct biển số",
             description = "Để trống correctedPlate nếu biển số đúng.")
     public ResponseEntity<ApiResponse<OcrScanResponse>> review(

@@ -21,6 +21,9 @@ import {
 import { unwrapApiData } from "../../utils/api";
 import { useToast } from "../../ui/components/Toast";
 import { useConfirm } from "../../ui/components/ConfirmDialog";
+import { Drawer } from "../../admin/AdminUi";
+import StaffPermissionsEditor from "../../ui/components/StaffPermissionsEditor";
+import { ShieldCheck } from "lucide-react";
 
 const DAY_LABELS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
 
@@ -72,6 +75,7 @@ export default function StaffShiftPage() {
   const isManager = getRole() === "MANAGER";
   const assignedBuildingId = getAssignedBuildingId();
   const [staffUsers, setStaffUsers] = useState([]);
+  const [permStaff, setPermStaff] = useState(null);
   const [shifts, setShifts] = useState([]);
   const [staffShifts, setStaffShifts] = useState([]);
   const [buildings, setBuildings] = useState([]);
@@ -156,6 +160,11 @@ export default function StaffShiftPage() {
   );
 
   const PAGE_SIZE = 10;
+  const myBuildingId = getAssignedBuildingId();
+  const myStaff = useMemo(
+    () => staffUsers.filter((item) => item.assignedBuildingId && String(item.assignedBuildingId) === String(myBuildingId)),
+    [staffUsers, myBuildingId]
+  );
   const pagedStaffUsers = useMemo(() => staffUsers.slice((staffPage - 1) * PAGE_SIZE, staffPage * PAGE_SIZE), [staffUsers, staffPage]);
   const totalStaffPages = Math.max(1, Math.ceil(staffUsers.length / PAGE_SIZE));
 
@@ -488,6 +497,43 @@ export default function StaffShiftPage() {
           </div>
         )}
       </ManagerPanel>
+
+      {isManager && (
+        <ManagerPanel
+          title="Nhân viên & quyền"
+          subtitle="Bật / tắt từng việc cho nhân viên của bãi (thu tiền, hoàn tiền, xử lý ngoại lệ…)"
+        >
+          {myStaff.length === 0 ? (
+            <ManagerEmptyState title="Chưa có nhân viên" description="Tạo tài khoản nhân viên để phân quyền." />
+          ) : (
+            <ManagerDataTable columns={["Nhân viên", "Email", "Điện thoại", ""]}>
+              {myStaff.map((staff) => (
+                <ManagerRow key={staff.userId}>
+                  <ManagerCell className="font-medium">{staff.fullName || staff.username}</ManagerCell>
+                  <ManagerCell>{staff.email || "—"}</ManagerCell>
+                  <ManagerCell>{staff.phone || "—"}</ManagerCell>
+                  <ManagerCell className="text-right">
+                    <ManagerSecondaryButton type="button" onClick={() => setPermStaff(staff)}>
+                      <ShieldCheck size={15} /> Phân quyền
+                    </ManagerSecondaryButton>
+                  </ManagerCell>
+                </ManagerRow>
+              ))}
+            </ManagerDataTable>
+          )}
+        </ManagerPanel>
+      )}
+
+      {permStaff && (
+        <Drawer
+          open
+          title={`Quyền của ${permStaff.fullName || permStaff.username}`}
+          subtitle="Vai trò: Nhân viên — chỉ bật / tắt từng việc, không đổi vai trò"
+          onClose={() => setPermStaff(null)}
+        >
+          <StaffPermissionsEditor userId={permStaff.userId} />
+        </Drawer>
+      )}
 
       {showBuildingModal ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">

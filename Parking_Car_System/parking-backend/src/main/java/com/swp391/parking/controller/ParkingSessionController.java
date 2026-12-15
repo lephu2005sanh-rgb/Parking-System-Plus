@@ -34,7 +34,7 @@ public class ParkingSessionController {
     private final UserRepository userRepository;
 
     @PostMapping("/entry")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_GATE_OPERATE')")
     @Operation(summary = "Xe vào cổng",
             description = "entryMode: BOOKING (truyền qrToken) | WALK_IN_AUTO | WALK_IN_MANUAL (truyền licensePlate + slotId)")
     public ResponseEntity<ApiResponse<SessionResponse>> entry(
@@ -46,7 +46,7 @@ public class ParkingSessionController {
     }
 
     @PostMapping("/{id}/exit")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_GATE_OPERATE')")
     @Operation(summary = "Xe ra cổng — chờ thanh toán",
             description = "Session → WAITING_PAYMENT va tao san parking fee pending de thu tien mat hoac VNPay.")
     public ResponseEntity<ApiResponse<SessionResponse>> exit(

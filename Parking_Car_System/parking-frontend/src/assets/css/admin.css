@@ -782,3 +782,15 @@ button.ad-stat:hover { border-color: #cfd2e2; box-shadow: 0 6px 20px rgba(22, 26
 .ad-portal-content .rounded-3xl { border-radius: var(--ad-radius); }
 .ad-portal-content .shadow-2xl.rounded-3xl { border-radius: 16px; }
 .ad-portal-content .border-dashed.border-border { border-color: #dcdeea; }
+
+/* Quyền phụ của nhân viên (StaffPermissionsEditor) */
+.ad-perms { display: flex; flex-direction: column; gap: 4px; }
+.ad-perm { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 12px; border-radius: 10px; }
+.ad-perm:hover { background: #f7f8fc; }
+.ad-perm b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ad-ink); }
+.ad-perm p { margin: 2px 0 0; font-size: 12px; color: var(--ad-ink-3); line-height: 1.4; }
+.ad-perm.off b { color: var(--ad-ink-3); }
+.ad-perms > small { padding: 6px 12px 0; font-size: 12px; }
+.ad-locked { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 56px 20px; text-align: center; color: var(--ad-ink-3); }
+.ad-locked svg { color: #c3c6d6; }
+.ad-locked b { color: var(--ad-ink-2); font-size: 15px; }

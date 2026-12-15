@@ -6,6 +6,7 @@ import { requestApi } from "../../api/driver/requestApi";
 import { getUserId } from "../../utils/auth";
 import { unwrapApiData } from "../../utils/api";
 import { formatStaffDateTime } from "./staffPortalState";
+import { useStaffPermissions } from "../../utils/staffPermissions";
 import {
   StaffEmptyState,
   StaffPageSection,
@@ -48,6 +49,7 @@ export default function StaffNotificationPage() {
   const [requests, setRequests] = useState([]);
   const [requestsLoading, setRequestsLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
+  const canHandleRequests = useStaffPermissions().can("HANDLE_REQUEST");
   const [requestError, setRequestError] = useState("");
 
   function setActiveTab(tab) {
@@ -349,6 +351,9 @@ export default function StaffNotificationPage() {
                         ) : null}
                       </div>
 
+                      {!canHandleRequests ? (
+                        <span className="ad-badge shrink-0">Chưa được cấp quyền xử lý</span>
+                      ) : (
                       <div className="flex shrink-0 gap-2">
                         {item.status === "OPEN" ? (
                           <StaffSecondaryButton
@@ -367,6 +372,7 @@ export default function StaffNotificationPage() {
                           {savingId === item.requestId ? "Đang lưu..." : "Xử lý xong"}
                         </StaffPrimaryButton>
                       </div>
+                      )}
                     </div>
                   </div>
                 ))}

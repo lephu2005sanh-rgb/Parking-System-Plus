@@ -92,7 +92,7 @@ public class BookingController {
     }
 
     @PostMapping("/verify-qr")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_GATE_OPERATE')")
     @Operation(summary = "Verify booking QR without consuming it")
     public ResponseEntity<ApiResponse<BookingResponse>> verifyQr(
             @RequestParam String qrToken,
@@ -125,7 +125,7 @@ public class BookingController {
     }
 
     @PutMapping("/{id}/confirm-payment")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_COLLECT_PAYMENT')")
     @Operation(summary = "[Internal] Xác nhận thanh toán deposit → sinh QR",
             description = "BE4 gọi sau khi payment deposit PAID.")
     public ResponseEntity<ApiResponse<BookingResponse>> confirmPayment(@PathVariable Long id) {

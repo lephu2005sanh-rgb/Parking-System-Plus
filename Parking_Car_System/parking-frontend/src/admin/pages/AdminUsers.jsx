@@ -6,6 +6,7 @@ import { useToast } from "../../ui/components/Toast";
 import { useConfirm } from "../../ui/components/ConfirmDialog";
 import { getUsername } from "../../utils/auth";
 import { Alert, Avatar, Badge, Card, Chips, Drawer, Empty, Field, PageHead, SkeletonRows } from "../AdminUi";
+import StaffPermissionsEditor from "../../ui/components/StaffPermissionsEditor";
 import { apiError, initials, matches, normRole, roleMeta, ROLE_META, statusMeta, unwrap } from "../adminKit";
 import Dropdown from "../../ui/components/Dropdown";
 
@@ -123,6 +124,13 @@ function UserDrawer({ user, buildings, me, onClose, onSaved }) {
               {busy === "building" ? "Đang lưu…" : "Lưu"}
             </button>
           </div>
+        </section>
+      )}
+
+      {normRole(user.role) === "STAFF" && (
+        <section className="ad-section">
+          <h4>Quyền nhân viên</h4>
+          <StaffPermissionsEditor userId={user.userId} />
         </section>
       )}
 

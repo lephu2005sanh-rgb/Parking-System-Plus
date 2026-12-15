@@ -60,6 +60,8 @@ export function persistSession(s, storage = localStorage) {
     storage.removeItem("assignedBuildingId");
     storage.removeItem("assignedBuildingName");
   }
+  // Quyền phụ của tài khoản trước (nếu có) không được dùng cho tài khoản mới; cổng sẽ tải lại.
+  storage.removeItem("staffPermissions");
   return routeForRole(s.role);
 }
 

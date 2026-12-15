@@ -30,7 +30,7 @@ public class PaymentController {
 
     @Operation(summary = "Create deposit for booking")
     @PostMapping("/deposit")
-    @PreAuthorize("hasAnyRole('DRIVER','STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('DRIVER','MANAGER','ADMIN') or hasAuthority('PERM_COLLECT_PAYMENT')")
     public ResponseEntity<ApiResponse<PaymentResponse>> createDeposit(
             @RequestParam Integer bookingId,
             @RequestParam BigDecimal depositAmount,
@@ -60,7 +60,7 @@ public class PaymentController {
 
     @Operation(summary = "Confirm deposit payment")
     @PutMapping("/deposit/{paymentId}/confirm")
-    @PreAuthorize("hasAnyRole('DRIVER','STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('DRIVER','MANAGER','ADMIN') or hasAuthority('PERM_COLLECT_PAYMENT')")
     public ResponseEntity<ApiResponse<PaymentResponse>> confirmDeposit(
             @PathVariable Integer paymentId,
             Authentication authentication) {
@@ -88,7 +88,7 @@ public class PaymentController {
 
     @Operation(summary = "Mark pending payment as failed")
     @PutMapping("/{paymentId}/fail")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_COLLECT_PAYMENT')")
     public ResponseEntity<ApiResponse<PaymentResponse>> markFailed(
             @PathVariable Integer paymentId,
             @RequestParam(required = false) String transactionRef,
@@ -103,7 +103,7 @@ public class PaymentController {
 
     @Operation(summary = "Create parking fee for session")
     @PostMapping("/parking-fee")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_COLLECT_PAYMENT')")
     public ResponseEntity<ApiResponse<PaymentResponse>> createParkingFee(
             @RequestParam Integer sessionId,
             @RequestParam(required = false) Integer bookingId,
@@ -141,7 +141,7 @@ public class PaymentController {
 
     @Operation(summary = "Confirm parking fee payment")
     @PutMapping("/parking-fee/{paymentId}/confirm")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_COLLECT_PAYMENT')")
     public ResponseEntity<ApiResponse<PaymentResponse>> confirmParkingFee(
             @PathVariable Integer paymentId,
             @RequestParam(required = false) String transactionRef,
@@ -157,7 +157,7 @@ public class PaymentController {
 
     @Operation(summary = "Refund paid payment with business validation")
     @PutMapping("/{paymentId}/refund")
-    @PreAuthorize("hasAnyRole('STAFF','MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') or hasAuthority('PERM_REFUND')")
     public ResponseEntity<ApiResponse<PaymentResponse>> refundPayment(
             @PathVariable Integer paymentId,
             @RequestParam(required = false) String transactionRef,
