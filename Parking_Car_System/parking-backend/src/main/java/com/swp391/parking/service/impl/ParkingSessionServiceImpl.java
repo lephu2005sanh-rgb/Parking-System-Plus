@@ -51,6 +51,7 @@ public class ParkingSessionServiceImpl implements ParkingSessionService {
     private final NotificationService notificationService;
     private final PaymentService paymentService;
     private final FeeCalculatorUtil feeCalculatorUtil;
+    private final com.swp391.parking.pricing.BookingPricingService bookingPricingService;
 
     @Override
     @Transactional
@@ -713,15 +714,11 @@ public class ParkingSessionServiceImpl implements ParkingSessionService {
     private SessionResponse toResponse(ParkingSession s) {
         LocalDateTime endTime = s.getExitTime() != null ? s.getExitTime() : LocalDateTime.now();
         BigDecimal hourlyRate = resolveHourlyRate(s, endTime);
-        List<PricingPolicy> activePolicies = List.of();
-        if (s.getVehicle() != null && s.getVehicle().getVehicleType() != null) {
-            activePolicies = pricingPolicyRepository.resolveForBuilding(
-                    s.getVehicle().getVehicleType().getId(), buildingIdOf(s));
-        }
         String bookingType = s.getBooking() != null ? s.getBooking().getBookingType() : null;
         LocalDateTime bookingEndTime = s.getBooking() != null ? s.getBooking().getBookingEndTime() : null;
+        // Tổng phí của lượt gửi (chưa trừ tiền đã trả trước) theo đúng quy tắc giá dùng khi thanh toán.
         BigDecimal calculatedFee = s.getEntryTime() != null
-                ? feeCalculatorUtil.calculateSessionFee(s.getEntryTime(), endTime, activePolicies, hourlyRate, bookingType, bookingEndTime)
+                ? bookingPricingService.sessionFee(s, endTime).gross()
                 : BigDecimal.ZERO;
         BigDecimal depositAmount = s.getBooking() != null ? s.getBooking().getDepositAmount() : BigDecimal.ZERO;
 

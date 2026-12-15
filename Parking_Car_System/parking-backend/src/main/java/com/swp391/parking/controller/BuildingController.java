@@ -63,8 +63,13 @@ public class BuildingController {
     // buộc ở các thao tác ghi (create/update/deactivate) bên dưới, không phải ở
     // đây.
     @GetMapping
-    public ResponseEntity<ApiResponse<List<ParkingBuilding>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(buildingService.getAll()));
+    public ResponseEntity<ApiResponse<List<ParkingBuilding>>> getAll(
+            @RequestParam(defaultValue = "false") boolean includeInactive, Authentication authentication) {
+        // Bãi đã ngừng chỉ admin thấy (để mở lại); khách/nhân viên chỉ thấy bãi đang hoạt động.
+        boolean admin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        return ResponseEntity.ok(ApiResponse.success(
+                includeInactive && admin ? buildingService.getAllIncludingInactive() : buildingService.getAll()));
     }
 
     @GetMapping("/{id}")
@@ -93,10 +98,16 @@ public class BuildingController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')") // mở/ngừng một bãi là quyết định cấp hệ thống
     public ResponseEntity<ApiResponse<Void>> deactivate(@PathVariable Long id, Authentication authentication) {
         buildingService.deactivate(id, resolveScopeBuildingId(authentication));
         return ResponseEntity.ok(ApiResponse.success("Đã xoá toà nhà khỏi DB"));
+    }
+
+    @PatchMapping("/{id}/activate")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ParkingBuilding>> activate(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success("Đã mở lại bãi xe", buildingService.activate(id)));
     }
 
     /** null = ADMIN (không giới hạn). MANAGER trả về buildingId của họ, hoặc lỗi nếu chưa được gán. */

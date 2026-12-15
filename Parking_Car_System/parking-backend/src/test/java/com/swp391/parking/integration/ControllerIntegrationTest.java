@@ -357,4 +357,23 @@ class ControllerIntegrationTest extends AbstractIntegrationTestSupport {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.configValue").value("5"));
     }
+
+    @Test
+    @WithMockUser(username = "manager-catalog", roles = "MANAGER")
+    void managerCannotEditSystemWideCatalogsOrCloseBuildings() throws Exception {
+        VehicleTypeRequest vt = VehicleTypeRequest.builder()
+            .name("Manager Truck").slotSize(VehicleType.SlotSize.LARGE)
+            .hourlyRate(new BigDecimal("20000")).build();
+        mockMvc.perform(post("/api/v1/vehicle-types").contentType(MediaType.APPLICATION_JSON).content(json(vt)))
+            .andExpect(status().isForbidden());
+
+        ShiftRequest shift = ShiftRequest.builder()
+            .shiftName("Manager Shift").startTime(LocalTime.of(8, 0)).endTime(LocalTime.of(16, 0)).build();
+        mockMvc.perform(post("/api/v1/shifts").contentType(MediaType.APPLICATION_JSON).content(json(shift)))
+            .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/v1/parking-buildings/{id}", 1L)).andExpect(status().isForbidden());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .patch("/api/v1/parking-buildings/{id}/activate", 1L)).andExpect(status().isForbidden());
+    }
 }

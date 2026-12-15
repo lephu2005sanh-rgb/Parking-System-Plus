@@ -6,11 +6,12 @@ const Map3DPage = lazy(() => import("../map3d/Map3DPage"));
 const AccountPage = lazy(() => import("../account/AccountPage"));
 import PublicLayout from "../layouts/PublicLayout";
 import PublicSlotListPage from "../pages/public/PublicSlotListPage";
-import LoginPage from "../ui/components/LoginPage";
-import RegisterPage from "../ui/components/RegisterPage";
-import VerifyEmailPage from "../ui/components/VerifyEmailPage";
-import ForgotPasswordPage from "../ui/components/ForgotPasswordPage";
+import CustomerLoginPage from "../pages/auth/CustomerLoginPage";
+import RegisterPage from "../pages/auth/RegisterPage";
+import VerifyEmailPage from "../pages/auth/VerifyEmailPage";
+import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import UnauthorizedPage from "../pages/auth/UnauthorizedPage";
+import StaffLoginPage from "../pages/auth/StaffLoginPage";
 import RolePortalLayout from "../ui/components/RolePortalLayout";
 import StaffDashboard from "../pages/staff/StaffDashboard";
 import StaffNotificationPage from "../pages/staff/StaffNotificationPage";
@@ -24,14 +25,18 @@ import ManagerNotificationPage from "../pages/manager/ManagerNotificationPage";
 import ReportsPage from "../pages/manager/ReportsPage";
 import FloorOccupancyPage from "../pages/manager/FloorOccupancyPage";
 import ParkingStructurePage from "../pages/parking/ParkingStructurePage";
-import VehicleTypePage from "../pages/parking/VehicleTypePage";
+import ManagerPricingRulesPage from "../pages/manager/ManagerPricingRulesPage";
 import PricingPolicyPage from "../pages/manager/PricingPolicyPage";
 import StaffShiftPage from "../pages/manager/StaffShiftPage";
-import AdminDashboard from "../pages/admin/AdminDashboard";
-import UserManagementPage from "../pages/user/UserManagementPage";
-import SystemConfigPage from "../pages/admin/SystemConfigPage";
-import ActivityLogPage from "../pages/admin/ActivityLogPage";
-import PortalSettingsPage from "../pages/user/PortalSettingsPage";
+import AdminLayout from "../admin/AdminLayout";
+import AdminOverview from "../admin/pages/AdminOverview";
+import AdminUsers from "../admin/pages/AdminUsers";
+import AdminGlobalSettings from "../admin/pages/AdminGlobalSettings";
+import AdminBuildings from "../admin/pages/AdminBuildings";
+import AdminOperations from "../admin/pages/AdminOperations";
+import AdminHealth from "../admin/pages/AdminHealth";
+import AdminActivityLogs from "../admin/pages/AdminActivityLogs";
+import AdminAccount from "../admin/pages/AdminAccount";
 import PaymentResultPage from "../pages/payment/PaymentResultPage";
 import PaymentMockPage from "../pages/payment/PaymentMockPage";
 
@@ -66,10 +71,14 @@ export default function AppRoutes() {
           <Route path="/public-slots" element={<PublicSlotListPage />} />
         </Route>
 
-        <Route path="/login" element={<LoginPage />} />
+        <Route path="/login" element={<CustomerLoginPage />} />
+        {/* Cổng đăng nhập nội bộ (admin / quản lý / nhân viên), tách khỏi trang khách. */}
+        <Route path="/portal/login" element={<StaffLoginPage />} />
+        <Route path="/portal/forgot-password" element={<ForgotPasswordPage variant="portal" />} />
+        <Route path="/portal" element={<Navigate to="/portal/login" replace />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage variant="customer" />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="/map3d" element={<Suspense fallback={null}><Map3DPage /></Suspense>} />
         <Route path="/payment/result" element={<PaymentResultPage />} />
@@ -102,7 +111,7 @@ export default function AppRoutes() {
             <Route path="exceptions" element={<ExceptionCasePage />} />
             <Route path="floor-occupancy" element={<FloorOccupancyPage />} />
             <Route path="notifications" element={<StaffNotificationPage />} />
-            <Route path="settings" element={<PortalSettingsPage portal="staff" />} />
+            <Route path="settings" element={<AdminAccount />} />
           </Route>
         </Route>
 
@@ -115,25 +124,34 @@ export default function AppRoutes() {
             <Route path="zones" element={<Navigate to="/manager/parking-structure" replace />} />
             <Route path="parking-slots" element={<Navigate to="/manager/parking-structure" replace />} />
             <Route path="gates" element={<Navigate to="/manager/parking-structure" replace />} />
-            <Route path="vehicle-types" element={<VehicleTypePage />} />
+            {/* Loại xe là danh mục dùng chung, chỉ admin sửa (Thông số chung → Loại xe). */}
+            <Route path="vehicle-types" element={<Navigate to="/manager" replace />} />
+            <Route path="pricing-rules" element={<ManagerPricingRulesPage />} />
             <Route path="pricing-policies" element={<PricingPolicyPage />} />
             <Route path="staff-shifts" element={<StaffShiftPage />} />
             <Route path="reports" element={<ReportsPage />} />
             <Route path="reports/revenue" element={<Navigate to="/manager/reports" replace />} />
             <Route path="notifications" element={<ManagerNotificationPage />} />
-            <Route path="settings" element={<PortalSettingsPage portal="manager" />} />
+            <Route path="settings" element={<AdminAccount />} />
           </Route>
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
-          <Route path="/admin" element={<RolePortalLayout portal="admin" />}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="users" element={<UserManagementPage />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminOverview />} />
+            <Route path="users" element={<AdminUsers />} />
             <Route path="roles" element={<Navigate to="/admin/users" replace />} />
-            <Route path="system-config" element={<SystemConfigPage />} />
-            <Route path="activity-logs" element={<ActivityLogPage />} />
-            <Route path="parking-structure" element={<ParkingStructurePage />} />
-            <Route path="settings" element={<PortalSettingsPage portal="admin" />} />
+            <Route path="buildings" element={<AdminBuildings />} />
+            <Route path="global-settings" element={<AdminGlobalSettings />} />
+            <Route path="pricing-rules" element={<Navigate to="/admin/global-settings?tab=pricing" replace />} />
+            <Route path="system-config" element={<Navigate to="/admin/global-settings" replace />} />
+            <Route path="operations" element={<AdminOperations />} />
+            <Route path="health" element={<AdminHealth />} />
+            <Route path="activity-logs" element={<AdminActivityLogs />} />
+            {/* Cấu trúc bãi (tầng/khu/chỗ/cổng) do quản lý từng bãi phụ trách. */}
+            <Route path="parking-structure" element={<Navigate to="/admin/buildings" replace />} />
+            <Route path="settings" element={<AdminAccount />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         </Route>
 

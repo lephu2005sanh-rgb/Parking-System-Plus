@@ -46,6 +46,11 @@ public class BuildingServiceImpl implements BuildingService {
     }
 
     @Override
+    public List<ParkingBuilding> getAllIncludingInactive() {
+        return buildingRepo.findAll();
+    }
+
+    @Override
     public ParkingBuilding getById(Long id) {
         return buildingRepo.findById(id)
             .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND,
@@ -213,7 +218,32 @@ public class BuildingServiceImpl implements BuildingService {
         buildingRepo.save(building);
     }
 
-    /** MANAGER (scopeBuildingId != null) chỉ được sửa/xoá đúng toà nhà mình quản lý. ADMIN (null) không giới hạn. */
+    @Override
+    @Transactional
+    public ParkingBuilding activate(Long id) {
+        ParkingBuilding building = getById(id);
+        gateRepo.findByBuildingId(building.getId()).forEach(gate -> {
+            gate.setIsActive(true);
+            gateRepo.save(gate);
+        });
+        floorRepo.findByBuildingId(building.getId()).forEach(floor -> {
+            zoneRepo.findByFloorId(floor.getId()).forEach(zone -> {
+                parkingSlotRepo.findByZoneId(zone.getId()).forEach(slot -> {
+                    slot.setIsActive(true);
+                    parkingSlotRepo.save(slot);
+                });
+                zone.setIsActive(true);
+                zoneRepo.save(zone);
+            });
+            floor.setIsActive(true);
+            floorRepo.save(floor);
+        });
+        building.setIsActive(true);
+        building.setStatus(Status.ACTIVE);
+        return buildingRepo.save(building);
+    }
+
+        /** MANAGER (scopeBuildingId != null) chỉ được sửa/xoá đúng toà nhà mình quản lý. ADMIN (null) không giới hạn. */
     private void enforceBuildingOwnership(Long entityBuildingId, Long scopeBuildingId, String action) {
         if (scopeBuildingId != null && !scopeBuildingId.equals(entityBuildingId)) {
             throw new AppException(HttpStatus.FORBIDDEN, "Chỉ được " + action + " toà nhà bạn quản lý");

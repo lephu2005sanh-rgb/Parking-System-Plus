@@ -97,9 +97,14 @@ function LoginForm({ mobile }) {
       <div style={title}>Đăng nhập để giữ ô này</div>
       <input style={input} placeholder="Email hoặc tên đăng nhập" autoComplete="username" value={u} onChange={(e) => setU(e.target.value)} />
       <input style={input} placeholder="Mật khẩu" type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} />
+      <a href="/forgot-password" style={{ alignSelf: 'flex-end', fontSize: 12.5, fontWeight: 700, color: '#4F46E5', textDecoration: 'none' }}>Quên mật khẩu?</a>
       {errBox(error)}
       <Cta type="submit" mobile={mobile} disabled={busy || !u || !p}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Cta>
       <div style={{ fontSize: 12.5, color: INK2 }}>Chưa có tài khoản? <LinkBtn onClick={() => f.showRegister()}>Đăng ký nhanh</LinkBtn></div>
+      {/* Tài khoản nội bộ đăng nhập nhầm ở bản đồ khách → chỉ sang cổng vận hành. */}
+      {error && error.includes('không phải tài khoản khách hàng') && (
+        <div style={{ fontSize: 12.5, color: INK2 }}>Nhân viên / quản lý? <a href="/portal/login" style={{ color: '#4F46E5', fontWeight: 700 }}>Mở cổng nội bộ</a></div>
+      )}
     </form>
   );
 }
@@ -231,15 +236,31 @@ function Options({ quote, vehicles }) {
   );
 }
 
-/** Tóm tắt tiền: một dòng, không bảng biểu. */
+/** Tóm tắt tiền: một dòng, kèm quy tắc giá của bãi (thu gọn) để khách biết đến sớm / ra trễ / huỷ thì sao. */
 function PriceLine({ quote }) {
+  const rules = quote.rules || [];
+  const extra = rules.length > 0 && (
+    <details style={{ marginTop: 4 }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Quy tắc giá</summary>
+      <ul style={{ margin: '4px 0 0', paddingLeft: 18, fontWeight: 500 }}>
+        {rules.map((r) => <li key={r}>{r}</li>)}
+      </ul>
+    </details>
+  );
+  if (quote.prepayMode === 'FLAT') {
+    return <div style={note('#D7F5E3', '#1F5C3A')}>Trọn gói <b>{money(quote.payNow)}</b> · đến {when(quote.bookingEndTime)} · trả trước để nhận QR{extra}</div>;
+  }
   if (quote.prepaid) {
-    return <div style={note('#D7F5E3', '#1F5C3A')}>Trọn gói <b>{money(quote.payNow)}</b> · đến {when(quote.bookingEndTime)} · trả trước để nhận QR</div>;
+    return (
+      <div style={note('#D7F5E3', '#1F5C3A')}>
+        Trả trước <b>{money(quote.payNow)}</b> ({money(quote.hourlyRate)}/giờ) · ra đúng giờ không trả thêm{extra}
+      </div>
+    );
   }
   return (
     <div style={note('#DDE4FF', '#28336B')}>
       Tạm tính <b>{money(quote.estimatedFee)}</b> ({money(quote.hourlyRate)}/giờ)
-      {Number(quote.payNow) > 0 ? <> · trả trước <b>{money(quote.payNow)}</b>, được trừ khi ra</> : ''}
+      {Number(quote.payNow) > 0 ? <> · trả trước <b>{money(quote.payNow)}</b>, được trừ khi ra</> : ''}{extra}
     </div>
   );
 }

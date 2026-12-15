@@ -29,7 +29,7 @@ public class ShiftController {
     private final ShiftService shiftService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')") // mẫu ca dùng chung mọi bãi
     @Operation(summary = "Create shift")
     public ResponseEntity<ShiftResponse> create(@Valid @RequestBody ShiftRequest request) {
         return ResponseEntity.ok(shiftService.createShift(request));
@@ -48,7 +48,7 @@ public class ShiftController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')") // mẫu ca dùng chung mọi bãi
     @Operation(summary = "Update shift")
     public ResponseEntity<ShiftResponse> update(
             @PathVariable Long id,
@@ -57,7 +57,7 @@ public class ShiftController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')") // mẫu ca dùng chung mọi bãi
     @Operation(summary = "Delete shift")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         shiftService.deleteShift(id);

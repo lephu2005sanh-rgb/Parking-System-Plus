@@ -1,3 +1,5 @@
+import Dropdown from "../Dropdown";
+
 export function ManagerPageHeader({ title, description, action }) {
   if (!title && !description && !action) {
     return null;
@@ -120,13 +122,8 @@ export function ManagerInput(props) {
   );
 }
 
-export function ManagerSelect(props) {
-  return (
-    <select
-      {...props}
-      className={`w-full rounded-2xl border border-border bg-muted px-3 py-2.5 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/10 ${props.className || ""}`}
-    />
-  );
+export function ManagerSelect({ className = "", ...props }) {
+  return <Dropdown {...props} className={`full ${className}`} />;
 }
 
 export function ManagerTextarea(props) {

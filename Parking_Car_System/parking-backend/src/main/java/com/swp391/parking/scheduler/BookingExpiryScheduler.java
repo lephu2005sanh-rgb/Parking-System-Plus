@@ -22,7 +22,7 @@ import java.util.List;
  *
  * Các loại booking bị xử lý:
  * 1. PENDING_PAYMENT đã qua expiredAt → EXPIRED
- * 2. CONFIRMED no-show (bookingStartTime + N phút) → EXPIRED + giải phóng slot
+ * 2. CONFIRMED no-show (bookingStartTime + N phút) → EXPIRED + giải phóng slot + hoàn tiền theo quy tắc NO_SHOW
  *    (WEEKLY/MONTHLY loại trừ khỏi no-show; chúng có bookingEndTime làm deadline)
  * 3. WEEKLY/MONTHLY CONFIRMED đã qua bookingEndTime:
  *    - Có ít nhất 1 session (đã dùng) → tạo phí cuối kỳ, chuyển WAITING_PAYMENT
@@ -39,6 +39,7 @@ public class BookingExpiryScheduler {
     private final SystemConfigService systemConfigService;
     private final PaymentService paymentService;
     private final NotificationService notificationService;
+    private final com.swp391.parking.pricing.BookingPricingService bookingPricingService;
 
     @Scheduled(fixedDelay = 300_000)
     @Transactional
@@ -66,6 +67,7 @@ public class BookingExpiryScheduler {
                     slot.setStatus(ParkingSlot.Status.AVAILABLE);
                     parkingSlotRepository.save(slot);
                 }
+                bookingPricingService.settleNoShow(b);
             });
             bookingRepository.saveAll(staleConfirmed);
             log.info("[BookingExpiry] Auto-expired {} CONFIRMED no-show bookings, slots released", staleConfirmed.size());

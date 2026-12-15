@@ -31,4 +31,8 @@ public class BookingResponse {
     private LocalDateTime depositPaidAt;
     private String status;
     private LocalDateTime createdAt;
+    /** Hoàn tiền theo quy tắc khi huỷ / không đến (null nếu chưa có). */
+    private BigDecimal refundAmount;
+    private Integer refundPercent;
+    private String refundReason;
 }

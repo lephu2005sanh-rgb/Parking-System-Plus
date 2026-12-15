@@ -44,6 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final NotificationService notificationService;
     private final FeeCalculatorUtil feeCalculatorUtil;
     private final EmailService emailService;
+    private final com.swp391.parking.pricing.BookingPricingService bookingPricingService;
 
     @Override
     @Transactional
@@ -170,38 +171,22 @@ public class PaymentServiceImpl implements PaymentService {
             throw new AppException(HttpStatus.CONFLICT, "Session đã có Parking Fee đã thanh toán");
         }
 
-        BigDecimal serverRate = resolveHourlyRate(session);
-        List<PricingPolicy> activePolicies = List.of();
-        if (session.getVehicle() != null && session.getVehicle().getVehicleType() != null) {
-            // Dung TAT CA phien ban gia de tinh dung phi cho tung doan thoi gian da
-            // qua, ke ca khi Manager da sua gia giua luc xe dang do. Uu tien gia
-            // rieng cua toa nha, fallback ve gia global neu toa chua tu cau hinh.
-            activePolicies = pricingPolicyRepository.resolveForBuilding(
-                    session.getVehicle().getVehicleType().getId(), buildingIdOf(session));
-        }
         if (session.getExitTime() == null) {
             throw new AppException(HttpStatus.BAD_REQUEST,
                     "Session #" + sessionId + " chưa có thời gian ra (exitTime null), không thể tính phí");
         }
+        // Phí theo quy tắc giá: booking dùng bản chụp quy tắc lúc đặt (trả trước, đến sớm, quá giờ, trần);
+        // khách vãng lai dùng quy tắc hiện tại của toà nhà. Booking cũ chưa có bản chụp tính như trước.
+        var fee = bookingPricingService.sessionFee(session, session.getExitTime());
+        BigDecimal serverRate = fee.rate();
+        BigDecimal serverBaseFee = fee.baseFee();
+        BigDecimal serverOvertimeFee = fee.overtimeFee();
+        BigDecimal serverDeposit = fee.depositDeducted();
+        BigDecimal serverTotal = fee.total();
         Booking booking = session.getBooking();
-        String bookingType = booking != null ? booking.getBookingType() : null;
-        LocalDateTime bookingEndTime = booking != null ? booking.getBookingEndTime() : null;
-        BigDecimal combinedFee = feeCalculatorUtil.calculateSessionFee(
-                session.getEntryTime(), session.getExitTime(), activePolicies, serverRate, bookingType, bookingEndTime);
-        // Tach rieng phan phu troi (qua han goi) khoi phi goc de driver/staff
-        // thay ro trong bill vi sao phai tra hon gia goi da tra truoc.
-        BigDecimal serverOvertimeFee = feeCalculatorUtil.calculateOvertimeFee(
-                bookingType, session.getExitTime(), bookingEndTime, activePolicies, serverRate);
-        BigDecimal serverDeposit = BigDecimal.ZERO;
-        if (booking != null && booking.getDepositAmount() != null) {
-            serverDeposit = booking.getDepositAmount();
+        if (booking != null) {
+            bookingPricingService.recordEarlyExit(booking.getId(), serverDeposit, fee.earlyExitRefund());
         }
-        BigDecimal serverBaseFee = isPrepaidFlatBooking(booking)
-                ? serverDeposit
-                : combinedFee.subtract(serverOvertimeFee);
-
-        BigDecimal serverTotal = FeeCalculatorUtil.calculateTotal(
-                serverBaseFee, serverOvertimeFee, BigDecimal.ZERO, BigDecimal.ZERO, serverDeposit);
 
         Integer resolvedBookingId = bookingId;
         try {
@@ -222,8 +207,8 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setAppliedRate(serverRate);
         payment.setBaseFee(serverBaseFee);
         payment.setOvertimeFee(serverOvertimeFee);
-        payment.setPenaltyFee(BigDecimal.ZERO);
-        payment.setDiscount(BigDecimal.ZERO);
+        payment.setPenaltyFee(fee.penaltyFee());
+        payment.setDiscount(fee.discount());
         payment.setDepositDeducted(serverDeposit);
         payment.setTotalAmount(serverTotal);
 
@@ -231,7 +216,7 @@ public class PaymentServiceImpl implements PaymentService {
         if (serverTotal.compareTo(BigDecimal.ZERO) == 0) {
             payment.setPaymentStatus(PaymentStatus.PAID);
             payment.setPaidAt(LocalDateTime.now());
-            payment.setTransactionRef("FREE-GRACE-" + sessionId);
+            payment.setTransactionRef((serverDeposit.signum() > 0 ? "PREPAID-" : "FREE-GRACE-") + sessionId);
             Payment saved = paymentRepository.save(payment);
             completeSessionAfterParkingFee(saved);
             return toResponse(saved);
@@ -505,25 +490,6 @@ public class PaymentServiceImpl implements PaymentService {
             .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Payment not found"));
     }
 
-    private BigDecimal resolveHourlyRate(ParkingSession session) {
-        if (session.getVehicle() == null || session.getVehicle().getVehicleType() == null) {
-            return new BigDecimal("20000");
-        }
-        Long vtId = session.getVehicle().getVehicleType().getId();
-        // Tat ca phien ban gia - resolveHourlyRate se tu chon dung phien ban theo
-        // effectiveFrom tai thoi diem entryTime. Uu tien gia rieng cua toa nha.
-        List<PricingPolicy> policies = pricingPolicyRepository.resolveForBuilding(vtId, buildingIdOf(session));
-        LocalDateTime refTime = session.getEntryTime() != null ? session.getEntryTime() : LocalDateTime.now();
-        return feeCalculatorUtil.resolveHourlyRate(policies, refTime);
-    }
-
-    private Long buildingIdOf(ParkingSession session) {
-        return safeBuildingId(
-                session != null && session.getSlot() != null && session.getSlot().getZone() != null
-                        && session.getSlot().getZone().getFloor() != null
-                        ? session.getSlot().getZone().getFloor().getBuilding() : null);
-    }
-
     private Long buildingIdOf(Booking booking) {
         return safeBuildingId(
                 booking != null && booking.getSlot() != null && booking.getSlot().getZone() != null
@@ -533,17 +499,6 @@ public class PaymentServiceImpl implements PaymentService {
 
     private Long safeBuildingId(com.swp391.parking.entity.ParkingBuilding building) {
         return building != null ? building.getId() : null;
-    }
-
-    private boolean isPrepaidFlatBooking(Booking booking) {
-        if (booking == null || booking.getBookingType() == null) {
-            return false;
-        }
-        if ("HOURLY".equalsIgnoreCase(booking.getBookingType())) {
-            return false;
-        }
-        return booking.getDepositAmount() != null
-                && booking.getDepositAmount().compareTo(BigDecimal.ZERO) > 0;
     }
 
     private void validateRefundEligibility(Payment payment) {

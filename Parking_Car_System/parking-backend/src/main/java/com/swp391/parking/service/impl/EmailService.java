@@ -174,7 +174,7 @@ public class EmailService {
                         </div>
                         <div style="padding:28px">
                           <p style="margin:0 0 16px">Xin chào <strong>%s</strong>,</p>
-                          <p style="margin:0 0 18px">Bạn đã thanh toán cọc thành công cho booking <strong>#%s</strong>. Vui lòng đưa mã QR này cho nhân viên khi vào bãi.</p>
+                          <p style="margin:0 0 18px">Bạn đã thanh toán thành công cho booking <strong>#%s</strong>. Vui lòng đưa mã QR này cho nhân viên khi vào bãi.</p>
                           <div style="border:1px solid #dbeafe;background:#f8fbff;border-radius:14px;padding:18px 20px;margin:0 0 20px">
                             <div style="font-size:13px;color:#475569;margin-bottom:10px">Thông tin booking</div>
                             <div style="font-size:14px;line-height:1.8">
@@ -182,7 +182,7 @@ public class EmailService {
                               <div><strong>Vị trí:</strong> %s</div>
                               <div><strong>Bắt đầu:</strong> %s</div>
                               <div><strong>Kết thúc:</strong> %s</div>
-                              <div><strong>Cọc đã thanh toán:</strong> %s VND</div>
+                              <div><strong>Đã trả trước:</strong> %s VND</div>
                             </div>
                           </div>
                           %s
@@ -274,7 +274,7 @@ public class EmailService {
                               <td style="padding:12px 14px;border-bottom:1px solid #e5e7eb;text-align:right">-%s VND</td>
                             </tr>
                             <tr>
-                              <td style="padding:12px 14px;border-bottom:1px solid #e5e7eb">Trừ tiền cọc</td>
+                              <td style="padding:12px 14px;border-bottom:1px solid #e5e7eb">Trừ tiền đã trả trước</td>
                               <td style="padding:12px 14px;border-bottom:1px solid #e5e7eb;text-align:right">-%s VND</td>
                             </tr>
                             <tr style="background:#f8fafc;font-weight:700">

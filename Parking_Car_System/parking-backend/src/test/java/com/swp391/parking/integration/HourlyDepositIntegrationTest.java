@@ -9,8 +9,10 @@ import com.swp391.parking.entity.Role;
 import com.swp391.parking.entity.User;
 import com.swp391.parking.entity.Vehicle;
 import com.swp391.parking.entity.VehicleType;
+import com.swp391.parking.pricing.PricingRuleService;
 import com.swp391.parking.service.BookingService;
 import com.swp391.parking.support.AbstractIntegrationTestSupport;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -24,11 +26,22 @@ import static org.assertj.core.api.Assertions.assertThat;
  * HOURLY - goi thang qua BookingService.createBooking() that (khong mock),
  * dung vehicleType ten dung "CAR" (khop production) de xem coc thuc te server
  * tra ve co dung bang tra calculateDeposit() hay khong.
+ *
+ * Bang coc nay chi con ap dung khi quy tac PREPAY (tra truoc) bi tat - cac test
+ * coc tat PREPAY o bo quy tac chung; test cuoi kiem tra mac dinh tra truoc 100%.
  */
 class HourlyDepositIntegrationTest extends AbstractIntegrationTestSupport {
 
     @Autowired
     private BookingService bookingService;
+
+    @Autowired
+    private PricingRuleService pricingRuleService;
+
+    @BeforeEach
+    void legacyDepositMode() {
+        pricingRuleService.update(null, "PREPAY", false, null, null);
+    }
 
     private BookingResponse createHourlyBooking(Floor floor, VehicleType carType, User driver,
                                                 String slotCode, String plate, LocalDateTime startTime) {
@@ -110,6 +123,38 @@ class HourlyDepositIntegrationTest extends AbstractIntegrationTestSupport {
 
         // Dung y thiet ke (BR-03d): MOTORBIKE khong bao gio tinh coc - day la
         // "Mien phi" DUNG, khong phai bug.
+        assertThat(response.getDepositAmount()).isEqualByComparingTo(BigDecimal.ZERO);
+    }
+
+    @Test
+    void prepayRuleChargesFullBookedFeeUpFrontByDefault() {
+        pricingRuleService.reset(null, "PREPAY");
+        ParkingBuilding building = createBuilding("Prepay Tower");
+        Floor floor = createFloor(building, 1);
+        VehicleType carType = createVehicleType("CAR", VehicleType.SlotSize.MEDIUM);
+        createBuildingPricingPolicy(carType, building, true);
+        User driver = createUser("driver-prepay", Role.RoleName.DRIVER);
+
+        // 2h x 15k/h, mien 10 phut dau, block 30 phut -> 110 phut = 4 block = 30.000
+        BookingResponse response = createHourlyBooking(
+                floor, carType, driver, "PRE-1", "59D-00008", LocalDateTime.now().plusHours(3));
+
+        assertThat(response.getDepositAmount()).isEqualByComparingTo(new BigDecimal("30000"));
+    }
+
+    @Test
+    void motorbikeKeepsLegacyPricingEvenWhenPrepayRuleIsOn() {
+        // Giai doan nay quy tac gia chi ap dung cho o to; xe may giu cach tinh cu.
+        pricingRuleService.reset(null, "PREPAY");
+        ParkingBuilding building = createBuilding("Prepay Tower Moto");
+        Floor floor = createFloor(building, 1);
+        VehicleType motoType = createVehicleType("MOTORBIKE", VehicleType.SlotSize.MEDIUM);
+        createBuildingPricingPolicy(motoType, building, true);
+        User driver = createUser("driver-prepay-moto", Role.RoleName.DRIVER);
+
+        BookingResponse response = createHourlyBooking(
+                floor, motoType, driver, "PRE-MOTO", "59D-00009", LocalDateTime.now().plusHours(3));
+
         assertThat(response.getDepositAmount()).isEqualByComparingTo(BigDecimal.ZERO);
     }
 }

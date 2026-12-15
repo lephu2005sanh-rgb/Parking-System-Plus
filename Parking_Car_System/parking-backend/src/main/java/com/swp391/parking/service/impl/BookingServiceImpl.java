@@ -4,11 +4,12 @@ import com.swp391.parking.dto.request.CreateBookingRequest;
 import com.swp391.parking.dto.response.BookingResponse;
 import com.swp391.parking.entity.*;
 import com.swp391.parking.exception.AppException;
+import com.swp391.parking.pricing.BookingPricingService;
+import com.swp391.parking.pricing.PricingEngine;
 import com.swp391.parking.repository.*;
 import com.swp391.parking.service.BookingService;
 import com.swp391.parking.service.NotificationService;
 import com.swp391.parking.service.SystemConfigService;
-import com.swp391.parking.util.FeeCalculatorUtil;
 import com.swp391.parking.util.LicensePlateUtil;
 import com.swp391.parking.util.QrTokenUtil;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,6 @@ public class BookingServiceImpl implements BookingService {
     private final ParkingSessionRepository sessionRepository;
     private final VehicleRepository vehicleRepository;
     private final ParkingSlotRepository parkingSlotRepository;
-    private final PaymentRepository paymentRepository;
     private final QrTokenUtil qrTokenUtil;
     private final NotificationService notificationService;
     private final UserRepository userRepository;
@@ -41,7 +41,7 @@ public class BookingServiceImpl implements BookingService {
     private final BookingCalendarSync bookingCalendarSync;
     private final SystemConfigService systemConfigService;
     private final PricingPolicyRepository pricingPolicyRepository;
-    private final FeeCalculatorUtil feeCalculatorUtil;
+    private final BookingPricingService bookingPricingService;
 
     @Override
     @Transactional
@@ -69,11 +69,13 @@ public class BookingServiceImpl implements BookingService {
                 .build();
 
         booking = bookingRepository.save(booking);
-        log.info("Booking #{} tạo bởi user #{}, deposit={}", booking.getId(), currentUserId, plan.deposit());
+        bookingPricingService.saveSnapshot(booking, plan.quote());
+        log.info("Booking #{} tạo bởi user #{}, trả trước={} ({})", booking.getId(), currentUserId,
+                plan.deposit(), plan.quote().mode());
 
-        String paymentHint = "HOURLY".equals(plan.bookingType())
+        String paymentHint = BookingPricingService.MODE_DEPOSIT.equals(plan.quote().mode())
                 ? "Vui lòng thanh toán cọc để nhận QR."
-                : "Vui lòng thanh toán phí trọn gói để nhận QR.";
+                : "Vui lòng thanh toán trước để nhận QR.";
         notificationService.notify(currentUserId,
                 "Đặt chỗ thành công",
                 "Booking #" + booking.getId() + " cho slot " + slot.getSlotCode() + " đã được tạo. " + paymentHint,
@@ -128,14 +130,7 @@ public class BookingServiceImpl implements BookingService {
         BookingPlan plan = planBooking(currentUserId, vehicle.getId(), slot.getId(), start,
                 "HOURLY".equals(bookingType) ? request.getBookingEndTime() : null, bookingType, units, now);
 
-        BigDecimal hourlyRate = null;
-        BigDecimal estimatedFee = plan.deposit();
-        if ("HOURLY".equals(bookingType)) {
-            List<PricingPolicy> active = pricingPolicyRepository
-                    .resolveActiveForBuilding(vehicle.getVehicleType().getId(), buildingId);
-            hourlyRate = feeCalculatorUtil.resolveHourlyRate(active, plan.startTime());
-            estimatedFee = feeCalculatorUtil.calculateSessionFee(plan.startTime(), plan.endTime(), active, hourlyRate);
-        }
+        BookingPricingService.BookingQuote quote = plan.quote();
 
         return com.swp391.parking.dto.response.BookingQuoteResponse.builder()
                 .vehicleId(vehicle.getId())
@@ -151,9 +146,15 @@ public class BookingServiceImpl implements BookingService {
                 .bookingStartTime(plan.startTime())
                 .bookingEndTime(plan.endTime())
                 .payNow(plan.deposit())
-                .prepaid(!"HOURLY".equals(plan.bookingType()))
-                .hourlyRate(hourlyRate)
-                .estimatedFee(estimatedFee)
+                .prepaid(plan.deposit().compareTo(quote.bookedFee()) >= 0)
+                .prepayMode(quote.mode())
+                .hourlyRate(quote.hourlyRate())
+                .estimatedFee(quote.bookedFee())
+                .rules(quote.summary())
+                .adjustments(quote.adjustments().stream()
+                        .map(l -> com.swp391.parking.dto.response.BookingQuoteResponse.Line.builder()
+                                .label(l.label()).amount(l.amount()).build())
+                        .toList())
                 .availableTypes(availableTypes)
                 .earliestStart(earliest)
                 .build();
@@ -162,7 +163,8 @@ public class BookingServiceImpl implements BookingService {
     /** Kết quả kiểm tra + tính toán chung cho tạo booking và báo giá. */
     private record BookingPlan(Vehicle vehicle, ParkingSlot slot, String bookingType,
                                LocalDateTime startTime, LocalDateTime endTime,
-                               LocalDateTime expiredAt, BigDecimal deposit) {}
+                               LocalDateTime expiredAt, BigDecimal deposit,
+                               BookingPricingService.BookingQuote quote) {}
 
     /** Toàn bộ quy tắc nghiệp vụ khi đặt chỗ (BR-02/06/11, giá, cọc) — không ghi gì vào DB. */
     private BookingPlan planBooking(Long currentUserId, Long vehicleId, Long slotId,
@@ -298,17 +300,12 @@ public class BookingServiceImpl implements BookingService {
             expiredAt = now.plusMinutes(qrExpireBufferMinutes);
         }
 
-        // Tính deposit (tiền đặt chỗ — mất nếu không đến)
-        BigDecimal deposit;
-        if ("HOURLY".equals(bookingType)) {
-            deposit = calculateDeposit(vehicle.getVehicleType().getName(), minutesUntilStart);
-        } else {
-            // Flat-rate booking theo goi (DAILY/WEEKLY/MONTHLY): prepay toan bo phi
-            // truoc khi nhan QR, ap dung dong nhat cho ca 3 loai goi.
-            deposit = calculatePrepayFlatRate(vehicle, bookingType, startTime, endTime, buildingIdOf(slot));
-        }
+        // Số tiền trả khi đặt theo quy tắc giá của toà nhà: gói trả trọn; theo giờ trả trước % (PREPAY)
+        // hoặc cọc kiểu cũ khi quy tắc Trả trước bị tắt.
+        BookingPricingService.BookingQuote quote = bookingPricingService.quote(
+                vehicle, buildingIdOf(slot), bookingType, startTime, endTime, minutesUntilStart);
 
-        return new BookingPlan(vehicle, slot, bookingType, startTime, endTime, expiredAt, deposit);
+        return new BookingPlan(vehicle, slot, bookingType, startTime, endTime, expiredAt, quote.payNow(), quote);
     }
 
     @Override
@@ -435,11 +432,7 @@ public class BookingServiceImpl implements BookingService {
                     "Chỉ huỷ được PENDING_PAYMENT hoặc CONFIRMED");
         }
 
-        boolean shouldRefundDeposit = false;
         if (booking.getStatus() == Booking.BookingStatus.CONFIRMED) {
-            long cancelWindowMinutes = systemConfigService.getLongValue("BOOKING_CANCEL_WINDOW_MINUTES", 10);
-            shouldRefundDeposit = isWithinCancelRefundWindow(booking.getDepositPaidAt(), cancelWindowMinutes);
-
             ParkingSlot slot = booking.getSlot();
             slot.setStatus(ParkingSlot.Status.AVAILABLE);
             parkingSlotRepository.save(slot);
@@ -448,11 +441,16 @@ public class BookingServiceImpl implements BookingService {
         boolean wasPaid = booking.getStatus() == Booking.BookingStatus.CONFIRMED;
         booking.setStatus(Booking.BookingStatus.CANCELLED);
         Booking savedBooking = bookingRepository.save(booking);
-        if (shouldRefundDeposit) {
-            markDepositRefunded(savedBooking);
-        }
         if (wasPaid) {
+            // Hoàn tiền theo quy tắc Huỷ đã chụp lúc đặt (100% thì đánh dấu payment REFUNDED).
+            PricingEngine.Refund refund = bookingPricingService.settleCancel(savedBooking, LocalDateTime.now());
             bookingCalendarSync.removeCancelledBooking(savedBooking);
+            notificationService.notify(savedBooking.getUserId(), "Đã huỷ đặt chỗ",
+                    "Booking #" + savedBooking.getId() + " đã huỷ. "
+                            + (refund.amount().signum() > 0
+                                ? "Hoàn " + refund.percent() + "% (" + refund.amount().toPlainString() + " VND): " + refund.reason() + "."
+                                : "Không hoàn tiền: " + refund.reason() + "."),
+                    "info", "BOOKING", savedBooking.getId().intValue());
         }
         return toResponse(savedBooking);
     }
@@ -557,31 +555,10 @@ public class BookingServiceImpl implements BookingService {
                     slot.setStatus(ParkingSlot.Status.AVAILABLE);
                     parkingSlotRepository.save(slot);
                 }
+                bookingPricingService.settleNoShow(b);
             });
             bookingRepository.saveAll(staleConfirmed);
         }
-    }
-
-    private BigDecimal calculateDeposit(String vehicleTypeName, long minutesUntilStart) {
-        // BR-03d: chỉ CAR và ELECTRIC_CAR mới tính cọc, MOTORBIKE không tính
-        if (!vehicleTypeName.equalsIgnoreCase("CAR")
-                && !vehicleTypeName.equalsIgnoreCase("ELECTRIC_CAR")) {
-            return BigDecimal.ZERO;
-        }
-        if (minutesUntilStart < 10)  return BigDecimal.ZERO;
-        if (minutesUntilStart < 120) return new BigDecimal("10000");
-        if (minutesUntilStart < 240) return new BigDecimal("15000");
-        if (minutesUntilStart < 360) return new BigDecimal("20000");
-        return new BigDecimal("30000");
-    }
-
-    private BigDecimal calculatePrepayFlatRate(Vehicle vehicle, String bookingType,
-                                               LocalDateTime startTime, LocalDateTime endTime, Long buildingId) {
-        if (vehicle.getVehicleType() == null) return BigDecimal.ZERO;
-        List<PricingPolicy> active = pricingPolicyRepository
-                .resolveActiveForBuilding(vehicle.getVehicleType().getId(), buildingId);
-        BigDecimal fallback = feeCalculatorUtil.resolveHourlyRate(active, startTime);
-        return feeCalculatorUtil.calculateSessionFee(startTime, endTime, active, fallback, bookingType, endTime);
     }
 
     private Long buildingIdOf(ParkingSlot slot) {
@@ -590,25 +567,6 @@ public class BookingServiceImpl implements BookingService {
             return null;
         }
         return slot.getZone().getFloor().getBuilding().getId();
-    }
-
-    private boolean isWithinCancelRefundWindow(LocalDateTime depositPaidAt, long cancelWindowMinutes) {
-        if (depositPaidAt == null) {
-            return false;
-        }
-        return !depositPaidAt.plusMinutes(cancelWindowMinutes).isBefore(LocalDateTime.now());
-    }
-
-    private void markDepositRefunded(Booking booking) {
-        paymentRepository.findByBookingIdAndPaymentType(booking.getId().intValue(), Payment.PaymentType.DEPOSIT)
-                .filter(payment -> payment.getPaymentStatus() == Payment.PaymentStatus.PAID)
-                .ifPresent(payment -> {
-                    payment.setPaymentStatus(Payment.PaymentStatus.REFUNDED);
-                    if (payment.getTransactionRef() == null || payment.getTransactionRef().isBlank()) {
-                        payment.setTransactionRef("BOOKING-CANCEL-REFUND-" + booking.getId() + "-" + System.currentTimeMillis());
-                    }
-                    paymentRepository.save(payment);
-                });
     }
 
     private void enforceStaffBuildingScope(Booking booking, Long currentUserId, boolean staffScoped) {
@@ -640,6 +598,7 @@ public class BookingServiceImpl implements BookingService {
         Zone zone = slot.getZone();
         Floor floor = zone.getFloor();
         ParkingBuilding building = floor.getBuilding();
+        var refund = bookingPricingService.latestSettlement(b.getId()).orElse(null);
 
         return BookingResponse.builder()
                 .bookingId(b.getId())
@@ -670,6 +629,9 @@ public class BookingServiceImpl implements BookingService {
                 .depositPaidAt(b.getDepositPaidAt())
                 .status(b.getStatus().name())
                 .createdAt(b.getCreatedAt())
+                .refundAmount(refund != null ? refund.getRefundAmount() : null)
+                .refundPercent(refund != null ? refund.getRefundPercent() : null)
+                .refundReason(refund != null ? refund.getReason() : null)
                 .build();
     }
 }

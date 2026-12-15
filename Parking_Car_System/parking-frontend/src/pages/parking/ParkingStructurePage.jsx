@@ -18,6 +18,7 @@ import { unwrapApiData } from "../../utils/api";
 import { getAssignedBuildingId, getRole } from "../../utils/auth";
 import { useToast } from "../../ui/components/Toast";
 import { useConfirm } from "../../ui/components/ConfirmDialog";
+import Dropdown from "../../ui/components/Dropdown";
 
 function getBuildingId(item) { return item?.buildingId ?? item?.id; }
 function getFloorId(item) { return item?.floorId ?? item?.id; }
@@ -564,13 +565,16 @@ export default function ParkingStructurePage() {
                   >
                     <Edit2 size={13} /> Sửa
                   </button>
+                  {/* Ngừng/mở lại bãi là quyền của quản trị (trang Bãi xe). */}
+                  {!isManager && (
                   <button
-                    type="button"
-                    onClick={() => deactivateBuilding(item.id)}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-200 py-2 text-sm text-amber-600 transition-colors hover:bg-amber-50"
-                  >
-                    <Ban size={13} /> Vô hiệu hoá
-                  </button>
+                      type="button"
+                      onClick={() => deactivateBuilding(item.id)}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-200 py-2 text-sm text-amber-600 transition-colors hover:bg-amber-50"
+                    >
+                      <Ban size={13} /> Vô hiệu hoá
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -741,16 +745,15 @@ export default function ParkingStructurePage() {
                     className="w-full rounded-xl border border-border bg-muted py-2 pl-8 pr-3 text-xs outline-none focus:border-primary"
                   />
                 </div>
-                <select
+                <Dropdown
                   value={filterSlotStatus}
                   onChange={(e) => { setFilterSlotStatus(e.target.value); setSlotPage(1); }}
-                  className="rounded-xl border border-border bg-muted px-3 py-2 text-xs outline-none focus:border-primary"
                 >
                   <option value="all">Tất cả trạng thái</option>
                   <option value="available">Còn trống</option>
                   <option value="occupied">Đang có xe</option>
                   <option value="reserved">Đã đặt trước</option>
-                </select>
+                </Dropdown>
                 <span className="ml-auto text-xs text-muted-foreground">{zoneSlots.length} slot</span>
               </div>
 

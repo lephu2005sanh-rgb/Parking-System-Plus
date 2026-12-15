@@ -108,8 +108,10 @@ public class UserAdminServiceImpl implements UserAdminService {
             throw new AppException(HttpStatus.CONFLICT, "Email đã được sử dụng");
         }
 
-        Role staffRole = roleRepository.findByRoleName(Role.RoleName.STAFF)
-                .orElseThrow(() -> new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "Role STAFF chưa được khởi tạo trong DB"));
+        Role.RoleName wanted = "MANAGER".equalsIgnoreCase(request.getRoleName()) && forcedBuildingId == null
+                ? Role.RoleName.MANAGER : Role.RoleName.STAFF;
+        Role staffRole = roleRepository.findByRoleName(wanted)
+                .orElseThrow(() -> new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "Role " + wanted + " chưa được khởi tạo trong DB"));
 
         Long buildingId = forcedBuildingId != null ? forcedBuildingId : request.getBuildingId();
         ParkingBuilding building = null;

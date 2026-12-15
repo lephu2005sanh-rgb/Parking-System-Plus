@@ -21,7 +21,7 @@ export function tripStatus(status) {
   return { label, group, tone };
 }
 
-export const PAY_TYPE = { DEPOSIT: 'Tiền giữ chỗ', PARKING_FEE: 'Phí gửi xe' };
+export const PAY_TYPE = { DEPOSIT: 'Trả trước', PARKING_FEE: 'Phí gửi xe' };
 export const PAY_METHOD = { CASH: 'Tiền mặt', VNPAY: 'VNPay' };
 export const PAY_STATUS = {
   PENDING: ['Chưa thanh toán', 'warn'],
@@ -70,6 +70,8 @@ export function buildTrips(bookings = [], sessions = [], payments = []) {
       entryTime: null,
       exitTime: null,
       deposit: num(b.depositAmount),
+      // Hoàn tiền theo quy tắc khi huỷ / không đến (backend ghi nhận, null nếu chưa có).
+      refund: b.refundPercent != null ? { amount: num(b.refundAmount), percent: b.refundPercent, reason: b.refundReason || '' } : null,
       fee: null,
       status: b.status,
       booking: b,
@@ -134,7 +136,11 @@ export function tripTimeline(t) {
   }
   if (t.entryTime) steps.push({ at: t.entryTime, text: `Vào bãi${t.session?.entryGateCode ? ` · ${t.session.entryGateCode}` : ''}` });
   if (t.exitTime) steps.push({ at: t.exitTime, text: `Ra bãi${t.session?.exitGateCode ? ` · ${t.session.exitGateCode}` : ''}` });
-  if (t.view.group === 'cancelled') steps.push({ at: t.booking?.expiredAt, text: t.view.label });
+  if (t.view.group === 'cancelled') {
+    const r = t.refund;
+    const text = r ? `${t.view.label} · ${r.amount > 0 ? `hoàn ${r.percent}%` : 'không hoàn tiền'}` : t.view.label;
+    steps.push({ at: t.booking?.expiredAt, text, amount: r && r.amount > 0 ? r.amount : undefined });
+  }
   return steps.filter((s) => s.at).sort((a, b) => time(a.at) - time(b.at));
 }
 

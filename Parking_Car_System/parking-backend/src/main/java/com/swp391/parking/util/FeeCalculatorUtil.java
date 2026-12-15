@@ -208,6 +208,11 @@ public class FeeCalculatorUtil {
         return flatFee;
     }
 
+    /** Giá gói ngày (DAILY) đang áp dụng tại thời điểm tham chiếu, null nếu toà nhà không bán gói ngày. */
+    public BigDecimal resolveDailyRate(List<PricingPolicy> policies, LocalDateTime referenceTime) {
+        return resolveFlatRate(policies, "DAILY", referenceTime != null ? referenceTime : LocalDateTime.now());
+    }
+
     private static BigDecimal resolveFlatRate(List<PricingPolicy> policies, String bookingType, LocalDateTime referenceTime) {
         if (policies == null || policies.isEmpty()) return null;
         String dayType = isWeekend(referenceTime) ? "WEEKEND" : "WEEKDAY";
@@ -311,7 +316,12 @@ public class FeeCalculatorUtil {
     }
 
     private static void addBoundary(List<LocalDateTime> boundaries, LocalDate date, Integer hour) {
-        if (hour == null) return;
+        if (hour == null || hour < 0) return;
+        // endHour = 24 nghĩa là hết ngày → mốc 00:00 hôm sau (LocalTime không nhận giờ 24).
+        if (hour >= 24) {
+            boundaries.add(LocalDateTime.of(date.plusDays(1), LocalTime.MIDNIGHT));
+            return;
+        }
         boundaries.add(LocalDateTime.of(date, LocalTime.of(hour, 0)));
     }
 

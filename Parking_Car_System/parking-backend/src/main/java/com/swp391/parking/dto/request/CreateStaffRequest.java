@@ -28,4 +28,7 @@ public class CreateStaffRequest {
 
     /** Chỉ Admin dùng được field này. Manager tạo Staff sẽ luôn bị ép về toà nhà mình quản lý, bỏ qua field này. */
     private Long buildingId;
+
+    /** STAFF (mặc định) hoặc MANAGER. Chỉ ADMIN được tạo MANAGER; Manager gọi thì luôn là STAFF. */
+    private String roleName;
 }

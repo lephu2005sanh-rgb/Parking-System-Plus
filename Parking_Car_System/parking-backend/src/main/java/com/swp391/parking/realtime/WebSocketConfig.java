@@ -66,8 +66,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
      * khong dung chung luong voi broker.
      */
     @Bean(name = "taskScheduler")
-    public ThreadPoolTaskScheduler taskScheduler() {
-        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+    public ThreadPoolTaskScheduler taskScheduler(com.swp391.parking.ops.JobMonitor jobMonitor) {
+        // Bọc từng job để trang "Tình trạng hệ thống" theo dõi được lần chạy gần nhất / lỗi.
+        ThreadPoolTaskScheduler scheduler = new com.swp391.parking.ops.MonitoredTaskScheduler(jobMonitor);
         scheduler.setPoolSize(2);
         scheduler.setThreadNamePrefix("scheduling-");
         return scheduler;

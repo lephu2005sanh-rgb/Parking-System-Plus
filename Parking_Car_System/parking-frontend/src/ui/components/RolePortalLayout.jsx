@@ -1,556 +1,376 @@
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+// Khung cổng Quản lý bãi / Nhân viên — dùng chung ngôn ngữ giao diện với cổng quản trị
+// (sidebar nhóm chức năng, thanh trên có breadcrumb, thông báo, tài khoản).
 import { useEffect, useMemo, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  AlertTriangle,
+  BarChart3,
+  Bell,
+  Building2,
+  CalendarClock,
+  ChevronRight,
+  CreditCard,
+  Layers,
+  LayoutDashboard,
+  ListOrdered,
+  LogOut,
+  Map,
+  MapPin,
+  Menu,
+  ReceiptText,
+  ScanLine,
+  Settings,
+  SlidersHorizontal,
+} from "lucide-react";
 import { notificationApi } from "../../api/notificationApi";
-import { getRole, getUserId, getUsername } from "../../utils/auth";
+import { getAssignedBuildingName, getUserId, getUsername } from "../../utils/auth";
 import { unwrapApiData } from "../../utils/api";
-import { useTheme } from "../../utils/theme";
-import "../../assets/css/landing.css";
-import "../../assets/css/dashboard.css";
+import "../../assets/css/admin.css";
 
 const CONFIG = {
   staff: {
     basePath: "/staff",
-    role: "staff",
-    label: "Cổng Nhân viên",
-    menuGroups: [
-      { label: "Tổng quan", items: [{ id: "overview", label: "Trang chủ" }] },
+    label: "Nhân viên",
+    roleLabel: "Nhân viên vận hành",
+    nav: [
+      { group: "Tổng quan", items: [{ id: "", label: "Trang chủ", icon: LayoutDashboard }] },
       {
-        label: "Vận hành",
+        group: "Vận hành",
         items: [
-          { id: "scan", label: "Scan" },
-          { id: "gate", label: "Bản đồ bãi" },
-          { id: "sessions", label: "Phiên đỗ xe" },
-          { id: "payments", label: "Thanh toán" },
+          { id: "scan", label: "Quét vé / biển số", icon: ScanLine },
+          { id: "gate", label: "Bản đồ bãi", icon: Map },
+          { id: "sessions", label: "Phiên đỗ xe", icon: ListOrdered },
+          { id: "payments", label: "Thanh toán", icon: CreditCard },
         ],
       },
       {
-        label: "Xử lý",
+        group: "Xử lý",
         items: [
-          { id: "exceptions", label: "Ngoại lệ" },
-          { id: "floor-occupancy", label: "Lấp đầy theo tầng" },
-          { id: "notifications", label: "Thông báo & Yêu cầu" },
+          { id: "exceptions", label: "Ngoại lệ", icon: AlertTriangle },
+          { id: "floor-occupancy", label: "Lấp đầy theo tầng", icon: Layers },
+          { id: "notifications", label: "Thông báo & Yêu cầu", icon: Bell, unread: true },
         ],
       },
     ],
   },
   manager: {
     basePath: "/manager",
-    role: "manager",
-    label: "Cổng Quản lý",
-    menuGroups: [
-      { label: "Tổng quan", items: [{ id: "overview", label: "Trang chủ" }] },
+    label: "Quản lý bãi",
+    roleLabel: "Quản lý bãi",
+    nav: [
+      { group: "Tổng quan", items: [{ id: "", label: "Trang chủ", icon: LayoutDashboard }] },
       {
-        label: "Cơ sở hạ tầng",
+        group: "Bãi xe",
         items: [
-          { id: "parking-structure", label: "Cấu trúc bãi xe" },
+          { id: "parking-structure", label: "Cấu trúc bãi xe", icon: Building2 },
+          { id: "floor-occupancy", label: "Lấp đầy theo tầng", icon: Layers, hidden: true },
+          { id: "staff-shifts", label: "Ca làm việc", icon: CalendarClock },
         ],
       },
       {
-        label: "Báo cáo",
+        group: "Giá",
         items: [
-          { id: "reports", label: "Báo cáo & Thống kê" },
+          { id: "pricing-policies", label: "Bảng giá", icon: ReceiptText },
+          { id: "pricing-rules", label: "Quy tắc giá", icon: SlidersHorizontal },
         ],
       },
       {
-        label: "Cấu hình",
+        group: "Theo dõi",
         items: [
-          { id: "vehicle-types", label: "Loại xe" },
-          { id: "pricing-policies", label: "Bảng giá" },
-          { id: "staff-shifts", label: "Ca làm việc" },
-          { id: "notifications", label: "Thông báo" },
-        ],
-      },
-    ],
-  },
-  admin: {
-    basePath: "/admin",
-    role: "admin",
-    label: "Cổng Quản trị",
-    menuGroups: [
-      { label: "Tổng quan", items: [{ id: "overview", label: "Trang chủ" }] },
-      {
-        label: "Hệ thống",
-        items: [
-          { id: "users", label: "Người dùng" },
-          { id: "system-config", label: "Cấu hình" },
-          { id: "activity-logs", label: "Nhật ký hoạt động" },
-        ],
-      },
-      {
-        label: "Cơ sở hạ tầng",
-        items: [
-          { id: "parking-structure", label: "Cấu trúc bãi xe" },
+          { id: "reports", label: "Báo cáo & Thống kê", icon: BarChart3 },
+          { id: "notifications", label: "Thông báo", icon: Bell, unread: true },
         ],
       },
     ],
   },
 };
 
-const ROLE_COLORS = {
-  staff: "#10b981",
-  manager: "#8b5cf6",
-  admin: "#ef4444",
-};
-
-function initialsFromName(name) {
+function initials(name) {
   const parts = String(name || "U").trim().split(/\s+/);
-  return parts.slice(0, 2).map((part) => part[0]?.toUpperCase() || "").join("") || "U";
+  return parts.slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "U";
+}
+
+function pathFor(base, id) {
+  return id ? `${base}/${id}` : base;
+}
+
+function fmtTime(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+}
+
+// Trang hiện tại -> breadcrumb + tiêu đề tab.
+function crumbFor(config, pathname) {
+  const rest = pathname.replace(config.basePath, "").replace(/^\/+/, "").split("/")[0] || "";
+  for (const g of config.nav) {
+    const hit = g.items.find((i) => i.id === rest);
+    if (hit) return { group: g.group, label: hit.label };
+  }
+  if (rest === "settings") return { group: "Tài khoản", label: "Cài đặt" };
+  return { group: config.label, label: "" };
 }
 
 export default function RolePortalLayout({ portal }) {
+  const config = CONFIG[portal] || CONFIG.staff;
   const navigate = useNavigate();
-  const location = useLocation();
-  const config = CONFIG[portal];
-  const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme === "dark";
-  const themeClass = dark ? "" : "ps-light";
-  const toggle = () => setTheme(dark ? "light" : "dark");
+  const { pathname } = useLocation();
   const username = getUsername() || "User";
-  const role = getRole() || portal.toUpperCase();
   const userId = getUserId();
+  const buildingName = getAssignedBuildingName();
 
+  const [navOpen, setNavOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
-  // Anh dai dien: DriverProfilePage tai that qua API roi day event nay de
-  // nav (o layout dung chung, khong tu fetch profile) cap nhat theo, khong
-  // can duplicate goi API /users/me o day. localStorage chi la kenh dong
-  // bo nhanh giua 2 component, khong phai nguon du lieu that.
   const [avatarUrl, setAvatarUrl] = useState(() => localStorage.getItem("pk-avatar-url") || "");
+  const menuRef = useRef(null);
+  const notifRef = useRef(null);
+
+  const crumb = crumbFor(config, pathname);
+
   useEffect(() => {
-    function syncAvatar() { setAvatarUrl(localStorage.getItem("pk-avatar-url") || ""); }
-    window.addEventListener("pk-avatar-changed", syncAvatar);
-    window.addEventListener("storage", syncAvatar);
+    document.title = crumb.label ? `${crumb.label} · ParkSmart ${config.label}` : `ParkSmart ${config.label}`;
+  }, [crumb.label, config.label]);
+
+  // Cổng nội bộ dùng nền sáng như admin; ẩn trợ lý chat dành cho khách.
+  useEffect(() => {
+    const root = document.documentElement;
+    const hadDark = root.classList.contains("dark");
+    root.classList.remove("dark");
+    document.body.classList.add("ad-page");
     return () => {
-      window.removeEventListener("pk-avatar-changed", syncAvatar);
-      window.removeEventListener("storage", syncAvatar);
+      if (hadDark) root.classList.add("dark");
+      document.body.classList.remove("ad-page");
     };
   }, []);
-  const [openDropdown, setOpenDropdown] = useState(null);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const navRef = useRef(null);
 
-  const currentPage = location.pathname.replace(`${config.basePath}/`, "").replace(config.basePath, "") || "overview";
-  const pageKey = currentPage === "/" || currentPage === "" ? "overview" : currentPage;
-  const flatMenuItems = useMemo(() => config.menuGroups.flatMap((group) => group.items), [config.menuGroups]);
-  const mobileTitle = flatMenuItems.find((item) => item.id === pageKey)?.label || "Trang chủ";
-  const unreadCount = notifications.filter((notification) => !notification.isRead).length;
-  const todayNotifications = useMemo(() => {
-    const todayKey = new Date().toDateString();
+  // Ảnh đại diện được trang cài đặt đồng bộ qua localStorage + event.
+  useEffect(() => {
+    const sync = () => setAvatarUrl(localStorage.getItem("pk-avatar-url") || "");
+    window.addEventListener("pk-avatar-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("pk-avatar-changed", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!userId) return undefined;
+    let alive = true;
+    const load = () =>
+      notificationApi
+        .getByUser(userId)
+        .then((r) => alive && setNotifications(unwrapApiData(r.data, [])))
+        .catch(() => alive && setNotifications([]));
+    load();
+    const id = setInterval(load, 15000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [userId, pathname]);
+
+  // Đóng menu khi bấm ra ngoài / Esc / đổi trang.
+  useEffect(() => {
+    if (!menuOpen && !notifOpen) return undefined;
+    const close = (e) => {
+      if (menuRef.current?.contains(e.target) || notifRef.current?.contains(e.target)) return;
+      setMenuOpen(false);
+      setNotifOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen, notifOpen]);
+
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setNavOpen(false);
+    setMenuOpen(false);
+    setNotifOpen(false);
+  }
+
+  const unread = notifications.filter((n) => !n.isRead).length;
+  const today = useMemo(() => {
+    const key = new Date().toDateString();
     return notifications
-      .filter((notification) => notification.createdAt && new Date(notification.createdAt).toDateString() === todayKey)
+      .filter((n) => n.createdAt && new Date(n.createdAt).toDateString() === key)
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }, [notifications]);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadNotifications() {
-      if (!userId) return;
-
-      try {
-        const response = await notificationApi.getByUser(userId);
-        if (!cancelled) {
-          const list = unwrapApiData(response.data, []);
-          setNotifications(list);
-
-        }
-      } catch {
-        if (!cancelled) {
-          setNotifications([]);
-        }
-      }
-    }
-
-    loadNotifications();
-    const intervalId = setInterval(loadNotifications, 15000);
-
-    return () => {
-      cancelled = true;
-      clearInterval(intervalId);
-    };
-  }, [userId, location.pathname]);
-
-  useEffect(() => {
-    const handleOutsideClick = (event) => {
-      if (!navRef.current?.contains(event.target)) {
-        setOpenDropdown(null);
-        setUserMenuOpen(false);
-        setNotifOpen(false);
-        setMobileMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("click", handleOutsideClick);
-    return () => document.removeEventListener("click", handleOutsideClick);
-  }, []);
-
-  useEffect(() => {
-    setOpenDropdown(null);
-    setUserMenuOpen(false);
-    setNotifOpen(false);
-    setMobileMenuOpen(false);
-  }, [location.pathname]);
-
-  function goTo(id) {
-    setOpenDropdown(null);
-    setUserMenuOpen(false);
-    setMobileMenuOpen(false);
-    navigate(id === "overview" ? config.basePath : `${config.basePath}/${id}`);
+  function markRead(n) {
+    if (n.isRead) return;
+    setNotifications((prev) => prev.map((x) => (x.notificationId === n.notificationId ? { ...x, isRead: true } : x)));
+    notificationApi.markAsRead(n.notificationId).catch(() => {});
   }
 
-  function handleLogout() {
+  function logout() {
     localStorage.clear();
-    navigate("/login");
+    navigate("/portal/login", { replace: true });
   }
 
-  function handleNotifItemClick(notification) {
-    if (!notification.isRead) {
-      setNotifications((prev) =>
-        prev.map((item) => (item.notificationId === notification.notificationId ? { ...item, isRead: true } : item))
-      );
-      notificationApi.markAsRead(notification.notificationId).catch(() => {});
-    }
-  }
-
-  const accentColor = ROLE_COLORS[portal] || "var(--accent)";
+  const avatar = (
+    <span className="ad-avatar">{avatarUrl ? <img src={avatarUrl} alt="" /> : initials(username)}</span>
+  );
 
   return (
-    <div className={`ps-landing dash-shell portal-${portal} ${themeClass}`} style={{ minHeight: "100dvh", background: "var(--bg)" }}>
-      <nav className="dash-nav" ref={navRef}>
-        <div className="dash-nav-inner">
-          <a
-            href={config.basePath}
-            className="dash-nav-logo"
-            onClick={(event) => {
-              event.preventDefault();
-              navigate(config.basePath);
-            }}
-          >
-            <span className="nav-logo-mark">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                <rect x="14" y="14" width="7" height="7" rx="1.5" />
-              </svg>
-            </span>
-            <span>ParkSmart</span>
+    <div className={`ad-root ad-portal portal-${portal} ${navOpen ? "nav-open" : ""}`}>
+      <aside className="ad-side" aria-label={`Điều hướng ${config.label}`}>
+        <NavLink to={config.basePath} className="ad-brand">
+          <span className="ad-brand-mark">P</span>
+          <span>
+            <b>ParkSmart</b>
+            <small>{config.label}</small>
+          </span>
+        </NavLink>
+
+        {buildingName && (
+          <div className="ad-side-site" title={buildingName}>
+            <MapPin size={15} />
+            <span>{buildingName}</span>
+          </div>
+        )}
+
+        <nav className="ad-nav">
+          {config.nav.map((g) => (
+            <div key={g.group} className="ad-nav-group">
+              <span>{g.group}</span>
+              {g.items
+                .filter((i) => !i.hidden)
+                .map(({ id, label, icon: Icon, unread: showUnread }) => (
+                  <NavLink key={id || "home"} to={pathFor(config.basePath, id)} end={!id}>
+                    <Icon size={18} />
+                    {label}
+                    {showUnread && unread > 0 && <em>{unread > 9 ? "9+" : unread}</em>}
+                  </NavLink>
+                ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className="ad-side-foot">
+          <NavLink to={`${config.basePath}/settings`}>
+            <Settings size={16} /> Cài đặt tài khoản
+          </NavLink>
+          <a href="/map3d" target="_blank" rel="noreferrer">
+            <Map size={16} /> Xem bản đồ khách
           </a>
+          <button type="button" className="danger" onClick={logout}>
+            <LogOut size={16} /> Đăng xuất
+          </button>
+        </div>
+      </aside>
+      {navOpen && <div className="ad-scrim" onClick={() => setNavOpen(false)} />}
 
-          <div className="dash-mobile-page-title">
-            <span>{mobileTitle}</span>
+      <div className="ad-main">
+        <header className="ad-top">
+          <button type="button" className="ad-btn ghost icon ad-burger" aria-label="Mở menu" onClick={() => setNavOpen(true)}>
+            <Menu size={20} />
+          </button>
+          <div className="ad-crumbs">
+            <span>{crumb.group}</span>
+            {crumb.label && (
+              <>
+                <ChevronRight size={14} />
+                <b>{crumb.label}</b>
+              </>
+            )}
           </div>
 
-          <div className="dash-nav-menu">
-            {config.menuGroups
-                .filter((group) => !(group.items.length === 1 && group.items[0].id === "overview"))
-                .map((group, index) => {
-                  const isOpen = openDropdown === index;
-                  const hasActive = group.items.some((item) => pageKey === item.id);
-
-                  return (
-                    <button
-                      key={group.label}
-                      type="button"
-                      className={`dash-nav-item ${isOpen ? "open" : ""} ${hasActive ? "active" : ""}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setOpenDropdown(isOpen ? null : index);
-                        setUserMenuOpen(false);
-                        setNotifOpen(false);
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      {group.label}
-                      <svg className="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="m6 9 6 6 6-6" />
-                      </svg>
-                      <div className="dash-dropdown">
-                        {group.items.map((item) => (
-                          <a
-                            key={item.id}
-                            href="/"
-                            onClick={(event) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              goTo(item.id);
-                            }}
-                            style={pageKey === item.id ? { color: "var(--accent)", fontWeight: 600 } : {}}
-                          >
-                            {item.label}
-                            {item.id === "notifications" && unreadCount > 0 && (
-                              <span
-                                style={{
-                                  marginLeft: "auto",
-                                  background: "var(--danger)",
-                                  color: "#fff",
-                                  fontSize: "0.65rem",
-                                  fontWeight: 700,
-                                  padding: "2px 7px",
-                                  borderRadius: 100,
-                                }}
-                              >
-                                {unreadCount > 9 ? "9+" : unreadCount}
-                              </span>
-                            )}
-                          </a>
-                        ))}
-                      </div>
-                    </button>
-                  );
-                })}
-          </div>
-
-          <div className="dash-nav-right">
-            <button className="theme-toggle-btn" onClick={toggle} title={dark ? "Chế độ sáng" : "Chế độ tối"}>
-              {dark ? (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="5" />
-                  <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-                </svg>
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-                </svg>
-              )}
-            </button>
-
-            <div style={{ position: "relative" }}>
+          <div className="ad-top-right">
+            <div className="ad-me" ref={notifRef}>
               <button
-                className="dash-notif-btn"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setNotifOpen((prev) => !prev);
-                  setOpenDropdown(null);
-                  setUserMenuOpen(false);
-                  setMobileMenuOpen(false);
+                type="button"
+                className="ad-btn ghost icon ad-bell"
+                aria-label="Thông báo hôm nay"
+                aria-expanded={notifOpen}
+                onClick={() => {
+                  setNotifOpen((v) => !v);
+                  setMenuOpen(false);
                 }}
-                title="Thông báo hôm nay"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                  <path d="M13.73 21a2 2 0 01-3.46 0" />
-                </svg>
-                {unreadCount > 0 && <span className="dash-notif-dot" />}
+                <Bell size={18} />
+                {unread > 0 && <i className="ad-bell-dot" />}
               </button>
-
               {notifOpen && (
-                <div
-                  className="dash-dropdown"
-                  style={{
-                    opacity: 1,
-                    visibility: "visible",
-                    transform: "translateY(0)",
-                    top: "calc(100% + 8px)",
-                    right: 0,
-                    left: "auto",
-                    width: 340,
-                    maxWidth: "calc(100vw - 32px)",
-                    padding: 0,
-                  }}
-                >
-                  <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--border)" }}>
-                    <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 600, color: "var(--text)" }}>Thông báo hôm nay</p>
-                    <p style={{ margin: "2px 0 0", fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                      {todayNotifications.length === 0 ? "Chưa có thông báo nào" : `${todayNotifications.length} thông báo`}
-                    </p>
+                <div className="ad-menu ad-notif" role="menu">
+                  <div className="ad-menu-head">
+                    <b>Thông báo hôm nay</b>
+                    <small>{today.length ? `${today.length} thông báo` : "Chưa có thông báo nào"}</small>
                   </div>
-
-                  <div style={{ maxHeight: 340, overflowY: "auto" }}>
-                    {todayNotifications.length === 0 ? (
-                      <p style={{ margin: 0, padding: "24px 14px", textAlign: "center", fontSize: "0.82rem", color: "var(--text-muted)" }}>
-                        Không có thông báo nào phát sinh hôm nay.
-                      </p>
+                  <div className="ad-notif-list">
+                    {today.length === 0 ? (
+                      <p className="ad-notif-empty">Không có thông báo nào phát sinh hôm nay.</p>
                     ) : (
-                      todayNotifications.slice(0, 8).map((notification) => (
-                        <a
-                          key={notification.notificationId}
-                          href="/"
-                          onClick={(event) => {
-                            event.preventDefault();
-                            handleNotifItemClick(notification);
-                          }}
-                          style={{
-                            display: "block",
-                            padding: "10px 14px",
-                            borderBottom: "1px solid var(--border)",
-                            background: notification.isRead ? "transparent" : "rgba(16,185,129,0.06)",
-                          }}
+                      today.slice(0, 8).map((n) => (
+                        <button
+                          key={n.notificationId}
+                          type="button"
+                          className={`ad-notif-item ${n.isRead ? "" : "unread"}`}
+                          onClick={() => markRead(n)}
                         >
-                          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                            {!notification.isRead && (
-                              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--accent)", flexShrink: 0 }} />
-                            )}
-                            <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--text)" }}>{notification.title}</span>
-                          </div>
-                          {notification.body && (
-                            <p
-                              style={{
-                                margin: "4px 0 0",
-                                fontSize: "0.78rem",
-                                color: "var(--text-secondary)",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                display: "-webkit-box",
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: "vertical",
-                              }}
-                            >
-                              {notification.body}
-                            </p>
-                          )}
-                          <p style={{ margin: "4px 0 0", fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                            {new Date(notification.createdAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
-                          </p>
-                        </a>
+                          <b>{n.title}</b>
+                          {n.body && <span>{n.body}</span>}
+                          <small>{fmtTime(n.createdAt)}</small>
+                        </button>
                       ))
                     )}
                   </div>
-
-                  <a
-                    href="/"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      goTo("notifications");
-                    }}
-                    style={{
-                      display: "block",
-                      textAlign: "center",
-                      padding: "10px 14px",
-                      fontSize: "0.8rem",
-                      fontWeight: 600,
-                      color: "var(--accent)",
-                    }}
-                  >
+                  <NavLink to={`${config.basePath}/notifications`} className="ad-notif-all">
                     Xem tất cả thông báo
-                  </a>
+                  </NavLink>
                 </div>
               )}
             </div>
 
-            <button
-              type="button"
-              className={`dash-mobile-toggle ${mobileMenuOpen ? "open" : ""}`}
-              aria-label="Mở menu điều hướng"
-              aria-expanded={mobileMenuOpen}
-              onClick={(event) => {
-                event.stopPropagation();
-                setMobileMenuOpen((prev) => !prev);
-                setOpenDropdown(null);
-                setUserMenuOpen(false);
-                setNotifOpen(false);
-              }}
-            >
-              <span />
-              <span />
-              <span />
-            </button>
-
-            <div
-              className="dash-user"
-              style={{ position: "relative" }}
-              onClick={(event) => {
-                event.stopPropagation();
-                setUserMenuOpen(!userMenuOpen);
-                setOpenDropdown(null);
-                setNotifOpen(false);
-                setMobileMenuOpen(false);
-              }}
-            >
-              <div className="dash-user-avatar" style={{ background: accentColor }}>
-                {avatarUrl ? <img src={avatarUrl} alt="" /> : initialsFromName(username)}
-              </div>
-              <div>
-                <span className="dash-user-name">{username}</span>
-                <span className="dash-user-role">{config.label}</span>
-              </div>
-              {userMenuOpen && (
-                <div
-                  className="dash-dropdown"
-                  style={{
-                    opacity: 1,
-                    visibility: "visible",
-                    transform: "translateY(0)",
-                    top: "calc(100% + 8px)",
-                    right: 0,
-                    left: "auto",
-                  }}
-                >
-                  <a
-                    href="/"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      goTo("settings");
-                    }}
-                  >
-                    Cài đặt
-                  </a>
-                  <div className="dash-dropdown-divider" />
-                  <a
-                    href="/"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      handleLogout();
-                    }}
-                    style={{ color: "var(--danger)" }}
-                  >
-                    Đăng xuất
-                  </a>
+            <div className="ad-me" ref={menuRef}>
+              <button
+                type="button"
+                className="ad-me-btn"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => {
+                  setMenuOpen((v) => !v);
+                  setNotifOpen(false);
+                }}
+              >
+                {avatar}
+                <span>{username}</span>
+              </button>
+              {menuOpen && (
+                <div className="ad-menu" role="menu">
+                  <div className="ad-menu-head">
+                    <b>{username}</b>
+                    <small>{config.roleLabel}{buildingName ? ` · ${buildingName}` : ""}</small>
+                  </div>
+                  <NavLink to={`${config.basePath}/settings`} role="menuitem">
+                    <Settings size={15} /> Cài đặt tài khoản
+                  </NavLink>
+                  <button type="button" role="menuitem" className="danger" onClick={logout}>
+                    <LogOut size={15} /> Đăng xuất
+                  </button>
                 </div>
               )}
             </div>
           </div>
-        </div>
+        </header>
 
-        <div className={`dash-mobile-panel ${mobileMenuOpen ? "open" : ""}`}>
-          <div className="dash-mobile-panel-body">
-            {config.menuGroups.map((group) => (
-              <div key={group.label} className="dash-mobile-group">
-                <p className="dash-mobile-group-label">{group.label}</p>
-                <div className="dash-mobile-links">
-                  {group.items.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`dash-mobile-link ${pageKey === item.id ? "active" : ""}`}
-                      onClick={() => goTo(item.id)}
-                    >
-                      <span>{item.label}</span>
-                      {item.id === "notifications" && unreadCount > 0 && (
-                        <strong>{unreadCount > 9 ? "9+" : unreadCount}</strong>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            <div className="dash-mobile-account">
-              <div className="dash-mobile-user-card">
-                <div className="dash-user-avatar" style={{ background: accentColor }}>
-                  {avatarUrl ? <img src={avatarUrl} alt="" /> : initialsFromName(username)}
-                </div>
-                <div>
-                  <p>{username}</p>
-                  <span>{role}</span>
-                </div>
-              </div>
-              <button type="button" className="dash-mobile-secondary" onClick={() => goTo("settings")}>
-                Cài đặt
-              </button>
-              <button type="button" className="dash-mobile-danger" onClick={handleLogout}>
-                Đăng xuất
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      <div className="dashboard-content">
-        <Outlet />
+        <main className="ad-content ad-portal-content">
+          <Outlet />
+        </main>
       </div>
-
     </div>
   );
 }

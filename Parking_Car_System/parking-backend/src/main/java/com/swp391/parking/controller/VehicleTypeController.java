@@ -30,7 +30,7 @@ public class VehicleTypeController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')") // danh mục dùng chung mọi bãi
     public ResponseEntity<ApiResponse<VehicleType>> create(
             @Valid @RequestBody VehicleTypeRequest req) {
         return ResponseEntity.ok(ApiResponse.success("Tạo loại xe thành công",
@@ -38,7 +38,7 @@ public class VehicleTypeController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')") // danh mục dùng chung mọi bãi
     public ResponseEntity<ApiResponse<VehicleType>> update(
             @PathVariable Long id,
             @Valid @RequestBody VehicleTypeRequest req) {
@@ -47,7 +47,7 @@ public class VehicleTypeController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')") // danh mục dùng chung mọi bãi
     public ResponseEntity<ApiResponse<Void>> deactivate(@PathVariable Long id) {
         vehicleTypeService.deactivate(id);
         return ResponseEntity.ok(ApiResponse.success("Đã xoá loại xe khỏi DB"));

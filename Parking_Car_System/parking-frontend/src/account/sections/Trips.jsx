@@ -70,10 +70,12 @@ function TripDetail({ trip: t }) {
       ],
     ].filter(Boolean)],
     ['Chi phí', [[
-      ['Tiền giữ chỗ', t.deposit ? money(t.deposit) : '—'],
+      ['Đã trả trước', t.deposit ? money(t.deposit) : '—'],
       ['Phí gửi xe', t.fee != null ? money(t.fee) : '—'],
       ['Đã thanh toán', money(t.paid), 'hl'],
-    ]]],
+      t.refund && ['Hoàn lại', t.refund.amount > 0 ? `${money(t.refund.amount)} (${t.refund.percent}%)` : 'Không hoàn'],
+      t.refund?.reason && ['Lý do', t.refund.reason],
+    ].filter(Boolean)]],
   ].filter(([, rows]) => rows.length);
   return (
     <>

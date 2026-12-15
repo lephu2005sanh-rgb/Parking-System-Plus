@@ -55,7 +55,7 @@ class BuildingControllerTest {
             .build();
         given(buildingService.getAll()).willReturn(List.of(building));
 
-        ResponseEntity<ApiResponse<List<ParkingBuilding>>> response = buildingController.getAll();
+        ResponseEntity<ApiResponse<List<ParkingBuilding>>> response = buildingController.getAll(false, null);
 
         assertTrue(response.getStatusCode().is2xxSuccessful());
         assertNotNull(response.getBody());

@@ -22,14 +22,26 @@ public class BookingQuoteResponse {
     private LocalDateTime bookingStartTime;
     private LocalDateTime bookingEndTime;
 
-    /** Số tiền phải trả ngay để nhận QR (cọc với HOURLY, trọn gói với DAILY/WEEKLY/MONTHLY). */
+    /** Số tiền phải trả ngay để nhận QR (trả trước theo quy tắc, hoặc trọn gói với DAILY/WEEKLY/MONTHLY). */
     private BigDecimal payNow;
-    /** true = payNow là phí trọn gói (không tính thêm khi ra, trừ khi quá hạn). */
+    /** true = payNow đã phủ hết phí khung đặt (chỉ tính thêm khi đến sớm/ra trễ). */
     private Boolean prepaid;
     /** Giá theo giờ tại thời điểm bắt đầu (HOURLY), null với gói. */
     private BigDecimal hourlyRate;
-    /** Phí ước tính cho cả khoảng bắt đầu → kết thúc. */
+    /** Phí của khung đã đặt (đã áp quy tắc giá: giảm giá, phụ thu, tối thiểu, trần). */
     private BigDecimal estimatedFee;
+    /** PREPAY (trả trước theo quy tắc), DEPOSIT (cọc kiểu cũ), FLAT (gói). */
+    private String prepayMode;
+    /** Quy tắc đang áp dụng, viết thành câu cho khách đọc. */
+    private List<String> rules;
+    /** Các điều chỉnh đã cộng/trừ vào phí gốc (phụ thu lễ, giảm giá...). */
+    private List<Line> adjustments;
+
+    @Data @Builder
+    public static class Line {
+        private String label;
+        private BigDecimal amount;
+    }
 
     /** Các hình thức đặt bãi này có bảng giá cho loại xe này (để client chỉ hiện lựa chọn hợp lệ). */
     private List<String> availableTypes;

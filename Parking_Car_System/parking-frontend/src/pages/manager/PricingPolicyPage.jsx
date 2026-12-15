@@ -20,6 +20,7 @@ import {
 import { unwrapApiData } from "../../utils/api";
 import { useToast } from "../../ui/components/Toast";
 import { useConfirm } from "../../ui/components/ConfirmDialog";
+import Dropdown from "../../ui/components/Dropdown";
 
 const TIME_TYPE_LABELS = { HOURLY: "Theo giờ", DAILY: "Theo ngày", WEEKLY: "Theo tuần", MONTHLY: "Theo tháng" };
 const DAY_TYPE_LABELS = { WEEKDAY: "Ngày thường", WEEKEND: "Cuối tuần", HOLIDAY: "Ngày lễ" };
@@ -221,46 +222,42 @@ export default function PricingPolicyPage() {
         subtitle={`${filteredPolicies.length} / ${policies.length} chính sách`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <Dropdown
               value={filterVehicleType}
               onChange={(e) => { setFilterVehicleType(e.target.value); setPage(1); }}
-              className="rounded-xl border border-border bg-muted px-3 py-2 text-xs outline-none focus:border-primary"
             >
               <option value="">Tất cả loại xe</option>
               {vehicleTypes.map((v) => (
                 <option key={v.id ?? v.vehicleTypeId} value={v.id ?? v.vehicleTypeId}>{v.name}</option>
               ))}
-            </select>
-            <select
+            </Dropdown>
+            <Dropdown
               value={filterTimeType}
               onChange={(e) => { setFilterTimeType(e.target.value); setPage(1); }}
-              className="rounded-xl border border-border bg-muted px-3 py-2 text-xs outline-none focus:border-primary"
             >
               <option value="">Tất cả loại thời gian</option>
               <option value="HOURLY">Theo giờ</option>
               <option value="DAILY">Theo ngày</option>
               <option value="WEEKLY">Theo tuần</option>
               <option value="MONTHLY">Theo tháng</option>
-            </select>
-            <select
+            </Dropdown>
+            <Dropdown
               value={filterDayType}
               onChange={(e) => { setFilterDayType(e.target.value); setPage(1); }}
-              className="rounded-xl border border-border bg-muted px-3 py-2 text-xs outline-none focus:border-primary"
             >
               <option value="">Tất cả loại ngày</option>
               <option value="WEEKDAY">Ngày thường</option>
               <option value="WEEKEND">Cuối tuần</option>
               <option value="HOLIDAY">Ngày lễ</option>
-            </select>
-            <select
+            </Dropdown>
+            <Dropdown
               value={filterStatus}
               onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}
-              className="rounded-xl border border-border bg-muted px-3 py-2 text-xs outline-none focus:border-primary"
             >
               <option value="all">Tất cả trạng thái</option>
               <option value="active">Đang bật</option>
               <option value="inactive">Đã tắt</option>
-            </select>
+            </Dropdown>
             {(filterVehicleType || filterTimeType || filterDayType || filterStatus !== "all") && (
               <button
                 onClick={() => { setFilterVehicleType(""); setFilterTimeType(""); setFilterDayType(""); setFilterStatus("all"); setPage(1); }}

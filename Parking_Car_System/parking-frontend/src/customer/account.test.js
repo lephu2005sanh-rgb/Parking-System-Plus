@@ -36,7 +36,7 @@ describe('buildTrips', () => {
   it('dòng thời gian theo thứ tự, chỉ tính khoản đã trả', () => {
     const steps = tripTimeline(trips.find((t) => t.key === 'b1'));
     expect(steps.map((s) => s.text)).toEqual([
-      'Giữ ô B-34', 'Tiền giữ chỗ · VNPay', 'Vào bãi · G1', 'Phí gửi xe · Tiền mặt', 'Ra bãi · G2',
+      'Giữ ô B-34', 'Trả trước · VNPay', 'Vào bãi · G1', 'Phí gửi xe · Tiền mặt', 'Ra bãi · G2',
     ]);
     expect(tripTimeline(trips.find((t) => t.key === 'b2')).at(-1).text).toBe('Đã huỷ');
   });
