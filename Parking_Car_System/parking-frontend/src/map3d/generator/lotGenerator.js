@@ -8,8 +8,10 @@
 // "răng lược": vào cổng trái → đi lên làn nối trái → rẽ vào làn nào cũng chạy sang phải → gom về làn nối
 // phải → đi xuống cổng ra bên phải. Mọi ô chéo nghiêng cùng một phía nên rẽ vào luôn là góc nhọn.
 //
-// Số liệu mặc định là thông lệ thường gặp (ô 2,5 × 5 m, làn 2 chiều 6 m…), CHƯA đối chiếu QCVN 13:2018/BXD;
-// khi làm thật thì lấy theo bảng của quy chuẩn.
+// Ô mặc định 2,5 × 5 m thoả mức tối thiểu 2,3 × 5 m của QCVN 13:2018/BXD (điều 2.2.1.25); ô xe lăn rộng 3,5 m
+// theo cùng điều. Bề rộng làn là thông lệ, chưa đối chiếu quy chuẩn (xem standards.js).
+
+import { QCVN13 } from './standards';
 
 export const LAYOUT_PRESETS = {
   perpendicular: { label: 'Vuông góc 90° (2 chiều)', angle: 90, stallW: 2.5, stallL: 5.0, aisle: 6.0 },
@@ -69,6 +71,7 @@ export function slotCorners({ x, y, heading, w, l }) {
  * @param {number} p.aisle    bề rộng làn (m)
  * @param {number} [p.endLane] bề rộng làn nối ở hai đầu (m), mặc định = max(làn, 6)
  * @param {Array<[number,number]>} [p.outline] ranh giới thật (m, cùng khung toạ độ); ô nào lọt ra ngoài thì bỏ
+ * @param {number} [p.accessible=0] số ô cho xe lăn (rộng 3,5 m), đặt đầu dãy khu A gần cổng vào
  */
 export function generateLot(p) {
   const { length, depth, angle, stallW, stallL, aisle } = p;
@@ -105,9 +108,18 @@ export function generateLot(p) {
       { edgeY: yAisle0, side: -1 }, // dãy phía dưới làn
       { edgeY: yAisle1, side: 1 }, // dãy phía trên làn
     ];
-    for (const row of rows) {
-      for (let k = 0; k < perRow; k++) {
-        const ax = xStart + (k + 0.5) * g.pitch; // điểm "miệng ô" dọc mép làn
+    rows.forEach((row, ri) => {
+      // Dãy dưới của khu A (gần cổng vào) nhận các ô xe lăn: rộng hơn nên bước dọc làn lớn hơn.
+      const nAcc = m === 0 && ri === 0 && angle !== 0 ? Math.max(0, p.accessible || 0) : 0;
+      const sinA = angle === 0 ? 1 : Math.sin(rad(angle));
+      let cursor = xStart;
+      for (let k = 0; ; k++) {
+        const isAcc = k < nAcc;
+        const w = isAcc ? QCVN13.accessibleW : stallW;
+        const pitch = angle === 0 ? stallL : w / sinA;
+        if (cursor + pitch > xStart + used + 1e-6) break;
+        const ax = cursor + pitch / 2; // điểm "miệng ô" dọc mép làn
+        cursor += pitch;
         let heading;
         let cx;
         let cy;
@@ -125,14 +137,14 @@ export function generateLot(p) {
           cx = ax + ux * (stallL / 2);
           cy = row.edgeY + uy * (stallL / 2);
           // Kéo tâm sao cho mép trong của ô chạm đúng mép làn (bù phần nửa bề rộng ô khi nghiêng).
-          cy += row.side * (stallW / 2) * Math.cos(a);
+          cy += row.side * (w / 2) * Math.cos(a);
         }
-        const slot = { x: round(cx), y: round(cy), heading, w: stallW, l: stallL };
+        const slot = { x: round(cx), y: round(cy), heading, w, l: stallL };
         if (!slotCorners(slot).every((c) => pointInPolygon(c, outline))) continue;
         n += 1;
-        slots.push({ ...slot, zone, code: `${zone}-${String(n).padStart(2, '0')}` });
+        slots.push({ ...slot, zone, code: `${zone}-${String(n).padStart(2, '0')}`, ...(isAcc ? { accessible: true } : {}) });
       }
-    }
+    });
     zones.push({ zone, count: n });
   }
 

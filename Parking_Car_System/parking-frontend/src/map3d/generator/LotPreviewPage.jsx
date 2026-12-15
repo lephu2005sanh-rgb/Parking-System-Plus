@@ -1,14 +1,18 @@
 // Trang xem thử bãi đỗ 3D (route /map3d/preview):
 //  - 3 bãi seed chưa có 3D (Bến Bạch Đằng, Lê Văn Tám, Tân Sơn Nhất) – bố cục theo sơ đồ 2D, đủ 2 tầng,
 //    mã ô khớp DB (T1-A-01 …);
-//  - bãi mẫu tự sinh từ kích thước + kiểu đỗ.
+//  - bãi mẫu tự sinh từ kích thước + kiểu đỗ;
+//  - bản vẽ CAD (.dxf) người dùng tải lên → dựng 3D; xuất ngược bãi đang xem ra DXF.
+// Có bảng đối chiếu QCVN 13:2018/BXD (chỉ điều 2.2.1.25 đã kiểm được văn bản; phần làn xe là khuyến nghị).
 // Không gọi API: kích thước là ước lượng, trạng thái ô là dữ liệu giả có seed cố định → "sơ đồ minh hoạ".
 import { useMemo, useState } from 'react';
 import { Shape } from 'three';
 import { Canvas } from '@react-three/fiber';
 import { Billboard, OrbitControls, Text } from '@react-three/drei';
-import { LAYOUT_PRESETS, generateLot } from './lotGenerator';
+import { LAYOUT_PRESETS, generateLot, slotCorners } from './lotGenerator';
 import { BUILDING_LAYOUTS, FLOOR_HEIGHT, buildBuilding } from './buildingLayouts';
+import { checkStandards } from './standards';
+import { lotFromDxf, lotToDxf } from './dxf';
 import { CARS, ST } from '../lot/lotModel';
 import { MAP_FONT_800 } from '../ground/fonts';
 import {
@@ -27,6 +31,18 @@ const SAMPLE_LOTS = {
   },
   narrow: { label: 'Bãi mẫu hẹp dọc đường 120 × 22 m', length: 120, depth: 22 },
 };
+
+// Bản vẽ mẫu để thử chức năng đọc CAD khi chưa có file: bãi chữ L đỗ chéo 60°, ghi ra DXF rồi đọc lại.
+let sampleDxf;
+function getSampleDxf() {
+  sampleDxf ??= lotToDxf(generateLot({
+    length: 72, depth: 46, ...LAYOUT_PRESETS.angled60, accessible: 2,
+    outline: [[0, 0], [72, 0], [72, 24], [44, 24], [44, 46], [0, 46]],
+  }), slotCorners);
+  return sampleDxf;
+}
+
+const CHECK_ICON = { ok: '✓', error: '✕', advice: '!' };
 
 const PRESET_LABELS = {
   perpendicular: 'Đỗ vuông góc 90°',
@@ -61,7 +77,26 @@ function Slot({ slot, status, selected, onSelect, toWorld }) {
         <boxGeometry args={[slot.l - 0.24, 0.02, slot.w - 0.24]} />
         <meshStandardMaterial color={st.bg} />
       </mesh>
+      {slot.accessible && (
+        <>
+          {/* ô xe lăn: dải xanh ở miệng ô + chữ XL */}
+          <mesh position={[-slot.l / 2 + 0.75, 0.05, 0]}>
+            <boxGeometry args={[1.1, 0.02, slot.w - 0.5]} />
+            <meshStandardMaterial color="#1D4ED8" />
+          </mesh>
+        </>
+      )}
     </group>
+  );
+}
+
+/** Chữ XL ở miệng ô xe lăn, luôn xoay theo hướng đọc của bản đồ. */
+function AccessibleMark({ slot, toWorld }) {
+  const d = slot.l / 2 - 0.75;
+  const [x, z] = toWorld(slot.x - Math.cos(slot.heading) * d, slot.y - Math.sin(slot.heading) * d);
+  return (
+    <Text font={MAP_FONT_800} fontSize={0.6} color="#FFFFFF" position={[x, 0.07, z]}
+      rotation={[-Math.PI / 2, 0, 0]} anchorX="center" anchorY="middle">XL</Text>
   );
 }
 
@@ -170,6 +205,7 @@ function FloorLayer({ lot, size, lift, selected, onSelect, raised, multiStorey }
         <Slot key={s.code} slot={s} status={statuses[i]}
           selected={selected === s.code} onSelect={onSelect} toWorld={toWorld} />
       ))}
+      {lot.slots.filter((s) => s.accessible).map((s) => <AccessibleMark key={`x${s.code}`} slot={s} toWorld={toWorld} />)}
       {lot.slots.map((s, i) => <SlotLabel key={`t${s.code}`} slot={s} status={statuses[i]} toWorld={toWorld} />)}
       {zoneLabels.map((l) => {
         const [wx, wz] = toWorld(l.pos.x, l.pos.y);
@@ -267,19 +303,31 @@ export default function LotPreviewPage() {
   const params = new URLSearchParams(window.location.search);
   const initial = params.get('lot');
   const [source, setSource] = useState(
-    initial in BUILDING_LAYOUTS || initial in SAMPLE_LOTS ? initial : 'BACHDANG',
+    initial in BUILDING_LAYOUTS || initial in SAMPLE_LOTS || initial === 'cad' ? initial : 'BACHDANG',
   );
+  const [cad, setCad] = useState(() => ({ name: 'Bản vẽ mẫu (tự sinh).dxf', text: getSampleDxf() }));
   const [presetKey, setPresetKey] = useState(params.get('layout') in LAYOUT_PRESETS ? params.get('layout') : 'perpendicular');
-  const [dims, setDims] = useState(() => ({ ...LAYOUT_PRESETS[presetKey] }));
+  const [dims, setDims] = useState(() => ({ ...LAYOUT_PRESETS[presetKey], accessible: 2 }));
   const [floorView, setFloorView] = useState(params.get('floor') || '1');
   const [selected, setSelected] = useState(null);
 
   const isBuilding = source in BUILDING_LAYOUTS;
+  const isCad = source === 'cad';
   const building = useMemo(() => (isBuilding ? buildBuilding(source) : null), [isBuilding, source]);
-  const sampleLot = useMemo(
-    () => (isBuilding ? null : generateLot({ ...SAMPLE_LOTS[source], ...dims })),
-    [isBuilding, source, dims],
+  const cadResult = useMemo(() => {
+    if (!isCad) return null;
+    try {
+      return lotFromDxf(cad.text);
+    } catch (err) {
+      // Bản vẽ lỗi thì vẫn dựng bãi mẫu để trang không trống
+      return { error: err.message, lot: lotFromDxf(getSampleDxf()).lot };
+    }
+  }, [isCad, cad]);
+  const generated = useMemo(
+    () => (isBuilding || isCad ? null : generateLot({ ...SAMPLE_LOTS[source], ...dims })),
+    [isBuilding, isCad, source, dims],
   );
+  const sampleLot = isCad ? cadResult.lot : generated;
 
   const size = isBuilding ? building.size : sampleLot.size;
   const sampleLength = sampleLot?.size.length;
@@ -305,6 +353,25 @@ export default function LotPreviewPage() {
   }, {});
   const sel = visibleSlots.find((s) => s.code === selected);
 
+  // Bãi seed và bãi tự sinh dùng một cỡ ô cho cả bãi; bản vẽ CAD thì kiểm từng ô.
+  const checks = isCad
+    ? checkStandards({}, visibleSlots)
+    : checkStandards(isBuilding ? { stallW: 2.5, stallL: 5, aisle: 6, angle: 90 } : dims, visibleSlots);
+
+  const onFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    file.text().then((text) => { setCad({ name: file.name, text }); setSelected(null); });
+  };
+  const exportDxf = () => {
+    const blob = new Blob([lotToDxf(shown, slotCorners)], { type: 'application/dxf' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `bai-do-${source}${isBuilding && floorView !== 'all' ? `-tang${floorView}` : ''}.dxf`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
   const camDist = Math.max(size.length, size.depth * 1.6) * (floorView === 'all' ? 1.45 : 1.05);
   const choose = (v) => { setSource(v); setSelected(null); };
 
@@ -315,9 +382,11 @@ export default function LotPreviewPage() {
         <h1>Xem thử bãi đỗ 3D</h1>
         <p className="lp-note">
           Sơ đồ minh hoạ – không phải bản vẽ thật.
-          {isBuilding
+          {isCad
+            ? ' Bãi dựng từ bản vẽ DXF: ranh giới, vị trí và kích thước ô lấy đúng theo file.'
+            : isBuilding
             ? ' Số tầng, khu, mã ô khớp dữ liệu seed; cách xếp khu theo sơ đồ 2D hiện có; kích thước ước lượng theo ô 2,5 × 5 m.'
-            : ' Kích thước ô, làn là số mặc định phổ biến (chưa đối chiếu QCVN 13:2018/BXD).'}
+            : ' Ô theo mức tối thiểu 5 × 2,3 m của QCVN 13:2018/BXD; bề rộng làn là số khuyến nghị thường gặp.'}
           {' '}Trạng thái ô là dữ liệu giả.
         </p>
 
@@ -330,10 +399,32 @@ export default function LotPreviewPage() {
             <optgroup label="Bãi mẫu tự sinh">
               {Object.entries(SAMPLE_LOTS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </optgroup>
+            <optgroup label="Bản vẽ CAD">
+              <option value="cad">Đọc từ file .dxf</option>
+            </optgroup>
           </select>
         </label>
 
-        {isBuilding ? (
+        {isCad ? (
+          <div className="lp-cad">
+            <label className="lp-file">
+              <input type="file" accept=".dxf" onChange={onFile} />
+              <span>Chọn file .dxf…</span>
+            </label>
+            <button type="button" className="lp-link" onClick={() => { setCad({ name: 'Bản vẽ mẫu (tự sinh).dxf', text: getSampleDxf() }); setSelected(null); }}>
+              Dùng bản vẽ mẫu
+            </button>
+            <p className="lp-desc"><b>{cad.name}</b><br />
+              {cadResult.error
+                ? <span className="lp-err">Không đọc được: {cadResult.error} Đang hiện bản vẽ mẫu.</span>
+                : `Đơn vị ${cadResult.report.unit} · ${cadResult.report.polys} đa tuyến khép kín → ${cadResult.report.stalls} ô đỗ`
+                  + `${cadResult.report.skipped > 1 ? `, bỏ qua ${cadResult.report.skipped - 1} hình không phải ô` : ''}`
+                  + ` · ${cadResult.report.gates} cổng.`}
+            </p>
+            <p className="lp-hint">Cách vẽ: ranh giới bãi và mỗi ô là một polyline khép kín; mã ô ghi bằng TEXT nằm trong ô;
+              lớp đặt tên KHU-A, KHU-B… để chia khu; chữ VAO / RA ngoài ô là cổng. File .dwg: mở AutoCAD → Save As → DXF.</p>
+          </div>
+        ) : isBuilding ? (
           <>
             <p className="lp-desc">{building.note}</p>
             <div className="lp-tabs" role="tablist">
@@ -360,6 +451,7 @@ export default function LotPreviewPage() {
               <NumberField label="Dài ô (m)" value={dims.stallL} min={4} onChange={(v) => setDims((d) => ({ ...d, stallL: v }))} />
               <NumberField label="Làn xe (m)" value={dims.aisle} min={3} onChange={(v) => setDims((d) => ({ ...d, aisle: v }))} />
               <NumberField label="Góc (°)" value={dims.angle} step={15} min={0} onChange={(v) => setDims((d) => ({ ...d, angle: v }))} />
+              <NumberField label="Ô xe lăn" value={dims.accessible} step={1} min={0} onChange={(v) => setDims((d) => ({ ...d, accessible: Math.round(v) }))} />
             </div>
           </>
         )}
@@ -367,11 +459,18 @@ export default function LotPreviewPage() {
         <div className="lp-stats">
           <div><b>{visibleSlots.length}</b><span>ô đỗ</span></div>
           <div><b>{shown.reduce((n, f) => n + f.zones.length, 0)}</b><span>khu</span></div>
-          <div><b>{isBuilding ? `${Math.round(size.length)}×${Math.round(size.depth)}` : (sampleLot.stats.areaPerSlot ?? '–')}</b>
+          <div><b>{isBuilding ? `${Math.round(size.length)}×${Math.round(size.depth)}` : (sampleLot.stats.areaPerSlot ? Math.round(sampleLot.stats.areaPerSlot * 10) / 10 : '–')}</b>
             <span>{isBuilding ? 'm / tầng' : 'm²/ô'}</span></div>
         </div>
         <p className="lp-flow">{shown[0].oneWay ? 'Lưu thông 1 chiều: vào cổng trái, ra cổng phải.' : 'Lưu thông 2 chiều.'}
           {isBuilding && ' Tầng 2 lên bằng ramp.'}</p>
+
+        <div className="lp-check">
+          <h2>Đối chiếu QCVN 13:2018/BXD</h2>
+          <ul>
+            {checks.map((c) => <li key={c.text} className={c.level}><i>{CHECK_ICON[c.level]}</i>{c.text}</li>)}
+          </ul>
+        </div>
 
         <ul className="lp-legend">
           {['A', 'R', 'H', 'O', 'M'].map((k) => (
@@ -384,11 +483,12 @@ export default function LotPreviewPage() {
             Ô <b>{sel.code}</b> · khu {sel.zone} · {ST[mockStatus(sel.code)].name}
           </div>
         )}
+        <button type="button" className="lp-export" onClick={exportDxf}>Tải bản vẽ DXF</button>
         <a className="lp-back" href="/map3d">← Về bản đồ 3D</a>
       </aside>
 
       <div className="lp-canvas">
-        <Canvas key={`${source}-${floorView}`} shadows
+        <Canvas key={`${source}-${floorView}-${isCad ? cad.name : ''}`} shadows
           camera={{ position: [0, camDist * (floorView === 'all' ? 0.8 : 0.95), camDist * 0.7], fov: 45 }}
           onPointerMissed={() => setSelected(null)}>
           <color attach="background" args={['#CFE3F5']} />
@@ -426,5 +526,21 @@ const CSS = `
 .lp-legend em{margin-left:auto;font-style:normal;color:#64748b}
 .lp-sel{font-size:13px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;margin-bottom:12px}
 .lp-back{font-size:13px;color:#2563eb;text-decoration:none}
+.lp-check{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin:0 0 12px}
+.lp-check h2{font-size:12px;margin:0 0 4px;color:#334155}
+.lp-check ul{list-style:none;padding:0;margin:0;font-size:12px;line-height:1.4}
+.lp-check li{display:flex;gap:6px;padding:2px 0}
+.lp-check i{flex:none;width:16px;height:16px;border-radius:50%;font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center;color:#fff;margin-top:1px}
+.lp-check li.ok i{background:#16a34a}
+.lp-check li.error{color:#b91c1c}
+.lp-check li.error i{background:#dc2626}
+.lp-check li.advice i{background:#d97706}
+.lp-cad{margin-bottom:6px}
+.lp-file{display:block;position:relative;border:1px dashed #94a3b8;border-radius:8px;padding:9px;text-align:center;font-size:13px;color:#334155;cursor:pointer;margin-bottom:6px}
+.lp-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.lp-link{border:0;background:none;color:#2563eb;font-size:12px;padding:0;margin:0 0 8px;cursor:pointer}
+.lp-err{color:#b91c1c}
+.lp-hint{font-size:11px;line-height:1.45;color:#64748b;margin:0 0 10px}
+.lp-export{display:block;width:100%;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:8px;font-size:13px;color:#0f172a;cursor:pointer;margin-bottom:10px}
 .lp-canvas{flex:1;min-width:0}
 `;
